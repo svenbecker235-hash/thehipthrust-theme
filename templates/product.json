@@ -38,13 +38,17 @@
       ],
       "settings": {
         "size_guide_heading": "Größentabelle",
-        "size_guide_text": "<p>Miss ein gut sitzendes Shirt flach. Weite und Länge stehen in der Tabelle, sobald sie für dieses Produkt hinterlegt ist.</p>"
+        "size_guide_text": "<p>Miss ein gut sitzendes Shirt flach. Weite und Länge stehen in der Tabelle, sobald sie für dieses Produkt hinterlegt ist.</p>",
+        "model_info": "Modelinfo im Editor ergänzen: Größe und Körpergröße.",
+        "fit_text": "<p>Vergleiche die Maße mit einem Shirt, das dir gut passt.</p>",
+        "material_text": "<p>Material und Pflegehinweise stehen auf dem Etikett und in den Produktdetails.</p>",
+        "shipping_text": "<p>Versand nach Deutschland ab 3,99 €, gratis ab 60 €. 14 Tage Widerruf.</p>"
       }
     },
     "recommendations": {
       "type": "nachtform-product-recommendations",
       "settings": {
-        "heading": "More from the club",
+        "heading": "Kombiniere dazu",
         "collection": "",
         "limit": 4
       }
@@ -261,12 +265,19 @@
         "print_15555765207373"
       ],
       "settings": {}
+    },
+    "reviews": {
+      "type": "htc-product-reviews",
+      "settings": {
+        "heading": "Bewertungen"
+      }
     }
   },
   "order": [
     "main",
     "recommendations",
     "1796748291792a67cf",
+    "reviews",
     "faq"
   ]
 }

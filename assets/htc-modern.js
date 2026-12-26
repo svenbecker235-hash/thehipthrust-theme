@@ -10,19 +10,22 @@
     requestAnimationFrame(function () { announcer.textContent = text; });
   }
 
+  function money(cents) {
+    if (window.Shopify && Shopify.formatMoney) return Shopify.formatMoney(cents);
+    return (Number(cents) / 100).toFixed(2).replace('.', ',') + ' €';
+  }
+
   function sectionHtml(html) {
     var wrap = document.createElement('div');
     wrap.innerHTML = html;
-    var next = wrap.querySelector('[data-cart-drawer]');
-    return next;
+    return wrap.querySelector('[data-cart-drawer]');
   }
 
   function refreshCart(open) {
     return fetch(root + '?sections=htc-cart-drawer')
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        var html = data['htc-cart-drawer'];
-        var next = sectionHtml(html);
+        var next = sectionHtml(data['htc-cart-drawer']);
         if (next && drawer) {
           var wasOpen = drawer.open;
           drawer.replaceWith(next);
@@ -77,8 +80,21 @@
     });
     var upsell = drawer.querySelector('[data-upsell-add]');
     if (upsell) {
+      drawer.querySelectorAll('[data-upsell-variant]').forEach(function (input) {
+        input.addEventListener('change', function () {
+          upsell.textContent = upsell.getAttribute('data-add-label') || upsell.textContent;
+        });
+      });
       upsell.addEventListener('click', function () {
-        addItems([{ id: Number(upsell.getAttribute('data-upsell-add')), quantity: 1 }]);
+        var needs = upsell.getAttribute('data-needs-size') === 'true';
+        var chosen = drawer.querySelector('[data-upsell-variant]:checked');
+        if (needs && !chosen) {
+          var first = drawer.querySelector('[data-upsell-variant]:not(:disabled)');
+          if (first) first.focus();
+          return;
+        }
+        var id = chosen ? chosen.value : upsell.getAttribute('data-default-id');
+        addItems([{ id: Number(id), quantity: 1 }]);
       });
     }
   }
@@ -118,6 +134,7 @@
       body: JSON.stringify({ items: items, sections: 'htc-cart-drawer' })
     }).then(function (r) { return r.json(); }).then(function (data) {
       if (data.status) throw data;
+      announce(data.title || '');
       if (data.sections && data.sections['htc-cart-drawer']) {
         var next = sectionHtml(data.sections['htc-cart-drawer']);
         if (next && drawer) {
@@ -137,15 +154,44 @@
       lastFocus = open;
       openCart();
     }
+    var quick = e.target.closest('[data-quick-add]');
+    if (quick) {
+      e.preventDefault();
+      if (quick.getAttribute('data-needs-size') === 'true') {
+        window.location.href = quick.getAttribute('data-product-url');
+        return;
+      }
+      addItems([{ id: Number(quick.getAttribute('data-variant-id')), quantity: 1 }]);
+    }
   });
+
+  function sizeMissing() {
+    var picker = document.querySelector('[data-size-picker]');
+    if (!picker) return false;
+    return !picker.querySelector('[data-option]:checked');
+  }
+
+  function focusSize() {
+    var picker = document.querySelector('[data-size-picker]');
+    if (!picker) return;
+    picker.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var first = picker.querySelector('[data-option]:not(:disabled)');
+    if (first) first.focus();
+  }
 
   document.querySelectorAll('form[data-product-form]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (sizeMissing()) {
+        focusSize();
+        return;
+      }
       var id = form.querySelector('[data-variant-id]').value;
-      addItems([{ id: Number(id), quantity: 1 }]).catch(function () {
-        form.submit();
-      });
+      if (!id) {
+        focusSize();
+        return;
+      }
+      addItems([{ id: Number(id), quantity: 1 }]).catch(function () { form.submit(); });
     });
   });
 
@@ -159,36 +205,101 @@
   var stickyAdd = document.querySelector('[data-sticky-add]');
   if (stickyAdd) {
     stickyAdd.addEventListener('click', function () {
+      if (sizeMissing()) {
+        focusSize();
+        return;
+      }
       var form = document.querySelector('form[data-product-form]');
       if (form) form.requestSubmit();
     });
   }
 
   var productRoot = document.querySelector('[data-product-root]');
+  var variants = [];
   if (productRoot) {
     var jsonEl = document.querySelector('[data-product-json]');
-    var variants = [];
     try { variants = JSON.parse(jsonEl.textContent); } catch (err) {}
-    productRoot.querySelectorAll('[data-option]').forEach(function (input) {
-      input.addEventListener('change', function () {
-        var selected = [];
-        productRoot.querySelectorAll('fieldset').forEach(function (fs) {
-          var checked = fs.querySelector('[data-option]:checked');
-          if (checked) selected.push(checked.value);
-        });
-        var match = variants.find(function (v) {
-          return selected.every(function (val, i) { return v.options[i] === val; });
-        });
-        if (!match) return;
-        var idInput = document.querySelector('[data-variant-id]');
-        if (idInput) idInput.value = match.id;
-        var price = document.querySelector('[data-price]');
-        if (price && window.Shopify && Shopify.formatMoney) price.textContent = Shopify.formatMoney(match.price);
-        else if (price) price.textContent = (match.price / 100).toFixed(2);
-        var btn = document.querySelector('[data-atc]');
-        if (btn) btn.disabled = !match.available;
+    var idInput = document.querySelector('[data-variant-id]');
+    var sizePicker = document.querySelector('[data-size-picker]');
+    if (!sizePicker && variants[0] && idInput) idInput.value = variants[0].id;
+
+    function selectedOptions() {
+      var selected = [];
+      var complete = true;
+      productRoot.querySelectorAll('[data-option-group]').forEach(function (fs) {
+        var checked = fs.querySelector('[data-option]:checked');
+        if (!checked) complete = false;
+        selected.push(checked ? checked.value : null);
       });
+      return { selected: selected, complete: complete };
+    }
+
+    function syncVariant() {
+      var state = selectedOptions();
+      var btn = document.querySelector('[data-atc]');
+      var stickyBtn = document.querySelector('[data-sticky-add]');
+      var stickySize = document.querySelector('[data-sticky-size]');
+      if (!state.complete) {
+        if (idInput) idInput.value = '';
+        if (btn) {
+          btn.textContent = btn.getAttribute('data-choose');
+          btn.setAttribute('aria-disabled', 'true');
+        }
+        if (stickyBtn) stickyBtn.textContent = btn ? btn.getAttribute('data-choose') : stickyBtn.textContent;
+        if (stickySize && btn) stickySize.textContent = btn.getAttribute('data-choose');
+        return;
+      }
+      var match = variants.find(function (v) {
+        return state.selected.every(function (val, i) { return v.options[i] === val; });
+      });
+      if (!match) return;
+      if (idInput) idInput.value = match.id;
+      var price = document.querySelector('[data-price]');
+      if (price) price.textContent = money(match.price);
+      var stickyPrice = document.querySelector('[data-sticky-price]');
+      if (stickyPrice) stickyPrice.textContent = money(match.price);
+      var colorName = document.querySelector('[data-color-name]');
+      var colorChecked = productRoot.querySelector('.htc-swatches [data-option]:checked');
+      if (colorName && colorChecked) colorName.textContent = colorChecked.value;
+      if (btn) {
+        btn.textContent = match.available ? btn.getAttribute('data-add') : btn.getAttribute('data-sold');
+        btn.disabled = !match.available;
+        btn.removeAttribute('aria-disabled');
+      }
+      if (stickyBtn && btn) stickyBtn.textContent = btn.textContent;
+      if (stickySize) {
+        var sizeChecked = sizePicker && sizePicker.querySelector('[data-option]:checked');
+        stickySize.textContent = sizeChecked ? sizeChecked.value : '';
+      }
+    }
+
+    productRoot.querySelectorAll('[data-option]').forEach(function (input) {
+      input.addEventListener('change', syncVariant);
     });
+    syncVariant();
+  }
+
+  var track = document.querySelector('[data-gallery-track]');
+  if (track) {
+    var slides = track.querySelectorAll('img');
+    var dots = document.querySelector('[data-gallery-dots]');
+    var count = document.querySelector('[data-gallery-count]');
+    if (dots) {
+      slides.forEach(function (_, i) {
+        var dot = document.createElement('i');
+        if (i === 0) dot.className = 'is-active';
+        dots.appendChild(dot);
+      });
+    }
+    track.addEventListener('scroll', function () {
+      var i = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+      if (count) count.textContent = (i + 1) + ' / ' + slides.length;
+      if (dots) {
+        dots.querySelectorAll('i').forEach(function (dot, idx) {
+          dot.classList.toggle('is-active', idx === i);
+        });
+      }
+    }, { passive: true });
   }
 
   var sizeGuide = document.querySelector('[data-size-guide]');
@@ -219,19 +330,12 @@
   }
 
   var filters = document.querySelector('[data-collection-filters]');
-  if (filters) {
-    filters.addEventListener('submit', function (e) {
-      e.preventDefault();
-      applyFilters();
-    });
-    filters.addEventListener('change', function () { applyFilters(); });
-  }
   function applyFilters() {
     var params = new URLSearchParams(new FormData(filters));
     var url = window.location.pathname + '?' + params.toString();
-    var sectionId = document.querySelector('[data-collection-root]').closest('.shopify-section');
-    var sid = sectionId ? sectionId.id.replace('shopify-section-', '') : '';
-    fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'sections=' + sid)
+    var sectionEl = document.querySelector('[data-collection-root]').closest('.shopify-section');
+    var sid = sectionEl ? sectionEl.id.replace('shopify-section-', '') : '';
+    fetch(url + '&sections=' + sid)
       .then(function (r) { return r.json(); })
       .then(function (data) {
         var html = data[sid];
@@ -249,9 +353,9 @@
   function bindFilters() {
     filters = document.querySelector('[data-collection-filters]');
     if (!filters) return;
-    filters.addEventListener('submit', function (e) { e.preventDefault(); applyFilters(); });
     filters.addEventListener('change', function () { applyFilters(); });
   }
+  bindFilters();
 
   var video = document.querySelector('[data-hero-video]');
   var pauseBtn = document.querySelector('[data-hero-pause]');

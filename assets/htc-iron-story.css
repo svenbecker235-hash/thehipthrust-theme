@@ -1,0 +1,17 @@
+/* Iron White overrides for legacy PDP story */
+.htc-story, .htc-story-host, .club-edit {
+  --s-ink: #111111;
+  --s-paper: #FFFFFF;
+  --s-accent: #1F3A5F;
+  color: #111111;
+  background: #FFFFFF;
+  font-family: Archivo, sans-serif;
+}
+.htc-story h2, .club-edit h2 {
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #111111;
+}
+.htc-story a, .club-edit a { color: #1F3A5F; }

@@ -551,13 +551,28 @@
       "min": "Min.",
       "max": "Max.",
       "apply": "Filter anwenden",
-      "clear": "Filter zurücksetzen"
+      "clear": "Filter zurücksetzen",
+      "sort": "Sortieren"
     },
     "product": {
       "rating": "{{ rating }} von 5 · {{ count }} Bewertungen",
       "size_guide": "Größentabelle",
       "details": "Details",
-      "size_fallback": "Die Maße für dieses Produkt folgen in Kürze. Schreib uns, wenn du unsicher bist."
+      "size_fallback": "Die Maße für dieses Produkt folgen in Kürze. Schreib uns, wenn du unsicher bist.",
+      "reviews_link": "Bewertungen",
+      "reviews_empty": "Noch keine Bewertungen. Sobald welche da sind, erscheinen sie hier.",
+      "fit": "Größe & Passform",
+      "material": "Material & Pflege",
+      "shipping": "Versand & Rücksendung",
+      "shipping_fallback": "Versand nach Deutschland ab 3,99 €, gratis ab 60 €. 14 Tage Widerruf.",
+      "cross_sell": "Kombiniere dazu"
+    },
+    "nav": {
+      "bestsellers": "Bestseller"
+    },
+    "card": {
+      "sale": "Sale",
+      "quick_add": "{{ title }} schnell hinzufügen"
     }
   }
 }

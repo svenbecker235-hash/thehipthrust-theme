@@ -551,13 +551,28 @@
       "min": "Min",
       "max": "Max",
       "apply": "Applica filtri",
-      "clear": "Azzera filtri"
+      "clear": "Azzera filtri",
+      "sort": "Sort"
     },
     "product": {
       "rating": "{{ rating }} su 5 · {{ count }} recensioni",
       "size_guide": "Guida alle taglie",
       "details": "Dettagli",
-      "size_fallback": "Le misure di questo prodotto arriveranno a breve."
+      "size_fallback": "Le misure di questo prodotto arriveranno a breve.",
+      "reviews_link": "Reviews",
+      "reviews_empty": "No reviews yet. They will show here once they arrive.",
+      "fit": "Size & fit",
+      "material": "Material & care",
+      "shipping": "Shipping & returns",
+      "shipping_fallback": "Shipping and returns details are in the shop policies.",
+      "cross_sell": "Pair it with"
+    },
+    "nav": {
+      "bestsellers": "Bestsellers"
+    },
+    "card": {
+      "sale": "Sale",
+      "quick_add": "Quick add {{ title }}"
     }
   }
 }

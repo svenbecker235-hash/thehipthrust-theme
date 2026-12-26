@@ -9,7 +9,7 @@
   endif
 %}
 {%- if announce != blank -%}
-  <div class="htc-announce nf-announce">
+  <div class="htc-announce">
     <p>{{ announce | escape }}</p>
   </div>
 {%- endif -%}
@@ -19,49 +19,46 @@
       <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
     {%- endfor -%}
   {%- else -%}
-    {%- liquid
-      assign nav_handle = ''
-      if template.name == 'collection'
-        assign nav_handle = collection.handle
-      endif
-      assign nav_cats = 'pump-covers,crop-tops,hoodies-sweater,longsleeves' | split: ','
-    -%}
-    <a href="{{ routes.all_products_collection_url }}"{% if nav_handle == 'all' %} aria-current="page"{% endif %}>{{ 'general.navigation.products' | t }}</a>
-    {%- if collections['neu'] != blank -%}
-      <a href="{{ collections['neu'].url }}"{% if nav_handle == 'neu' %} aria-current="page"{% endif %}>{{ 'htc.nav.new' | t }}</a>
+    <a href="{{ routes.all_products_collection_url }}">{{ 'general.navigation.products' | t }}</a>
+    {%- if collections['club-classics'] != blank -%}
+      <a href="{{ collections['club-classics'].url }}">{{ 'modern.nav.bestsellers' | t }}</a>
     {%- endif -%}
+    {%- if collections['neu'] != blank -%}
+      <a href="{{ collections['neu'].url }}">{{ 'htc.nav.new' | t }}</a>
+    {%- endif -%}
+    {%- assign nav_cats = 'pump-covers,crop-tops,hoodies-sweater,longsleeves,joggers' | split: ',' -%}
     {%- for cat_handle in nav_cats -%}
       {%- assign nav_cat = collections[cat_handle] -%}
       {%- if nav_cat != blank and nav_cat.all_products_count > 0 -%}
-        <a href="{{ nav_cat.url }}"{% if nav_handle == cat_handle %} aria-current="page"{% endif %}>{{ nav_cat.title | escape }}</a>
+        <a href="{{ nav_cat.url }}">{{ nav_cat.title | escape }}</a>
       {%- endif -%}
     {%- endfor -%}
   {%- endif -%}
 {%- endcapture -%}
-<header class="htc-header site-header">
-  <div class="htc-header__bar site-header__inner">
+<header class="htc-header">
+  <div class="htc-header__bar">
     <button type="button" class="htc-iconbtn htc-menu-btn" data-htc-menu aria-controls="htc-drawer" aria-expanded="false" aria-label="{{ 'htc.nav.menu' | t }}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
     </button>
-    <nav class="htc-header__nav site-nav" aria-label="{{ 'general.navigation.primary' | t }}">{{ htc_nav_links }}</nav>
-    <a class="htc-wordmark brand" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }} – {{ 'general.navigation.home' | t }}">
+    <nav class="htc-header__nav" aria-label="{{ 'general.navigation.primary' | t }}">{{ htc_nav_links }}</nav>
+    <a class="htc-wordmark" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }} – {{ 'general.navigation.home' | t }}">
       <span class="htc-wordmark__v">The Hip Thrust</span><span class="htc-wordmark__s">Club</span>
     </a>
-    <div class="htc-header__tools htc-tools">
+    <div class="htc-header__tools">
       {% render 'nf-language-switcher' %}
       <a class="htc-iconbtn" href="{{ routes.search_url }}" aria-label="{{ 'general.search.title' | t }}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
       </a>
-      <a class="htc-iconbtn header-cart" href="{{ routes.cart_url }}" data-cart-open aria-controls="HtcCartDrawer" aria-label="{{ 'general.navigation.cart' | t }}">
-        <svg class="htc-bag" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
-        <span class="htc-cart-count cart-count" data-cart-count>{{ cart.item_count }}</span>
+      <a class="htc-iconbtn" href="{{ routes.cart_url }}" data-cart-open aria-controls="HtcCartDrawer" aria-label="{{ 'general.navigation.cart' | t }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+        <span class="htc-cart-count" data-cart-count>{{ cart.item_count }}</span>
       </a>
     </div>
   </div>
 </header>
 <dialog class="htc-drawer" id="htc-drawer" aria-label="{{ 'htc.nav.drawer_title' | t }}" data-htc-drawer>
   <div class="htc-drawer__head">
-    <span class="htc-drawer__title">{{ 'htc.nav.drawer_title' | t }}</span>
+    <span>{{ 'htc.nav.drawer_title' | t }}</span>
     <button type="button" class="htc-iconbtn" data-htc-drawer-close aria-label="{{ 'htc.nav.close' | t }}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
@@ -75,7 +72,7 @@
     {"type": "text", "id": "announcement", "label": "Ankündigungsleiste (Deutsch)", "default": "Gratisversand ab 60 € (DE)"},
     {"type": "text", "id": "announcement_en", "label": "Ankündigungsleiste (Englisch)", "default": "Shipping worldwide"},
     {"type": "text", "id": "announcement_us", "label": "Ankündigungsleiste (USA)", "default": "Free shipping on US orders over $100"},
-    {"type": "link_list", "id": "menu", "label": "Hauptmenü (optional)", "info": "Leer lassen für Shop, Neu und Kategorien."}
+    {"type": "link_list", "id": "menu", "label": "Hauptmenü (optional)"}
   ]
 }
 {% endschema %}

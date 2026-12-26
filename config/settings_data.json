@@ -1,14 +1,15 @@
 {
   "current": {
     "brand_name": "The Hip Thrust Club",
-    "color_background": "#F0DDC3",
-    "color_text": "#290A17",
-    "color_collection": "#F0DDC3",
-    "color_accent": "#CE593B",
-    "color_surface": "#E6CFB0",
-    "color_blush": "#E6CFB0",
-    "type_body_font": "manrope_n4",
-    "type_heading_font": "barlow_condensed_n7",
+    "color_background": "#FFFFFF",
+    "color_text": "#111111",
+    "color_collection": "#FFFFFF",
+    "color_accent": "#1F3A5F",
+    "color_sale": "#C8102E",
+    "color_surface": "#FFFFFF",
+    "color_blush": "#FFFFFF",
+    "type_body_font": "archivo_n4",
+    "type_heading_font": "archivo_n8",
     "cart_free_shipping_threshold": 60,
     "sections": {
       "nachtform-header": {

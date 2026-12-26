@@ -551,13 +551,28 @@
       "min": "Min.",
       "max": "Max.",
       "apply": "Filters toepassen",
-      "clear": "Filters wissen"
+      "clear": "Filters wissen",
+      "sort": "Sort"
     },
     "product": {
       "rating": "{{ rating }} van 5 · {{ count }} reviews",
       "size_guide": "Maattabel",
       "details": "Details",
-      "size_fallback": "De maten van dit product volgen binnenkort."
+      "size_fallback": "De maten van dit product volgen binnenkort.",
+      "reviews_link": "Reviews",
+      "reviews_empty": "No reviews yet. They will show here once they arrive.",
+      "fit": "Size & fit",
+      "material": "Material & care",
+      "shipping": "Shipping & returns",
+      "shipping_fallback": "Shipping and returns details are in the shop policies.",
+      "cross_sell": "Pair it with"
+    },
+    "nav": {
+      "bestsellers": "Bestsellers"
+    },
+    "card": {
+      "sale": "Sale",
+      "quick_add": "Quick add {{ title }}"
     }
   }
 }

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="{{ settings.color_background | default: '#F0DDC3' }}">
+    <meta name="theme-color" content="#FFFFFF">
     {% render 'nachtform-seo-meta', product: product, collection: collection %}
     <link rel="icon" href="{{ 'htc-favicon.svg' | asset_url }}" type="image/svg+xml">
     <link rel="icon" href="{{ 'htc-favicon-48.png' | file_url }}" type="image/png" sizes="48x48">
@@ -11,28 +11,36 @@
     {%- liquid
       assign body_font = settings.type_body_font
       assign head_font = settings.type_heading_font | default: body_font
-      assign body_bold = body_font | font_modify: 'weight', '600'
+      assign body_bold = body_font | font_modify: 'weight', '700'
+      assign head_bold = head_font | font_modify: 'weight', '800'
       assign legacy = false
       if template.suffix contains 'ai-page' or template.suffix == 'wild-heart' or template.suffix contains 'store-wide' or template.suffix == 'story' or template.suffix contains 'ai-home'
         assign legacy = true
       endif
     -%}
-    {{ head_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {{ body_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {{ head_bold | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {% style %}
       {{ body_font | font_face: font_display: 'swap' }}
       {{ body_bold | font_face: font_display: 'swap' }}
       {{ head_font | font_face: font_display: 'swap' }}
-      @font-face { font-family: "HTC Varsity"; src: url("{{ 'htc-graduate.woff2' | asset_url }}") format("woff2"); font-weight: 100 900; font-display: swap; }
-      @font-face { font-family: "HTC Script"; src: url("{{ 'htc-yellowtail.woff2' | asset_url }}") format("woff2"); font-weight: 100 900; font-display: swap; }
+      {{ head_bold | font_face: font_display: 'swap' }}
       :root {
-        --color-bg: {{ settings.color_background | default: '#F0DDC3' }};
-        --color-text: {{ settings.color_text | default: '#290A17' }};
-        --color-accent: {{ settings.color_accent | default: '#CE593B' }};
-        --color-surface: {{ settings.color_surface | default: '#E6CFB0' }};
-        --color-on-ink: {{ settings.color_background | default: '#F0DDC3' }};
-        --font-body: {{ body_font.family }}, {{ body_font.fallback_families }};
-        --font-head: {{ head_font.family }}, {{ head_font.fallback_families }};
+        --color-bg: #FFFFFF;
+        --color-text: #111111;
+        --color-accent: #1F3A5F;
+        --color-sale: #C8102E;
+        --color-surface: #FFFFFF;
+        --color-on-ink: #FFFFFF;
+        --font-body: Archivo, {{ body_font.fallback_families }};
+        --font-head: Archivo, {{ head_font.fallback_families }};
+        --night: #FFFFFF;
+        --cream: #111111;
+        --paper: #FFFFFF;
+        --plum: #111111;
+        --cherry: #C8102E;
+        --ballet: #FFFFFF;
+        --blush: #FFFFFF;
       }
     {% endstyle %}
     {{ 'htc-modern.css' | asset_url | stylesheet_tag }}
@@ -42,6 +50,7 @@
       {{ 'htc-lux.css' | asset_url | stylesheet_tag }}
       {{ 'htc-camp.css' | asset_url | stylesheet_tag }}
       {{ 'htc-tone.css' | asset_url | stylesheet_tag }}
+      {{ 'htc-modern.css' | asset_url | stylesheet_tag }}
     {%- endif -%}
     {{ content_for_header }}
   </head>
@@ -56,8 +65,5 @@
     {% section 'nachtform-footer' %}
     {% section 'htc-cart-drawer' %}
     <script src="{{ 'htc-modern.js' | asset_url }}" defer></script>
-    {%- if legacy -%}
-      {% render 'htc-swatch-js' %}
-    {%- endif -%}
   </body>
 </html>

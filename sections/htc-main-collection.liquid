@@ -3,19 +3,17 @@
   if collection.handle == 'all'
     assign heading = 'commerce.collection.all_title' | t
   endif
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
 -%}
-<section class="htc-page" data-collection-root aria-labelledby="CollectionTitle-{{ section.id }}">
+<section class="htc-collection" data-collection-root aria-labelledby="CollectionTitle-{{ section.id }}">
   <div class="htc-wrap">
     <header class="htc-collhead">
-      <h1 class="htc-h1" id="CollectionTitle-{{ section.id }}">{{ heading | escape }}</h1>
-      {%- if collection.description != blank -%}
-        <div class="htc-lead">{{ collection.description }}</div>
-      {%- endif -%}
+      <h1 id="CollectionTitle-{{ section.id }}">{{ heading | escape }}</h1>
       <p>{{ 'commerce.collection.count' | t: count: collection.products_count }}</p>
     </header>
 
-    {%- if collection.filters.size > 0 -%}
-      <form class="htc-filters" data-collection-filters>
+    <form class="htc-toolbar" data-collection-filters>
+      <div class="htc-filters">
         {%- for filter in collection.filters -%}
           <details>
             <summary>{{ filter.label | escape }}{% if filter.active_values.size > 0 %} ({{ filter.active_values.size }}){% endif %}</summary>
@@ -40,18 +38,24 @@
             </div>
           </details>
         {%- endfor -%}
-        <button class="htc-btn htc-btn--ghost" type="submit">{{ 'modern.collection.apply' | t }}</button>
-        {%- if collection.filters != empty -%}
-          <a class="htc-link" href="{{ collection.url }}">{{ 'modern.collection.clear' | t }}</a>
-        {%- endif -%}
-      </form>
-    {%- endif -%}
+      </div>
+      <label>
+        <span class="visually-hidden">{{ 'modern.collection.sort' | t }}</span>
+        <select class="htc-sort" name="sort_by" data-collection-sort>
+          {%- for option in collection.sort_options -%}
+            <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name | escape }}</option>
+          {%- endfor -%}
+        </select>
+      </label>
+    </form>
 
     {%- paginate collection.products by section.settings.per_page -%}
       {%- if collection.products.size > 0 -%}
         <div class="htc-grid" data-collection-grid>
           {%- for item in collection.products -%}
-            {% render 'htc-card', card_product: item, heading_tag: 'h2' %}
+            {%- assign eager = false -%}
+            {%- if forloop.index <= 4 -%}{%- assign eager = true -%}{%- endif -%}
+            {% render 'htc-card', card_product: item, heading_tag: 'h2', eager: eager %}
           {%- endfor -%}
         </div>
         {%- if paginate.pages > 1 -%}
