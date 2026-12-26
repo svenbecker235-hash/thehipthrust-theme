@@ -14,7 +14,7 @@
         {%- for item in source.products limit: 12 -%}
           {%- if item.id == product.id or shown >= max_items -%}{%- continue -%}{%- endif -%}
           {%- assign shown = shown | plus: 1 -%}
-          {% render 'nachtform-product-card', card_product: item, heading_tag: 'h3' %}
+          {% render 'htc-card', card_product: item, heading_tag: 'h3' %}
         {%- endfor -%}
       </div>
     </section>

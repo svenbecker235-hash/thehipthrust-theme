@@ -3,86 +3,61 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="{{ settings.color_background | default: '#FFF5E9' }}">
+    <meta name="theme-color" content="{{ settings.color_background | default: '#F0DDC3' }}">
     {% render 'nachtform-seo-meta', product: product, collection: collection %}
     <link rel="icon" href="{{ 'htc-favicon.svg' | asset_url }}" type="image/svg+xml">
     <link rel="icon" href="{{ 'htc-favicon-48.png' | file_url }}" type="image/png" sizes="48x48">
     <link rel="apple-touch-icon" href="{{ 'htc-favicon-180.png' | file_url }}">
-    <link rel="preload" href="{{ 'htc-graduate.woff2' | file_url }}" as="font" type="font/woff2" crossorigin>
     {%- liquid
       assign body_font = settings.type_body_font
-      assign body_font_bold = body_font | font_modify: 'weight', '600'
-      assign body_font_medium = body_font | font_modify: 'weight', '500'
       assign head_font = settings.type_heading_font | default: body_font
+      assign body_bold = body_font | font_modify: 'weight', '600'
+      assign legacy = false
+      if template.suffix contains 'ai-page' or template.suffix == 'wild-heart' or template.suffix contains 'store-wide' or template.suffix == 'story' or template.suffix contains 'ai-home'
+        assign legacy = true
+      endif
     -%}
+    {{ head_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {{ body_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {% style %}
-      @font-face { font-family: "HTC Varsity"; src: url("{{ 'htc-graduate.woff2' | file_url }}") format("woff2"); font-weight: 100 900; font-display: swap; }
-      @font-face { font-family: "HTC Script"; src: url("{{ 'htc-yellowtail.woff2' | file_url }}") format("woff2"); font-weight: 100 900; font-display: swap; }
-      @font-face { font-family: "Switzer"; src: url("{{ 'htc-switzer.woff2' | file_url }}") format("woff2"); font-weight: 100 900; font-display: swap; }
-    {% endstyle %}
-    {{ 'nachtform.css' | asset_url | stylesheet_tag }}
-    {{ 'htc.css' | asset_url | stylesheet_tag }}
-    {% style %}
+      {{ body_font | font_face: font_display: 'swap' }}
+      {{ body_bold | font_face: font_display: 'swap' }}
+      {{ head_font | font_face: font_display: 'swap' }}
+      @font-face { font-family: "HTC Varsity"; src: url("{{ 'htc-graduate.woff2' | asset_url }}") format("woff2"); font-weight: 100 900; font-display: swap; }
+      @font-face { font-family: "HTC Script"; src: url("{{ 'htc-yellowtail.woff2' | asset_url }}") format("woff2"); font-weight: 100 900; font-display: swap; }
       :root {
-        --night: {{ settings.color_background | default: '#FFF5E9' }};
-        --cream: {{ settings.color_text | default: '#3A0A14' }};
-        --paper: {{ settings.color_collection | default: '#FFF5E9' }};
-        --plum: {{ settings.color_accent | default: '#A3132F' }};
-        --cherry: {{ settings.color_accent | default: '#A3132F' }};
-        --ballet: {{ settings.color_surface | default: '#FBE4E8' }};
-        --blush: {{ settings.color_blush | default: '#F4B6C2' }};
-        --font-body: "Switzer", "Helvetica Neue", Arial, sans-serif;
-        --font-head: "Switzer", "Helvetica Neue", Arial, sans-serif;
+        --color-bg: {{ settings.color_background | default: '#F0DDC3' }};
+        --color-text: {{ settings.color_text | default: '#290A17' }};
+        --color-accent: {{ settings.color_accent | default: '#CE593B' }};
+        --color-surface: {{ settings.color_surface | default: '#E6CFB0' }};
+        --color-on-ink: {{ settings.color_background | default: '#F0DDC3' }};
+        --font-body: {{ body_font.family }}, {{ body_font.fallback_families }};
+        --font-head: {{ head_font.family }}, {{ head_font.fallback_families }};
       }
     {% endstyle %}
-    {{ 'htc-lux.css' | asset_url | stylesheet_tag }}
-    {{ 'htc-camp.css' | asset_url | stylesheet_tag }}
-    {{ 'htc-tone.css' | asset_url | stylesheet_tag }}
-    {%- if template.name == 'index' -%}{{ 'htc-glass.css' | asset_url | stylesheet_tag }}{%- endif -%}
+    {{ 'htc-modern.css' | asset_url | stylesheet_tag }}
+    {%- if legacy -%}
+      {{ 'nachtform.css' | asset_url | stylesheet_tag }}
+      {{ 'htc.css' | asset_url | stylesheet_tag }}
+      {{ 'htc-lux.css' | asset_url | stylesheet_tag }}
+      {{ 'htc-camp.css' | asset_url | stylesheet_tag }}
+      {{ 'htc-tone.css' | asset_url | stylesheet_tag }}
+    {%- endif -%}
     {{ content_for_header }}
   </head>
-  <body>
+  <body class="htc-modern{% if legacy %} htc-legacy{% endif %}">
     <a class="skip-link" href="#main-content">{{ 'general.accessibility.skip_to_content' | t }}</a>
+    <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
     {% section 'nachtform-header' %}
     <main id="main-content" tabindex="-1">
       {{ content_for_layout }}
       {%- if template.name == 'product' -%}{% sections 'htc-product-story' %}{%- endif -%}
     </main>
     {% section 'nachtform-footer' %}
-        <script>
-      (function () {
-        var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        function trackOf(g) { return g.querySelector('.nf-cardgal__track'); }
-        function go(g, i) { var t = trackOf(g); t.scrollTo({ left: i * t.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); }
-        function count(g) { return g.querySelectorAll('.nf-cardgal__slide').length; }
-        function idx(g) { var t = trackOf(g); return Math.round(t.scrollLeft / Math.max(t.clientWidth, 1)); }
-        document.addEventListener('scroll', function (e) {
-          var t = e.target;
-          if (!t.classList || !t.classList.contains('nf-cardgal__track')) return;
-          var g = t.parentNode, dots = g.querySelectorAll('.nf-cardgal__dots i'), n = idx(g);
-          for (var k = 0; k < dots.length; k++) dots[k].classList.toggle('is-active', k === n);
-        }, true);
-        if (!canHover) return;
-        document.addEventListener('mouseover', function (e) {
-          var g = e.target.closest && e.target.closest('[data-cardgal]');
-          if (!g || g._nfTimer || count(g) < 2) return;
-          g.querySelectorAll('img[loading="lazy"]').forEach(function (im) { im.loading = 'eager'; });
-          var next = function () { go(g, (idx(g) + 1) % count(g)); };
-          g._nfStart = setTimeout(function () { next(); }, 350);
-          g._nfTimer = true;
-        });
-        document.addEventListener('mouseout', function (e) {
-          var g = e.target.closest && e.target.closest('[data-cardgal]');
-          if (!g || !g._nfTimer || (e.relatedTarget && g.contains(e.relatedTarget))) return;
-          clearTimeout(g._nfStart); clearInterval(g._nfTimer); g._nfTimer = null;
-          go(g, 0);
-        });
-      })();
-    </script>
-
-    {% render "htc-swatch-js" %}
-    {% render "htc-cart-timeline" %}
-    {%- if template.name == 'index' -%}{% render 'htc-glass-js' %}{%- endif -%}
+    {% section 'htc-cart-drawer' %}
+    <script src="{{ 'htc-modern.js' | asset_url }}" defer></script>
+    {%- if legacy -%}
+      {% render 'htc-swatch-js' %}
+    {%- endif -%}
   </body>
 </html>

@@ -538,5 +538,26 @@
     "rec_h_a": "Das passt ",
     "rec_h_em": "dazu",
     "rec_h_b": ""
+  },
+  "modern": {
+    "cart": {
+      "decrease": "Menge verringern",
+      "increase": "Menge erhöhen"
+    },
+    "hero": {
+      "pause": "Video pausieren"
+    },
+    "collection": {
+      "min": "Min.",
+      "max": "Max.",
+      "apply": "Filter anwenden",
+      "clear": "Filter zurücksetzen"
+    },
+    "product": {
+      "rating": "{{ rating }} von 5 · {{ count }} Bewertungen",
+      "size_guide": "Größentabelle",
+      "details": "Details",
+      "size_fallback": "Die Maße für dieses Produkt folgen in Kürze. Schreib uns, wenn du unsicher bist."
+    }
   }
 }

@@ -670,7 +670,7 @@
             {% if block.settings.image != blank or block.settings.icon != "none" %}
               <figure class="usp__item__icon usp__item__icon-{{ section.id }}">
                 {% if block.settings.image != blank %}
-                    <img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.image.alt }}" {% if lazy %}loading="lazy"{% endif %}>
+                    <img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.image.alt }}" width="80" height="80" {% if lazy %}loading="lazy"{% endif %}>
                 {% else %}
                     {% case block.settings.icon %}
                       {% when 'atc' %}
@@ -759,7 +759,7 @@
             {% if block.settings.image != blank or block.settings.icon != "none" %}
               <figure class="usp__item__icon usp__item__icon-{{ section.id }}">
                 {% if block.settings.image != blank %}
-                    <img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.image.alt }}" {% if lazy %}loading="lazy"{% endif %}>
+                    <img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.image.alt }}" width="80" height="80" {% if lazy %}loading="lazy"{% endif %}>
                 {% else %}
                     {% case block.settings.icon %}
                       {% when 'atc' %}
@@ -852,7 +852,7 @@
           {% if block.settings.image != blank or block.settings.icon != "none" %}
             <figure class="usp__item__icon usp__item__icon-{{ section.id }}">
               {% if block.settings.image != blank %}
-                  <img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.image.alt }}" {% if lazy %}loading="lazy"{% endif %}>
+                  <img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.image.alt }}" width="80" height="80" {% if lazy %}loading="lazy"{% endif %}>
               {% else %}
                   {% case block.settings.icon %}
                     {% when 'atc' %}

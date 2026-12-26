@@ -294,7 +294,8 @@
       "cotton_100": "100 % algodón",
       "drop_shoulders": "Hombros caídos",
       "origin": "Origen",
-      "imported": "Importado"
+      "imported": "Importado",
+      "sizes_range": "{{ first }} a {{ last }}"
     },
     "fit": {
       "title": "Encuentra tu ajuste",
@@ -382,7 +383,8 @@
       "shoulder": "Hombro",
       "size": "Tamaño",
       "sleeve": "Manga",
-      "tolerance": "Las medidas pueden variar hasta 2,5 cm."
+      "tolerance": "Las medidas pueden variar hasta 2,5 cm.",
+      "decimal_separator": ","
     }
   },
   "wh_pdp": {
@@ -536,5 +538,26 @@
     "rec_h_a": "Pairs well ",
     "rec_h_em": "with it",
     "rec_h_b": ""
+  },
+  "modern": {
+    "cart": {
+      "decrease": "Reducir cantidad",
+      "increase": "Aumentar cantidad"
+    },
+    "hero": {
+      "pause": "Pausar vídeo"
+    },
+    "collection": {
+      "min": "Mín.",
+      "max": "Máx.",
+      "apply": "Aplicar filtros",
+      "clear": "Borrar filtros"
+    },
+    "product": {
+      "rating": "{{ rating }} de 5 · {{ count }} reseñas",
+      "size_guide": "Guía de tallas",
+      "details": "Detalles",
+      "size_fallback": "Las medidas de este producto llegarán pronto."
+    }
   }
 }

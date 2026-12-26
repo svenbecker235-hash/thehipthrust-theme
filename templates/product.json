@@ -10,8 +10,36 @@
 {
   "sections": {
     "main": {
-      "type": "htc-lux-product",
-      "settings": {}
+      "type": "htc-main-product",
+      "blocks": {
+        "trust_ship": {
+          "type": "trust",
+          "settings": {
+            "text": "Gratisversand ab 60 € in Deutschland"
+          }
+        },
+        "trust_return": {
+          "type": "trust",
+          "settings": {
+            "text": "14 Tage Widerruf"
+          }
+        },
+        "trust_pay": {
+          "type": "trust",
+          "settings": {
+            "text": "Sicher bezahlen mit Shop Pay, Apple Pay und Karte"
+          }
+        }
+      },
+      "block_order": [
+        "trust_ship",
+        "trust_return",
+        "trust_pay"
+      ],
+      "settings": {
+        "size_guide_heading": "Größentabelle",
+        "size_guide_text": "<p>Miss ein gut sitzendes Shirt flach. Weite und Länge stehen in der Tabelle, sobald sie für dieses Produkt hinterlegt ist.</p>"
+      }
     },
     "recommendations": {
       "type": "nachtform-product-recommendations",

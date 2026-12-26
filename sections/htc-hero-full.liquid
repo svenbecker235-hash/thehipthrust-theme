@@ -1,0 +1,65 @@
+{%- liquid
+  assign img = section.settings.image
+  assign img_m = section.settings.image_mobile | default: img
+  assign heading = section.settings.heading
+  assign text = section.settings.text
+  assign cta = section.settings.button_label
+  assign link = section.settings.button_link | default: routes.all_products_collection_url
+  assign first = false
+  if section.index == 1
+    assign first = true
+  endif
+  assign mp4 = ''
+  for s in section.settings.video.sources
+    if s.mime_type == 'video/mp4'
+      assign mp4 = s.url
+    endif
+  endfor
+-%}
+{%- if first and img != blank -%}
+  <link rel="preload" as="image" href="{{ img_m | image_url: width: 900 }}" imagesrcset="{{ img_m | image_url: width: 600 }} 600w, {{ img_m | image_url: width: 900 }} 900w, {{ img | image_url: width: 1600 }} 1600w, {{ img | image_url: width: 2400 }} 2400w" imagesizes="100vw">
+{%- endif -%}
+<section class="htc-hero" aria-labelledby="HeroTitle-{{ section.id }}">
+  <div class="htc-hero__media">
+    {%- if img != blank -%}
+      <picture>
+        <source media="(max-width: 749px)" srcset="{{ img_m | image_url: width: 600 }} 600w, {{ img_m | image_url: width: 900 }} 900w, {{ img_m | image_url: width: 1200 }} 1200w" sizes="100vw">
+        {%- if first -%}
+          {{ img | image_url: width: 2400 | image_tag: widths: '1200, 1600, 2000, 2400', sizes: '100vw', loading: 'eager', fetchpriority: 'high', preload: true, alt: img.alt | default: heading }}
+        {%- else -%}
+          {{ img | image_url: width: 2400 | image_tag: widths: '1200, 1600, 2000, 2400', sizes: '100vw', loading: 'lazy', alt: img.alt | default: heading }}
+        {%- endif -%}
+      </picture>
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag }}
+    {%- endif -%}
+    {%- if mp4 != blank -%}
+      <video muted loop playsinline preload="none" data-hero-video data-src="{{ mp4 }}" aria-hidden="true"></video>
+    {%- endif -%}
+  </div>
+  <div class="htc-hero__copy">
+    {%- if section.settings.kicker != blank -%}<p class="htc-kicker">{{ section.settings.kicker | escape }}</p>{%- endif -%}
+    <h1 class="htc-display" id="HeroTitle-{{ section.id }}">{{ heading | escape | newline_to_br }}</h1>
+    {%- if text != blank -%}<p class="htc-lead">{{ text | escape }}</p>{%- endif -%}
+    {%- if cta != blank -%}<a class="htc-btn" href="{{ link }}">{{ cta | escape }}</a>{%- endif -%}
+  </div>
+  {%- if mp4 != blank -%}
+    <button type="button" class="htc-hero__pause" data-hero-pause hidden aria-label="{{ 'modern.hero.pause' | t }}">❚❚</button>
+  {%- endif -%}
+</section>
+{% schema %}
+{
+  "name": "Full-Bleed Hero",
+  "settings": [
+    {"type": "image_picker", "id": "image", "label": "Bild Desktop"},
+    {"type": "image_picker", "id": "image_mobile", "label": "Bild Handy"},
+    {"type": "video", "id": "video", "label": "Video (optional)"},
+    {"type": "text", "id": "kicker", "label": "Kicker", "default": "The Hip Thrust Club"},
+    {"type": "textarea", "id": "heading", "label": "Überschrift", "default": "Soft aesthetic.\nSerious lifting."},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Oversized Pump Covers, Crop Tops und Hoodies für Mädels, die schwer heben."},
+    {"type": "text", "id": "button_label", "label": "Button", "default": "Jetzt shoppen"},
+    {"type": "url", "id": "button_link", "label": "Button-Link"}
+  ],
+  "presets": [{"name": "Full-Bleed Hero"}]
+}
+{% endschema %}

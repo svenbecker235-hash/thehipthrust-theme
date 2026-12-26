@@ -139,7 +139,8 @@
       "cotton_100": "100% cotone",
       "drop_shoulders": "Spalle scese",
       "origin": "Origine",
-      "imported": "Importato"
+      "imported": "Importato",
+      "sizes_range": "{{ first }} a {{ last }}"
     },
     "fit": {
       "title": "Trova la tua taglia",
@@ -227,7 +228,8 @@
       "shoulder": "Spalla",
       "size": "Dimensioni",
       "sleeve": "Maniche",
-      "tolerance": "Le dimensioni possono variare fino a 2,5 cm."
+      "tolerance": "Le dimensioni possono variare fino a 2,5 cm.",
+      "decimal_separator": ","
     }
   },
   "htc": {
@@ -536,5 +538,26 @@
     "rec_h_a": "Pairs well ",
     "rec_h_em": "with it",
     "rec_h_b": ""
+  },
+  "modern": {
+    "cart": {
+      "decrease": "Diminuisci quantità",
+      "increase": "Aumenta quantità"
+    },
+    "hero": {
+      "pause": "Metti in pausa il video"
+    },
+    "collection": {
+      "min": "Min",
+      "max": "Max",
+      "apply": "Applica filtri",
+      "clear": "Azzera filtri"
+    },
+    "product": {
+      "rating": "{{ rating }} su 5 · {{ count }} recensioni",
+      "size_guide": "Guida alle taglie",
+      "details": "Dettagli",
+      "size_fallback": "Le misure di questo prodotto arriveranno a breve."
+    }
   }
 }

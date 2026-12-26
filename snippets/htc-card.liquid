@@ -1,0 +1,38 @@
+{% doc %}
+  Modern product card with optional second image.
+  @param {product} card_product - Product to render
+  @param {string} [heading_tag] - h2 or h3
+{% enddoc %}
+{%- if card_product != blank -%}
+  {%- liquid
+    assign heading = heading_tag | default: 'h3'
+    assign img = card_product.featured_image
+    assign img2 = card_product.images[1]
+    assign alt = img.alt | default: card_product.title
+    assign born = card_product.created_at | date: '%s' | plus: 0
+    assign now_ts = 'now' | date: '%s' | plus: 0
+    assign age = now_ts | minus: born
+  -%}
+  <article class="htc-card product-card">
+    <a class="htc-card__media" href="{{ card_product.url }}">
+      {%- if img -%}
+        {{ img | image_url: width: 900 | image_tag: widths: '240, 360, 540, 720, 900', sizes: '(max-width: 749px) 68vw, 22vw', alt: alt, loading: 'lazy' }}
+        {%- if img2 -%}
+          {{ img2 | image_url: width: 900 | image_tag: widths: '240, 360, 540, 720, 900', sizes: '(max-width: 749px) 68vw, 22vw', alt: '', loading: 'lazy' }}
+        {%- endif -%}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag }}
+      {%- endif -%}
+      {%- if age < 1209600 -%}<span class="htc-badge">{{ 'htc.card.new' | t }}</span>{%- endif -%}
+    </a>
+    <{{ heading }}><a href="{{ card_product.url }}">{{ card_product.title | escape }}</a></{{ heading }}>
+    {%- if card_product.available == false -%}
+      <p class="htc-card__price">{{ 'commerce.product.sold_out' | t }}</p>
+    {%- elsif card_product.price_varies -%}
+      {%- assign lowest_price = card_product.price_min | money -%}
+      <p class="htc-card__price">{{ 'commerce.card.from_price' | t: price: lowest_price }}</p>
+    {%- else -%}
+      <p class="htc-card__price">{{ card_product.price | money }}</p>
+    {%- endif -%}
+  </article>
+{%- endif -%}

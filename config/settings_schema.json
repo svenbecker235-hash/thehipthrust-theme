@@ -2,7 +2,7 @@
   {
     "name": "theme_info",
     "theme_name": "The Hip Thrust Club",
-    "theme_version": "2.0.0",
+    "theme_version": "3.0.0",
     "theme_author": "The Hip Thrust Club",
     "theme_documentation_url": "https://help.shopify.com/de/manual/online-store/themes",
     "theme_support_url": "https://help.shopify.com/de/"
@@ -22,7 +22,10 @@
       {"type":"color","id":"color_blush","label":"Blush","default":"#F4B6C2"},
       {"type":"header","content":"Schrift"},
       {"type":"font_picker","id":"type_body_font","label":"Fließtext","default":"jost_n4"},
-      {"type":"font_picker","id":"type_heading_font","label":"Überschriften","default":"barlow_condensed_n7"}
+      {"type":"font_picker","id":"type_heading_font","label":"Überschriften","default":"barlow_condensed_n7"},
+      {"type":"header","content":"Warenkorb"},
+      {"type":"range","id":"cart_free_shipping_threshold","label":"Gratisversand-Schwelle (€)","min":0,"max":200,"step":5,"default":60},
+      {"type":"product","id":"cart_upsell_product","label":"Upsell im Warenkorb"}
     ]
   }
 ]

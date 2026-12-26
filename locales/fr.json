@@ -139,7 +139,8 @@
       "cotton_100": "100 % coton",
       "drop_shoulders": "Épaules tombantes",
       "origin": "Origine",
-      "imported": "Importé"
+      "imported": "Importé",
+      "sizes_range": "{{ first }} à {{ last }}"
     },
     "fit": {
       "title": "Trouvez ce qui vous convient",
@@ -227,7 +228,8 @@
       "shoulder": "Épaule",
       "size": "Taille",
       "sleeve": "Manches",
-      "tolerance": "Les dimensions peuvent varier jusqu’à 2,5 cm."
+      "tolerance": "Les dimensions peuvent varier jusqu’à 2,5 cm.",
+      "decimal_separator": ","
     }
   },
   "htc": {
@@ -536,5 +538,26 @@
     "rec_h_a": "Pairs well ",
     "rec_h_em": "with it",
     "rec_h_b": ""
+  },
+  "modern": {
+    "cart": {
+      "decrease": "Diminuer la quantité",
+      "increase": "Augmenter la quantité"
+    },
+    "hero": {
+      "pause": "Mettre la vidéo en pause"
+    },
+    "collection": {
+      "min": "Min.",
+      "max": "Max.",
+      "apply": "Appliquer les filtres",
+      "clear": "Effacer les filtres"
+    },
+    "product": {
+      "rating": "{{ rating }} sur 5 · {{ count }} avis",
+      "size_guide": "Guide des tailles",
+      "details": "Détails",
+      "size_fallback": "Les mesures de ce produit arrivent bientôt."
+    }
   }
 }

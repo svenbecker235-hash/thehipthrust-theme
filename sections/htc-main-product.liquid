@@ -1,0 +1,142 @@
+{%- liquid
+  assign cv = product.selected_or_first_available_variant
+  assign form_id = 'ProductForm-' | append: section.id
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value
+  assign chart = product.metafields.nachtform.jogger_chart.value | default: product.metafields.nachtform.size_chart.value
+-%}
+<section class="htc-wrap htc-pdp" data-product-root aria-labelledby="ProductTitle-{{ section.id }}">
+  <div class="htc-gallery" data-gallery>
+    {%- if product.media.size > 0 -%}
+      {%- for media in product.media -%}
+        {%- if media.media_type == 'image' -%}
+          {%- assign load = 'lazy' -%}
+          {%- if forloop.first -%}{%- assign load = 'eager' -%}{%- endif -%}
+          {{ media | image_url: width: 1600 | image_tag: widths: '480, 720, 960, 1200, 1600', sizes: '(max-width: 989px) 100vw, 55vw', alt: media.alt | default: product.title, loading: load }}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag }}
+    {%- endif -%}
+  </div>
+
+  <div class="htc-buy">
+    <h1 class="htc-h1" id="ProductTitle-{{ section.id }}">{{ product.title | escape }}</h1>
+    {%- if rating != blank -%}
+      <p class="htc-rating">{{ 'modern.product.rating' | t: rating: rating.rating, count: rating_count }}</p>
+    {%- endif -%}
+    <p class="htc-price">
+      <span data-price>{{ cv.price | money }}</span>
+      <s data-compare {% unless cv.compare_at_price > cv.price %}hidden{% endunless %}>{{ cv.compare_at_price | money }}</s>
+    </p>
+    <p>{{ 'commerce.product.price_note' | t }}</p>
+
+    {%- form 'product', product, id: form_id, data-product-form: '' -%}
+      <input type="hidden" name="id" value="{{ cv.id }}" data-variant-id>
+      {%- unless product.has_only_default_variant -%}
+        {%- for opt in product.options_with_values -%}
+          {%- assign opt_i = opt.position | minus: 1 -%}
+          <fieldset class="htc-opt">
+            <legend>
+              <span>{{ opt.name | escape }}</span>
+              {%- assign opt_down = opt.name | downcase -%}
+              {%- if opt_down == 'size' or opt_down == 'größe' -%}
+                <button type="button" class="htc-link" data-size-open>{{ 'modern.product.size_guide' | t }}</button>
+              {%- endif -%}
+            </legend>
+            <div class="{% if opt_down == 'color' or opt_down == 'colour' or opt_down == 'farbe' %}htc-swatches{% else %}htc-sizes{% endif %}">
+              {%- for value in opt.values -%}
+                {%- assign v_name = value.name | default: value -%}
+                <label>
+                  <input type="radio" name="option-{{ opt.position }}" value="{{ v_name | escape }}" data-option {% if cv.options[opt_i] == v_name %}checked{% endif %}>
+                  <span>{{ v_name | escape }}</span>
+                </label>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endfor -%}
+      {%- endunless -%}
+      <button class="htc-btn htc-btn--full" type="submit" name="add" data-atc {% unless cv.available %}disabled{% endunless %}>
+        {%- if cv.available -%}{{ 'commerce.product.add_to_cart' | t }}{%- else -%}{{ 'commerce.product.sold_out' | t }}{%- endif -%}
+      </button>
+    {%- endform -%}
+
+    <ul class="htc-trust" role="list">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'trust' -%}
+          <li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>
+        {%- elsif block.type == '@app' -%}
+          <li {{ block.shopify_attributes }}>{% render block %}</li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+
+    <div class="htc-acc">
+      {%- if product.description != blank -%}
+        <details open>
+          <summary>{{ 'modern.product.details' | t }}</summary>
+          <div class="rte">{{ product.description }}</div>
+        </details>
+      {%- endif -%}
+    </div>
+    {%- assign seo_desc = product.description | strip_html | truncate: 300 -%}
+    {% render 'htc-product-jsonld', product: product, description: seo_desc %}
+  </div>
+</section>
+
+<dialog class="htc-sheet" id="HtcSizeGuide" data-size-guide aria-labelledby="SizeGuideTitle-{{ section.id }}">
+  <div class="htc-sheet__head">
+    <h2 class="htc-h2" id="SizeGuideTitle-{{ section.id }}">{{ section.settings.size_guide_heading | default: 'Größentabelle' | escape }}</h2>
+    <button type="button" class="htc-iconbtn" data-size-close aria-label="{{ 'htc.nav.close' | t }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="htc-cart__body">
+    {%- if section.settings.size_guide_text != blank -%}
+      <div class="rte">{{ section.settings.size_guide_text }}</div>
+    {%- endif -%}
+    {%- if chart.sizes.size > 0 -%}
+      <table>
+        <caption>{{ 'modern.product.size_guide' | t }}</caption>
+        <thead><tr><th>{{ 'commerce.size_chart.size' | t }}</th>{%- for size in chart.sizes -%}<th>{{ size | escape }}</th>{%- endfor -%}</tr></thead>
+        <tbody>
+          {%- for row in chart.rows -%}
+            <tr><th>{{ row.key | escape }}</th>{%- for measure in row.cm -%}<td>{{ measure | escape }}</td>{%- endfor -%}</tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+    {%- elsif section.settings.size_guide_page != blank -%}
+      <div class="rte">{{ section.settings.size_guide_page.content }}</div>
+    {%- else -%}
+      <p>{{ 'modern.product.size_fallback' | t }}</p>
+    {%- endif -%}
+  </div>
+</dialog>
+
+<div class="htc-sticky-atc" data-sticky-atc>
+  <button class="htc-btn htc-btn--full" type="button" data-sticky-add {% unless cv.available %}disabled{% endunless %}>
+    {%- if cv.available -%}{{ 'commerce.product.add_to_cart' | t }} · {{ cv.price | money }}{%- else -%}{{ 'commerce.product.sold_out' | t }}{%- endif -%}
+  </button>
+</div>
+
+<script type="application/json" data-product-json>{{ product.variants | json }}</script>
+{% schema %}
+{
+  "name": "Produkt",
+  "settings": [
+    {"type": "text", "id": "size_guide_heading", "label": "Größentabelle Überschrift", "default": "Größentabelle"},
+    {"type": "richtext", "id": "size_guide_text", "label": "Größentabelle Text"},
+    {"type": "page", "id": "size_guide_page", "label": "Größentabelle Seite"}
+  ],
+  "blocks": [
+    {"type": "@app"},
+    {
+      "type": "trust",
+      "name": "Trust",
+      "settings": [
+        {"type": "text", "id": "text", "label": "Text", "default": "Gratisversand ab 60 € in DE"}
+      ]
+    }
+  ]
+}
+{% endschema %}

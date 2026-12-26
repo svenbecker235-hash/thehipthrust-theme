@@ -1,0 +1,103 @@
+{%- liquid
+  assign threshold = settings.cart_free_shipping_threshold | default: 60 | times: 100
+  assign remaining = threshold | minus: cart.total_price
+  assign progress = 0
+  if threshold > 0
+    assign progress = cart.total_price | times: 100 | divided_by: threshold
+    if progress > 100
+      assign progress = 100
+    endif
+  endif
+  assign upsell = section.settings.upsell_product | default: settings.cart_upsell_product
+-%}
+<dialog class="htc-sheet" id="HtcCartDrawer" data-cart-drawer aria-labelledby="HtcCartTitle">
+  <div class="htc-cart" data-cart-root>
+    <div class="htc-sheet__head">
+      <h2 class="htc-h2" id="HtcCartTitle">{{ 'commerce.cart.title' | t }}</h2>
+      <button type="button" class="htc-iconbtn" data-cart-close aria-label="{{ 'htc.nav.close' | t }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="htc-cart__body">
+      <div class="htc-ship" data-cart-status>
+        {%- if remaining > 0 -%}
+          <p>{{ 'commerce.cart.free_ship_remaining' | t: amount: remaining | money }}</p>
+        {%- else -%}
+          <p>{{ 'commerce.cart.free_ship_reached' | t }}</p>
+        {%- endif -%}
+        <div class="htc-ship__bar" aria-hidden="true"><i style="width: {{ progress }}%"></i></div>
+      </div>
+      {%- if cart.empty? -%}
+        <p>{{ 'commerce.cart.empty' | t }}</p>
+        <a class="htc-btn" href="{{ routes.all_products_collection_url }}">{{ 'commerce.cart.continue_shopping' | t }}</a>
+      {%- else -%}
+        <ul class="htc-cart__lines" role="list">
+          {%- for item in cart.items -%}
+            <li class="htc-line" data-line="{{ item.key }}">
+              <a href="{{ item.url }}">
+                {%- if item.image -%}
+                  {{ item.image | image_url: width: 200 | image_tag: widths: '84, 168', sizes: '84px', alt: item.image.alt | default: item.product.title, loading: 'lazy' }}
+                {%- endif -%}
+              </a>
+              <div>
+                <a href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                {%- unless item.product.has_only_default_variant -%}
+                  <p>{{ item.variant.title | escape }}</p>
+                {%- endunless -%}
+                <p>{{ item.final_line_price | money }}</p>
+                <div class="htc-qty">
+                  <button type="button" data-qty-change="{{ item.key }}" data-qty="{{ item.quantity | minus: 1 }}" aria-label="{{ 'modern.cart.decrease' | t }}">−</button>
+                  <input type="number" value="{{ item.quantity }}" min="0" data-qty-input="{{ item.key }}" aria-label="{{ 'commerce.cart.quantity_for' | t: item: item.title | escape }}">
+                  <button type="button" data-qty-change="{{ item.key }}" data-qty="{{ item.quantity | plus: 1 }}" aria-label="{{ 'modern.cart.increase' | t }}">+</button>
+                </div>
+                <button type="button" class="htc-link" data-qty-change="{{ item.key }}" data-qty="0">{{ 'commerce.cart.remove' | t }}</button>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- if upsell != blank and upsell.available -%}
+          {%- assign in_cart = false -%}
+          {%- for item in cart.items -%}
+            {%- if item.product_id == upsell.id -%}{%- assign in_cart = true -%}{%- endif -%}
+          {%- endfor -%}
+          {%- unless in_cart -%}
+            <div class="htc-upsell">
+              {%- if upsell.featured_image -%}
+                {{ upsell.featured_image | image_url: width: 160 | image_tag: widths: '64, 128', sizes: '64px', alt: upsell.featured_image.alt | default: upsell.title, loading: 'lazy' }}
+              {%- endif -%}
+              <div>
+                <p>{{ section.settings.upsell_heading | default: 'Dazu passt' }}</p>
+                <a href="{{ upsell.url }}">{{ upsell.title | escape }}</a>
+                <p>{{ upsell.price | money }}</p>
+              </div>
+              <button type="button" class="htc-btn" data-upsell-add="{{ upsell.selected_or_first_available_variant.id }}">{{ 'commerce.product.add_to_cart' | t }}</button>
+            </div>
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+    {%- unless cart.empty? -%}
+      <div class="htc-cart__foot">
+        <p><strong>{{ 'commerce.cart.subtotal' | t }}</strong> {{ cart.total_price | money }}</p>
+        <p>{{ 'commerce.cart.taxes_included' | t }}. {{ 'commerce.cart.checkout_note' | t }}</p>
+        <form action="{{ routes.cart_url }}" method="post">
+          <button class="htc-btn htc-btn--full" type="submit" name="checkout">{{ 'commerce.cart.checkout' | t }}</button>
+        </form>
+        {%- if additional_checkout_buttons -%}
+          <div class="additional-checkout-buttons">
+            {{ content_for_additional_checkout_buttons }}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endunless -%}
+  </div>
+</dialog>
+{% schema %}
+{
+  "name": "Warenkorb-Drawer",
+  "settings": [
+    {"type": "product", "id": "upsell_product", "label": "Upsell-Produkt"},
+    {"type": "text", "id": "upsell_heading", "label": "Upsell-Überschrift", "default": "Dazu passt"}
+  ]
+}
+{% endschema %}

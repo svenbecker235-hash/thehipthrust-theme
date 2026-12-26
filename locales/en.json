@@ -538,5 +538,26 @@
     "rec_h_a": "Pairs well ",
     "rec_h_em": "with it",
     "rec_h_b": ""
+  },
+  "modern": {
+    "cart": {
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity"
+    },
+    "hero": {
+      "pause": "Pause video"
+    },
+    "collection": {
+      "min": "Min",
+      "max": "Max",
+      "apply": "Apply filters",
+      "clear": "Clear filters"
+    },
+    "product": {
+      "rating": "{{ rating }} out of 5 · {{ count }} reviews",
+      "size_guide": "Size guide",
+      "details": "Details",
+      "size_fallback": "Measurements for this product are coming soon. Message us if you are unsure."
+    }
   }
 }

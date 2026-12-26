@@ -10,51 +10,107 @@
 {
   "sections": {
     "hero": {
-      "type": "htc-camp-hero",
+      "type": "htc-hero-full",
       "settings": {
-        "image": "shopify://shop_images/htc-camp2-hoodie-wide.jpg",
-        "image_mobile": "shopify://shop_images/htc-camp2-hoodie-mobile.jpg",
-        "focus": 10,
-        "preset": "hero",
-        "link_1": "shopify://products/talk-less-thrust-more-oversized-hoodie",
-        "link_2": "shopify://collections/neu"
+        "image": "shopify://shop_images/htc-camp3-locker-wide.jpg",
+        "image_mobile": "shopify://shop_images/htc-camp3-locker-mobile.jpg",
+        "kicker": "The Hip Thrust Club",
+        "heading": "Soft aesthetic.\nSerious lifting.",
+        "text": "Oversized Pump Covers, Crop Tops und Hoodies für Mädels, die schwer heben.",
+        "button_label": "Jetzt shoppen",
+        "button_link": "shopify://collections/all"
       }
     },
-    "new_rail": {
-      "type": "htc-lux-rail",
+    "cats": {
+      "type": "htc-category-tiles",
       "settings": {
-        "collection": "neu",
-        "limit": 10,
-        "preset": "new"
+        "heading": "Shop by Kategorie"
+      },
+      "blocks": {
+        "a": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-pump.jpg",
+            "label": "Pump Covers",
+            "collection": "pump-covers",
+            "link": "shopify://collections/pump-covers"
+          }
+        },
+        "b": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-crop.jpg",
+            "label": "Crop Tops",
+            "collection": "crop-tops",
+            "link": "shopify://collections/crop-tops"
+          }
+        },
+        "c": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-hoodie.jpg",
+            "label": "Hoodies",
+            "collection": "hoodies-sweater",
+            "link": "shopify://collections/hoodies-sweater"
+          }
+        },
+        "d": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-long.jpg",
+            "label": "Longsleeves",
+            "collection": "longsleeves",
+            "link": "shopify://collections/longsleeves"
+          }
+        }
+      },
+      "block_order": ["a", "b", "c", "d"]
+    },
+    "best": {
+      "type": "htc-rail-modern",
+      "settings": {
+        "heading": "Bestseller",
+        "link_label": "Alle ansehen",
+        "collection": "club-classics",
+        "limit": 8
       }
     },
-    "soft_rail": {
-      "type": "htc-lux-rail",
-      "settings": {
-        "collection": "soft-girl-strength",
-        "limit": 10,
-        "preset": "soft",
-        "offset": 0
-      }
-    },
-    "club": {
-      "type": "htc-lux-split",
+    "split": {
+      "type": "htc-editorial-split",
       "settings": {
         "image": "shopify://shop_images/htc-camp2-club.jpg",
-        "layout": "wide",
-        "preset": "club",
-        "link": "https://instagram.com/thehipthrust.club"
+        "kicker": "The Club",
+        "heading": "Soft Girl. Heavy Weights.",
+        "text": "Ein Club für Frauen, die schwer heben und dabei gut aussehen.",
+        "button_label": "Neu im Club",
+        "button_link": "shopify://collections/neu"
       }
     },
-    "usp": {
-      "type": "htc-usp",
-      "settings": {}
+    "new": {
+      "type": "htc-rail-modern",
+      "settings": {
+        "heading": "Neu im Club",
+        "link_label": "Alle Neuheiten",
+        "collection": "neu",
+        "limit": 8
+      }
     },
-    "news": {
-      "type": "htc-newsletter",
-      "settings": {}
+    "ugc": {
+      "type": "htc-ugc",
+      "settings": {
+        "heading": "Im Club",
+        "link_label": "Instagram",
+        "link": "https://instagram.com/thehipthrust.club"
+      },
+      "blocks": {
+        "a": { "type": "shot", "settings": { "image": "shopify://shop_images/htc-camp2-legday.jpg", "caption": "Legday im Club" } },
+        "b": { "type": "shot", "settings": { "image": "shopify://shop_images/htc-camp2-upper.jpg", "caption": "Upper Body" } },
+        "c": { "type": "shot", "settings": { "image": "shopify://shop_images/htc-camp2-rest.jpg", "caption": "Rest Day" } },
+        "d": { "type": "shot", "settings": { "image": "shopify://shop_images/htc-camp2-coffee.jpg", "caption": "Coffee Club" } }
+      },
+      "block_order": ["a", "b", "c", "d"]
     },
-    "1796797853965981cc": {
+    "apps": {
       "type": "apps",
       "blocks": {
         "instafeed_app_block_JJ46hF": {
@@ -76,129 +132,28 @@
           }
         }
       },
-      "block_order": [
-        "instafeed_app_block_JJ46hF"
-      ],
+      "block_order": ["instafeed_app_block_JJ46hF"],
       "settings": {}
     },
-    "locker": {
-      "type": "htc-camp-hero",
+    "usp": {
+      "type": "htc-trust-row",
+      "blocks": {
+        "a": { "type": "item", "settings": { "title": "Gratisversand ab 60 €", "text": "innerhalb Deutschlands" } },
+        "b": { "type": "item", "settings": { "title": "4–10 Werktage", "text": "Lieferzeit in Deutschland" } },
+        "c": { "type": "item", "settings": { "title": "14 Tage Widerruf", "text": "Du trägst die Rücksendekosten." } },
+        "d": { "type": "item", "settings": { "title": "Sicher bezahlen", "text": "Verschlüsselter Checkout" } }
+      },
+      "block_order": ["a", "b", "c", "d"],
+      "settings": { "label": "Deine Vorteile" }
+    },
+    "news": {
+      "type": "htc-newsletter-modern",
       "settings": {
-        "image": "shopify://shop_images/htc-camp3-locker-wide.jpg",
-        "image_mobile": "shopify://shop_images/htc-camp3-locker-mobile.jpg",
-        "focus": 0,
-        "preset": "locker",
-        "link_1": "shopify://collections/all",
-        "link_2": "shopify://collections/pump-covers",
-        "full": true,
-        "focus_x": 50
+        "heading": "You belong here.",
+        "text": "Neue Drops bekommst du zuerst.",
+        "button_label": "Mitmachen"
       }
-    },
-    "cats": {
-      "type": "htc-camp-tiles",
-      "settings": {
-        "preset": "cats",
-        "show_link": false
-      },
-      "blocks": {
-        "a": {
-          "type": "tile",
-          "settings": {
-            "image": "shopify://shop_images/htc-camp2-pump.jpg",
-            "link": "shopify://collections/pump-covers",
-            "preset": "pump"
-          }
-        },
-        "b": {
-          "type": "tile",
-          "settings": {
-            "image": "shopify://shop_images/htc-camp2-crop.jpg",
-            "link": "shopify://collections/crop-tops",
-            "preset": "crop"
-          }
-        },
-        "c": {
-          "type": "tile",
-          "settings": {
-            "image": "shopify://shop_images/htc-camp2-hoodie.jpg",
-            "link": "shopify://collections/hoodies-sweater",
-            "preset": "hoodie"
-          }
-        },
-        "d": {
-          "type": "tile",
-          "settings": {
-            "image": "shopify://shop_images/htc-camp2-long.jpg",
-            "link": "shopify://collections/longsleeves",
-            "preset": "long"
-          }
-        }
-      },
-      "block_order": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ]
-    },
-    "days": {
-      "type": "htc-camp-tiles",
-      "settings": {
-        "preset": "days",
-        "show_link": true
-      },
-      "blocks": {
-        "a": {
-          "type": "tile",
-          "settings": {
-            "image": "shopify://shop_images/htc-camp2-legday.jpg",
-            "link": "shopify://products/social-club-oversized-pump-cover",
-            "preset": "legday"
-          }
-        },
-        "b": {
-          "type": "tile",
-          "settings": {
-            "image": "shopify://shop_images/htc-camp2-upper.jpg",
-            "link": "shopify://products/heavy-plates-oversized-pump-cover",
-            "preset": "upper"
-          }
-        },
-        "c": {
-          "type": "tile",
-          "settings": {
-            "image": "shopify://shop_images/htc-camp2-rest.jpg",
-            "link": "shopify://products/classic-athletic-department-oversized-pump-cover",
-            "preset": "rest"
-          }
-        },
-        "d": {
-          "type": "tile",
-          "settings": {
-            "image": "shopify://shop_images/htc-camp2-coffee.jpg",
-            "link": "shopify://products/the-espresso-club-heavy-sweater",
-            "preset": "coffee"
-          }
-        }
-      },
-      "block_order": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ]
     }
   },
-  "order": [
-    "locker",
-    "new_rail",
-    "hero",
-    "soft_rail",
-    "cats",
-    "days",
-    "club",
-    "1796797853965981cc",
-    "usp",
-    "news"
-  ]
+  "order": ["hero", "cats", "best", "split", "new", "ugc", "apps", "usp", "news"]
 }

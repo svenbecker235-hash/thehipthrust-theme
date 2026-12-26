@@ -39,7 +39,7 @@
     </div>
     <div class="ss2-st-gains ss2-st-veil ss2-rv" style="--d: 90ms" data-ss2-st-scene>
       {%- comment -%} The photo once more, tiny and blown up, under the whole card. On a phone the bar hangs below the photo, and its glass still has the photo's light under it. {%- endcomment -%}
-      {%- if s.image != blank -%}<img class="ss2-st-glow" src="{{ s.image | image_url: width: 96 }}" alt="" aria-hidden="true" loading="lazy">{%- endif -%}
+      {%- if s.image != blank -%}<img class="ss2-st-glow" src="{{ s.image | image_url: width: 96 }}" alt="" width="96" height="96" aria-hidden="true" loading="lazy">{%- endif -%}
       {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-st-shot', width: 1600 -%}
       {%- comment -%} The longest of the big words, in letters. The bar sizes every word to fit it, so none breaks mid-word. A unit counts as less: it is set small. {%- endcomment -%}
       {%- liquid

@@ -1,0 +1,39 @@
+<section class="htc-section" aria-label="{{ section.settings.label | default: 'Vorteile' | escape }}">
+  <div class="htc-wrap">
+    <ul class="htc-usp" role="list">
+      {%- for block in section.blocks -%}
+        <li {{ block.shopify_attributes }}>
+          <b>{{ block.settings.title | escape }}</b>
+          {{ block.settings.text | escape }}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "USP Reihe",
+  "settings": [
+    {"type": "text", "id": "label", "label": "Bereichsname", "default": "Deine Vorteile"}
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Vorteil",
+      "settings": [
+        {"type": "text", "id": "title", "label": "Titel", "default": "Gratisversand ab 60 €"},
+        {"type": "text", "id": "text", "label": "Text", "default": "innerhalb Deutschlands"}
+      ]
+    }
+  ],
+  "presets": [{
+    "name": "USP Reihe",
+    "blocks": [
+      {"type": "item", "settings": {"title": "Gratisversand ab 60 €", "text": "innerhalb Deutschlands"}},
+      {"type": "item", "settings": {"title": "4–10 Werktage", "text": "Lieferzeit in Deutschland"}},
+      {"type": "item", "settings": {"title": "14 Tage Widerruf", "text": "Du trägst die Rücksendekosten."}},
+      {"type": "item", "settings": {"title": "Sicher bezahlen", "text": "Verschlüsselter Checkout"}}
+    ]
+  }]
+}
+{% endschema %}

@@ -86,7 +86,8 @@
       "shoulder": "Schouder",
       "size": "Grootte",
       "sleeve": "Mouwen",
-      "tolerance": "De afmetingen kunnen tot 2,5 cm afwijken."
+      "tolerance": "De afmetingen kunnen tot 2,5 cm afwijken.",
+      "decimal_separator": ","
     },
     "card": {
       "from_price": "Vanaf {{ price }}",
@@ -184,7 +185,8 @@
       "cotton_100": "100% katoen",
       "drop_shoulders": "Opgelopte schouders",
       "origin": "Oorsprong",
-      "imported": "Geïmporteerd"
+      "imported": "Geïmporteerd",
+      "sizes_range": "{{ first }} tot {{ last }}"
     }
   },
   "htc": {
@@ -536,5 +538,26 @@
     "rec_h_a": "Pairs well ",
     "rec_h_em": "with it",
     "rec_h_b": ""
+  },
+  "modern": {
+    "cart": {
+      "decrease": "Aantal verlagen",
+      "increase": "Aantal verhogen"
+    },
+    "hero": {
+      "pause": "Video pauzeren"
+    },
+    "collection": {
+      "min": "Min.",
+      "max": "Max.",
+      "apply": "Filters toepassen",
+      "clear": "Filters wissen"
+    },
+    "product": {
+      "rating": "{{ rating }} van 5 · {{ count }} reviews",
+      "size_guide": "Maattabel",
+      "details": "Details",
+      "size_fallback": "De maten van dit product volgen binnenkort."
+    }
   }
 }
