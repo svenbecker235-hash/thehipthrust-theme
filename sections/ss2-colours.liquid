@@ -1,0 +1,85 @@
+{% schema %}
+{
+  "name": "AI colours",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"}
+  ],
+  "blocks": [
+    {"type": "colour", "name": "Colour", "limit": 6, "settings": [
+      {"type": "text", "id": "name", "label": "Name", "default": "Colour"},
+      {"type": "image_picker", "id": "image", "label": "Photo in this colour"},
+      {"type": "text", "id": "alt", "label": "What the photo shows"},
+      {"type": "range", "id": "swatch_x", "label": "Swatch spot across", "min": 0, "max": 100, "step": 1, "default": 50, "unit": "%"},
+      {"type": "range", "id": "swatch_y", "label": "Swatch spot down", "min": 0, "max": 100, "step": 1, "default": 50, "unit": "%"}
+    ] }
+  ],
+  "max_blocks": 6,
+  "presets": [{"name": "AI colours", "blocks": [{"type": "colour"}, {"type": "colour"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Colours: swatches switch the photo with a soft fade. Each swatch is cut from the photo of its own colour. {%- endcomment -%}
+{%- assign s = section.settings -%}
+
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <div class="ss2-st-hue ss2-st-veil ss2-rv" data-ss2-hue>
+      <figure class="ss2-hue__stage ss2-st-hue__stage">
+        {%- for block in section.blocks -%}
+          {%- capture cls -%}ss2-st-hue__img{% if forloop.first %} is-on{% endif %}{%- endcapture -%}
+          {%- render 'ss2-image', image: block.settings.image, alt: block.settings.alt, class: cls, width: 1600 -%}
+        {%- endfor -%}
+      </figure>
+      <div class="ss2-st-hue__words ss2-st-glass">{%- render 'ss2-st-head', heading: s.heading, text: s.text -%}</div>
+      <div class="ss2-st-hue__names" aria-hidden="true">{%- for block in section.blocks -%}<span>{{ block.settings.name | escape }}</span>{%- endfor -%}</div>
+      {%- if section.blocks.size > 1 -%}
+        <div class="ss2-st-hue__rail ss2-st-glass" role="radiogroup" aria-label="{{ s.heading | remove: '*' | escape }}">
+          {%- for block in section.blocks -%}
+            {%- assign sx = block.settings.swatch_x | times: -6.67 | plus: 50 -%}
+            {%- assign sy = block.settings.swatch_y | times: -6.67 | plus: 50 -%}
+            <button class="ss2-st-hue__swatch" type="button" role="radio" aria-checked="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ block.settings.name | escape }}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" data-ss2-swatch {{ block.shopify_attributes }}><span class="ss2-swatch__cloth" style="--sx: {{ sx }}%; --sy: {{ sy }}%">{%- if block.settings.image != blank -%}{%- render 'ss2-image', image: block.settings.image, alt: '', class: 'ss2-swatch__img', width: 600, sizes: '380px' -%}{%- endif -%}</span></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text, layout: 'mid', reveal: true -%}
+    <div class="ss2-hue" data-ss2-hue>
+      <figure class="ss2-shotile ss2-hue__stage ss2-rv">
+        {%- for block in section.blocks -%}
+          {%- capture cls -%}ss2-shotile__img{% if forloop.first %} is-on{% endif %}{%- endcapture -%}
+          {%- render 'ss2-image', image: block.settings.image, alt: block.settings.alt, class: cls, width: 1000 -%}
+        {%- endfor -%}
+      </figure>
+      {%- if section.blocks.size > 1 -%}
+        <div class="ss2-hue__picks ss2-rv" role="radiogroup" aria-label="{{ s.heading | remove: '*' | escape }}" style="--d: 90ms">
+          {%- for block in section.blocks -%}
+            {%- assign sx = block.settings.swatch_x | times: -6.67 | plus: 50 -%}
+            {%- assign sy = block.settings.swatch_y | times: -6.67 | plus: 50 -%}
+            <button class="ss2-swatch" type="button" role="radio" aria-checked="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" data-ss2-swatch {{ block.shopify_attributes }}><span class="ss2-swatch__cloth" style="--sx: {{ sx }}%; --sy: {{ sy }}%">{%- if block.settings.image != blank -%}{%- render 'ss2-image', image: block.settings.image, alt: '', class: 'ss2-swatch__img', width: 600, sizes: '380px' -%}{%- endif -%}</span>{{ block.settings.name | escape }}</button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

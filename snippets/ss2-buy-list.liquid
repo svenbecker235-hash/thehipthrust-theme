@@ -1,0 +1,11 @@
+{%- comment -%}
+  The points as a benefit list: one calm panel, a ringed tick and one line each.
+  Accepts: points (the buy box's bullet blocks).
+{%- endcomment -%}
+{%- capture items -%}
+  {%- for block in points limit: 5 -%}
+    {%- if block.settings.text == blank -%}{%- continue -%}{%- endif -%}
+    <li {{ block.shopify_attributes }}><span class="ss2-bx-list__tick">{%- render 'ss2-icon', set: iset, name: 'check', size: 10 -%}</span><span>{{ block.settings.text | escape }}</span></li>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if items != blank -%}<ul class="ss2-bx-list">{{ items }}</ul>{%- endif -%}

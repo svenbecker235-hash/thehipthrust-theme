@@ -1,0 +1,131 @@
+{% doc %}
+  DE pair chooser. Prices are display-only. Shopify applies the automatic discounts.
+  @param {product} product - Current product
+  @param {string} cat - tee or pump
+  @param {boolean} live - Both automatic discounts verified by the merchant
+  @param {string} threshold - Formatted shipping threshold
+{% enddoc %}
+{%- liquid
+  assign is_de = false
+  if request.locale.iso_code == 'de'
+    assign is_de = true
+  endif
+  assign pools = 'crop-tops,pump-covers' | split: ','
+-%}
+<htc-sets hidden data-cat="{{ cat }}" data-live="{{ live }}" data-de="{{ is_de }}"
+  data-product="{{ product.id }}" data-variant="{{ product.selected_or_first_available_variant.id }}"
+  data-add="{{ routes.cart_add_url }}.js" data-cart="{{ routes.cart_url }}">
+  {% for pool in pools %}
+    <template data-pool="{{ pool }}">
+      {% for piece in collections[pool].products %}
+        {% unless piece.available and piece.options.size == 2 %}{% continue %}{% endunless %}
+        {% if pool == 'crop-tops' and piece.type != 'Crop Top' %}{% continue %}{% endif %}
+        {% if pool == 'pump-covers' and piece.type != 'Pump Cover' %}{% continue %}{% endif %}
+        {% assign color = piece.options.first | downcase %}
+        {% assign size = piece.options.last | downcase %}
+        {% unless color == 'color' or color == 'farbe' %}{% continue %}{% endunless %}
+        {% unless size == 'size' or size == 'größe' %}{% continue %}{% endunless %}
+        <div data-id="{{ piece.id }}" data-name="{{ piece.title | escape }}">
+          {%- for photo in piece.images -%}
+            {%- assign label = photo.alt | downcase -%}
+            {%- if label contains 'vorderansicht' or label contains 'front view' -%}
+              <span data-front="{{ label | escape }}" data-src="{{ photo | image_url: width: 640 }}"></span>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- for v in piece.variants -%}
+            {%- if v.available and v.quantity_rule.min <= 1 -%}
+              <i data-id="{{ v.id }}" data-color="{{ v.option1 | escape }}" data-size="{{ v.option2 | escape }}"
+                data-price="{{ v.price }}" data-image="{% if v.featured_image %}{{ v.featured_image | image_url: width: 640 }}{% endif %}"></i>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {% endfor %}
+    </template>
+  {% endfor %}
+  <details>
+    <summary>
+      <span class="htc-look-head">
+        <span lang="en">Complete the look</span>
+        <span class="htc-look-count">{% if is_de %}2 Teile{% else %}2 items{% endif %}</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 2 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </span>
+      <span class="htc-look-grid">
+        {% for tile in (1..2) %}
+          <span data-tile>
+            <span class="htc-look-photo"><img width="512" height="640" alt="" loading="lazy" hidden></span>
+            <span data-title></span>
+            <span data-choice></span>
+            <span data-unit></span>
+          </span>
+        {% endfor %}
+      </span>
+      <span class="htc-look-price"><span data-pair></span><strong data-total></strong><span data-saving></span></span>
+      <span class="button button--secondary htc-look-expand">{% if is_de %}Set zusammenstellen{% else %}Build your set{% endif %}</span>
+      <span class="htc-look-close">{% if is_de %}Auswahl schließen{% else %}Close options{% endif %}</span>
+    </summary>
+    <form action="{{ routes.cart_add_url }}" method="post">
+      <div data-kinds role="group" aria-label="{% if is_de %}Kombination{% else %}Pairing{% endif %}">
+        <label><input class="visually-hidden" type="radio" name="pair" value="pump" checked><span>Baby Tee + Pump Cover</span></label>
+        {% if cat == 'tee' %}<label><input class="visually-hidden" type="radio" name="pair" value="tee"><span>2 × Baby Tee</span></label>{% endif %}
+      </div>
+      <div class="htc-look-grid">
+        {% for part in (1..2) %}
+          <fieldset>
+            <legend></legend>
+            <label>Design<span class="htc-look-design"><span data-name-label aria-hidden="true"></span><select data-design required></select></span></label>
+            <label>{% if is_de %}Farbe{% else %}Colour{% endif %}<select data-color required></select></label>
+            <label>{% if is_de %}Größe{% else %}Size{% endif %}<select data-size required></select></label>
+          </fieldset>
+        {% endfor %}
+      </div>
+      <p aria-live="polite" data-quote></p>
+      <button class="button button--primary" type="submit" disabled>{% if is_de %}Beide in den Warenkorb{% else %}Add both to cart{% endif %}</button>
+      <p role="alert" hidden>{% if is_de %}Hinzufügen nicht bestätigt. Bitte zuerst den <a href="{{ routes.cart_url }}">Warenkorb prüfen</a>.{% else %}Could not confirm both items. Please <a href="{{ routes.cart_url }}">check your cart</a> first.{% endif %}</p>
+      <p class="muted"><a href="{{ shop.shipping_policy.url }}">{{ 'commerce.product.shipping_costs' | t }}</a>.
+        {% if is_de %}Gratisversand in Deutschland ab {{ threshold }} nach Rabatt.{% else %}Free shipping in Germany from {{ threshold }} after discounts.{% endif %}</p>
+    </form>
+  </details>
+</htc-sets>
+<script src="{{ 'htc-sets.js' | asset_url }}" defer></script>
+{% style %}
+  .product-page .product-details:has(htc-sets:not([hidden])) { position: static; max-height: none; overflow: visible; }
+  htc-sets:not([hidden]) { display: block; margin: 1.5rem 0 1rem; border-top: 1px solid var(--night-line); color: var(--wine); }
+  htc-sets summary { display: block; list-style: none; cursor: pointer; }
+  htc-sets summary::-webkit-details-marker { display: none; }
+  .htc-look-head, .htc-look-price { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; padding-block: .9rem; }
+  .htc-look-head, htc-sets legend { font: var(--label); letter-spacing: .1em; text-transform: uppercase; }
+  .htc-look-count, htc-sets [data-saving]:not(:empty) { padding: .23rem .65rem; background: var(--ballet); border-radius: 2rem; font: 500 .81rem/1.35 var(--font-body); text-transform: none; letter-spacing: normal; color: var(--cherry); white-space: nowrap; }
+  .htc-look-count { margin-left: auto; }
+  htc-sets details[open] .htc-look-head svg { transform: rotate(90deg); }
+  .htc-look-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(6px, .7vw, 10px); }
+  htc-sets [data-tile] { display: flex; min-width: 0; flex-direction: column; font-size: .91rem; line-height: 1.35; }
+  .htc-look-photo { display: block; aspect-ratio: 4 / 5; border-radius: 5px; background: var(--ballet); overflow: hidden; margin-bottom: .55rem; }
+  .htc-look-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .htc-look-photo img[data-pack] { object-fit: contain; background: white; }
+  htc-sets [data-title] { overflow-wrap: anywhere; margin-bottom: .18rem; font-weight: 500; }
+  htc-sets [data-choice] { margin-top: auto; font-size: .84rem; color: var(--ink-soft); }
+  htc-sets [data-unit] { margin-top: .15rem; }
+  .htc-look-price { font-size: .92rem; gap: .4rem; }
+  htc-sets [data-pair] { flex: 1 1 7rem; }
+  htc-sets [data-total] { margin-left: auto; white-space: nowrap; }
+  htc-sets .htc-look-expand, .product-details htc-sets form > .button { width: 100%; padding: .8rem .5rem; min-height: 48px; margin: 0; border-width: 1px; border-radius: 999px; line-height: 1.25; text-align: center; }
+  htc-sets details[open] .htc-look-expand, htc-sets details:not([open]) .htc-look-close { display: none; }
+  .htc-look-close { display: block; font-size: .84rem; text-decoration: underline; text-underline-offset: .18em; padding-bottom: .7rem; }
+  htc-sets form { scroll-margin-block: calc(var(--header-height, 76px) + 32px) 16px; display: grid; grid-template-columns: minmax(0,1fr); gap: .85rem; }
+  htc-sets [data-kinds] { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  htc-sets [data-kinds] span { display: flex; justify-content: center; align-items: center; text-align: center; padding: .45rem .1rem; min-height: 44px; height: 100%; border-bottom: 2px solid var(--night-line); font-size: .89rem; cursor: pointer; }
+  htc-sets [data-kinds] input:checked + span { border-color: var(--cherry); color: var(--cherry); font-weight: 600; }
+  htc-sets [data-kinds] input:focus-visible + span, htc-sets :is(summary, select, button):focus-visible { outline: 2px solid var(--cherry); outline-offset: 2px; }
+  htc-sets fieldset, htc-sets label, htc-sets select { display: block; min-width: 0; width: 100%; }
+  htc-sets fieldset, htc-sets legend { margin: 0; padding: 0; border: 0; }
+  htc-sets p, htc-sets label { font-size: .86rem; line-height: 1.4; margin: 0; }
+  htc-sets fieldset label { margin-top: .55rem; }
+  htc-sets select { margin-top: .2rem; min-height: 44px; padding: 0 .4rem; border: 1px solid var(--night-line); border-radius: 5px; background: transparent; color: inherit; font: 400 1rem/1.25 var(--font-body); text-overflow: ellipsis; }
+  .htc-look-design { position: relative; display: flex; align-items: center; min-height: 4.65em; margin-top: .2rem; padding: .3rem 1.45rem .3rem .55rem; border: 1px solid var(--night-line); border-radius: 5px; font-size: .92rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .htc-look-design::after { content: ''; position: absolute; right: .6rem; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); pointer-events: none; }
+  htc-sets .htc-look-design select { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .htc-look-design:focus-within { outline: 2px solid var(--cherry); outline-offset: 2px; }
+  htc-sets .muted { font-size: .8rem; }
+  htc-sets a { text-decoration: underline; }
+  [data-nf-product]:has(htc-sets details[open]) .nf-sticky { display: none; }
+{% endstyle %}

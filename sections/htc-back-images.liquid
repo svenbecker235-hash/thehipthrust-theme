@@ -1,0 +1,59 @@
+{%- comment -%} Wird per JavaScript geladen: ordnet jedem Vorderbild das passende Rueckenbild zu (Mischangebot auf der Produktseite). {%- endcomment -%}
+<script type="application/json" data-lux-backs>
+{
+{%- assign sep = '' -%}
+{%- for p in collection.products -%}
+  {%- assign color_i = -1 -%}
+  {%- for name in p.options -%}
+    {%- assign n = name | downcase -%}
+    {%- if n == 'color' or n == 'colour' or n == 'farbe' -%}{%- assign color_i = forloop.index0 -%}{%- endif -%}
+  {%- endfor -%}
+  {%- assign done = '|' -%}
+  {%- assign first_back = '' -%}
+  {%- for v in p.variants -%}
+    {%- assign color = '' -%}
+    {%- if color_i >= 0 -%}{%- assign color = v.options[color_i] | downcase -%}{%- endif -%}
+    {%- assign probe = '|' | append: color | append: '|' -%}
+    {%- if done contains probe -%}{%- continue -%}{%- endif -%}
+    {%- assign done = done | append: color | append: '|' -%}
+    {%- assign needle = ' in ' | append: color | append: ',' -%}
+    {%- for img in p.images -%}
+      {%- assign ia = img.alt | downcase | append: ',' -%}
+      {%- if ia contains 'rückansicht' or ia contains 'rückseite' or ia contains ', back,' or ia contains 'back view' or ia contains 'model von hinten' -%}
+        {%- if color == '' or ia contains needle -%}
+          {%- assign back = img | image_url: width: 240 -%}
+          {%- if first_back == '' -%}{%- assign first_back = back -%}{%- endif -%}
+          {%- for front in p.images -%}
+            {%- assign fa = front.alt | downcase | append: ',' -%}
+            {%- if fa contains 'vorder' or fa contains 'front' -%}
+              {%- if color == '' or fa contains needle -%}
+                {%- assign key = front.src | split: '?' | first | split: '/' | last | url_decode -%}
+                {{ sep }}{{ key | json }}: {{ back | json }}
+                {%- assign sep = ',' -%}
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if v.featured_image -%}
+            {%- assign key = v.featured_image.src | split: '?' | first | split: '/' | last | url_decode -%}
+            {{ sep }}{{ key | json }}: {{ back | json }}
+            {%- assign sep = ',' -%}
+          {%- endif -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+  {%- assign colors = done | split: '|' | size -%}
+  {%- if first_back != '' and colors == 2 -%}
+    {%- assign key = 't:' | append: p.title -%}
+    {{ sep }}{{ key | json }}: {{ first_back | json }}
+    {%- assign sep = ',' -%}
+  {%- endif -%}
+  {%- if first_back != '' and p.featured_image -%}
+    {%- assign key = p.featured_image.src | split: '?' | first | split: '/' | last | url_decode -%}
+    {{ sep }}{{ key | json }}: {{ first_back | json }}
+    {%- assign sep = ',' -%}
+  {%- endif -%}
+{%- endfor -%}
+}
+</script>

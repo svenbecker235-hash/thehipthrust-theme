@@ -1,0 +1,28 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "The Hip Thrust Club",
+    "theme_version": "2.0.0",
+    "theme_author": "The Hip Thrust Club",
+    "theme_documentation_url": "https://help.shopify.com/de/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com/de/"
+  },
+  {
+    "name": "Marke und Shop",
+    "settings": [
+      {"type":"text","id":"brand_name","label":"Markenname","default":"The Hip Thrust Club"},
+      {"type":"collection","id":"featured_collection","label":"Haupt-Kollektion (Shop-Link)"},
+      {"type":"page","id":"story_page","label":"Optionale Story-Seite"},
+      {"type":"header","content":"Farben"},
+      {"type":"color","id":"color_background","label":"Seitenhintergrund (Creme)","default":"#FFF5E9"},
+      {"type":"color","id":"color_text","label":"Text","default":"#3A0A14"},
+      {"type":"color","id":"color_collection","label":"Kollektionsraster","default":"#FFF5E9"},
+      {"type":"color","id":"color_accent","label":"Akzent (Kirschrot)","default":"#A3132F"},
+      {"type":"color","id":"color_surface","label":"Flächen (Ballet-Rosa)","default":"#FBE4E8"},
+      {"type":"color","id":"color_blush","label":"Blush","default":"#F4B6C2"},
+      {"type":"header","content":"Schrift"},
+      {"type":"font_picker","id":"type_body_font","label":"Fließtext","default":"jost_n4"},
+      {"type":"font_picker","id":"type_heading_font","label":"Überschriften","default":"barlow_condensed_n7"}
+    ]
+  }
+]

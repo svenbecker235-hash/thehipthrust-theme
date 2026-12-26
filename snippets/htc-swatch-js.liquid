@@ -1,0 +1,42 @@
+<script>
+  (function () {
+    function swap(dot) {
+      var card = dot.closest('.product-card');
+      if (!card || !dot.dataset.src) return;
+      var img = card.querySelector('.nf-cardgal__slide img');
+      if (!img) return;
+      var slide = img.closest(".nf-cardgal__slide"), first = dot === card.querySelector(".htc-sw__dot");
+      if (slide && !slide.dataset.src && slide.classList.contains("nf-cardgal__slide--soft")) { slide.dataset.src = img.src; slide.dataset.srcset = img.srcset; }
+      if (slide && slide.dataset.src) {
+        slide.classList.toggle("nf-cardgal__slide--soft", first);
+        if (first) { img.srcset = slide.dataset.srcset; img.src = slide.dataset.src; card.querySelectorAll(".htc-sw__dot").forEach(function (d) { d.classList.toggle("is-active", d === dot); }); return; }
+      }
+      img.removeAttribute('loading');
+      img.srcset = dot.dataset.srcset;
+      img.src = dot.dataset.src;
+      var track = card.querySelector('.nf-cardgal__track');
+      if (track) track.scrollLeft = 0;
+      card.querySelectorAll('.htc-sw__dot').forEach(function (d) { d.classList.toggle('is-active', d === dot); });
+    }
+    function handler(e) {
+      var dot = e.target.closest && e.target.closest('.htc-sw__dot');
+      if (dot) swap(dot);
+    }
+    document.addEventListener('mouseover', handler);
+    document.addEventListener('focusin', handler);
+  })();
+</script>
+<script>
+  /* Schublade der Warenkorb-App: geschlossen warf sie einen Schatten auf den rechten Seitenrand. */
+  (function () {
+    var tries = 0;
+    (function flat() {
+      var el = document.querySelector('section-store--cart-block');
+      if (el && el.shadowRoot && 'adoptedStyleSheets' in el.shadowRoot) {
+        var sheet = new CSSStyleSheet();
+        sheet.replaceSync('.cart-drawer { box-shadow: none !important; }');
+        el.shadowRoot.adoptedStyleSheets = el.shadowRoot.adoptedStyleSheets.concat(sheet);
+      } else if (tries++ < 40) { setTimeout(flat, 250); }
+    })();
+  })();
+</script>

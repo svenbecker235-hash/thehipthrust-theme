@@ -1,0 +1,29 @@
+{%- assign heading = 'htc.lux.cat_title' | t -%}
+{%- if section.settings.heading != blank -%}{%- assign heading = section.settings.heading -%}{%- endif -%}
+<section class="lux-sec" aria-labelledby="LuxTiles-{{ section.id }}">
+  <div class="lux-sec__head"><h2 class="lux-title" id="LuxTiles-{{ section.id }}">{{ heading | escape }}</h2></div>
+  <ul class="lux-tiles" role="list">
+    {%- for block in section.blocks -%}
+      {%- assign col = block.settings.collection -%}
+      <li {{ block.shopify_attributes }}>
+        <a class="lux-tile" href="{{ col.url | default: routes.all_products_collection_url }}">
+          {%- assign pic = block.settings.image | default: col.featured_image -%}
+          {%- if pic != blank -%}{{ pic | image_url: width: 1100 | image_tag: widths: '360, 540, 720, 1100', sizes: '(max-width: 759px) 50vw, 25vw', loading: 'lazy', alt: '' }}{%- else -%}{{ 'collection-1' | placeholder_svg_tag }}{%- endif -%}
+          <span>{{ block.settings.label | default: col.title | escape }}</span>
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+{% schema %}
+{
+  "name": "Kategorien mit Fotos",
+  "settings": [{"type": "text", "id": "heading", "label": "Eigene Überschrift"}],
+  "blocks": [{"type": "tile", "name": "Kategorie", "settings": [
+    {"type": "collection", "id": "collection", "label": "Kollektion"},
+    {"type": "image_picker", "id": "image", "label": "Foto"},
+    {"type": "text", "id": "label", "label": "Name", "info": "Leer lassen für den Namen der Kollektion."}
+  ]}],
+  "presets": [{"name": "Kategorien mit Fotos"}]
+}
+{% endschema %}

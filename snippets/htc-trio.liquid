@@ -1,0 +1,42 @@
+{% comment %}Shopify applies the automatic order discount. This component only builds the basket.{% endcomment %}
+{% assign de = false %}{% if request.locale.iso_code == 'de' %}{% assign de = true %}{% endif %}
+<htc-trio hidden data-locale="{{ request.locale.iso_code }}" data-currency="{{ cart.currency.iso_code | escape }}" data-add="{{ routes.cart_add_url }}.js" data-cart="{{ routes.cart_url }}" data-current="{{ product.id }}" data-submit="{% if de %}3 Teile in den Warenkorb{% else %}Add 3 items to bag{% endif %}">
+  <script type="application/json" data-list>[
+    {% assign sep = '' %}
+    {% for p in collections.all.products limit: 50 %}
+      {% unless p.available and p.options.size == 2 %}{% continue %}{% endunless %}
+      {{ sep }}{"id":"{{ p.id }}","name":{{ p.title | json | replace: '<', '\u003c' }},"variants":[
+        {% assign vs = '' %}
+        {% for v in p.variants %}
+          {% if v.available %}
+            {{ vs }}["{{ v.id }}",{{ v.option1 | json | replace: '<', '\u003c' }},{{ v.option2 | json | replace: '<', '\u003c' }},{{ v.price }}]
+            {% assign vs = ',' %}
+          {% endif %}
+        {% endfor %}
+      ]}
+      {% assign sep = ',' %}
+    {% endfor %}
+  ]</script>
+  <fieldset class="trio-pick">
+    <legend class="club-visually-hidden">{% if de %}Einzeln oder als Bundle{% else %}Single or bundle{% endif %}</legend>
+    <label><input type="radio" name="club-offer" value="one" checked>
+      <span><b>{% if de %}Einzeln{% else %}Single{% endif %}</b><small>{% if de %}Normalpreis{% else %}Regular price{% endif %}</small></span><b data-single>{{ current_variant.price | money }}</b>
+    </label>
+    <label><input type="radio" name="club-offer" value="three">
+      <span><b>{% if de %}3 Pieces kombinieren{% else %}Mix any 3 pieces{% endif %}</b><small>{% if de %}Alle Farben, Größen und Styles{% else %}Any colour, size or style{% endif %}</small></span><b>−20 %</b>
+    </label>
+  </fieldset>
+  <div data-extra-pieces hidden>
+    {% for n in (2..3) %}
+      <fieldset class="trio-line">
+        <legend>{% if de %}Teil{% else %}Item{% endif %} {{ n }}</legend>
+        <select data-piece aria-label="{% if de %}Artikel{% else %}Product{% endif %} {{ n }}"><option value="">{% if de %}Produkt wählen{% else %}Select product{% endif %}</option></select>
+        <select data-shade aria-label="{{ 'commerce.product.color' | t }} {{ n }}" disabled></select>
+        <select data-dimension aria-label="{{ 'commerce.size_chart.size' | t }} {{ n }}" disabled></select>
+      </fieldset>
+    {% endfor %}
+    <div class="trio-total" aria-live="polite" hidden><span>{% if de %}Dein Trio{% else %}Your trio{% endif %}</span><s></s><strong></strong></div>
+    <p>{% if de %}Teil 1 ist deine Auswahl oben. Weitere Teile erhalten ebenfalls 20 %. Nicht mit anderen Rabatten kombinierbar.{% else %}Item 1 is your selection above. Extra items also get 20% off. Cannot be combined with other discounts.{% endif %}</p>
+  </div>
+  <p data-problem role="alert" hidden>{% if de %}Das Hinzufügen konnte nicht bestätigt werden. Bitte prüfe deinen <a href="{{ routes.cart_url }}">Warenkorb</a> vor einem weiteren Versuch.{% else %}Could not confirm the items. Please check your <a href="{{ routes.cart_url }}">cart</a> before retrying.{% endif %}</p>
+</htc-trio>

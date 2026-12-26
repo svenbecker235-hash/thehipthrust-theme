@@ -1,0 +1,64 @@
+{% schema %}
+{
+  "name": "AI video",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "image_picker", "id": "image", "label": "Poster"},
+    {"type": "text", "id": "image_alt", "label": "What the poster shows"},
+    {"type": "url", "id": "video_url", "label": "Video file", "info": "An mp4 link. Without one, the button only marks the poster."},
+    {"type": "text", "id": "play_label", "label": "Play button", "default": "Watch the film"},
+    {"type": "text", "id": "pause_label", "label": "Pause button", "default": "Pause"},
+    {"type": "text", "id": "length", "label": "Length", "info": "For example 1:24."}
+  ],
+  "presets": [{"name": "AI video"}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%} AI Pages v2. Video: one poster with a frosted play button, set like the buy button with the length where the price would be. {%- endcomment -%}
+{%- assign s = section.settings -%}
+
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <figure class="ss2-film__poster ss2-st-film ss2-st-veil ss2-rv" data-ss2-film{% if s.video_url != blank %} data-src="{{ s.video_url | escape }}"{% endif %}>
+      {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-film__img', width: 1600 -%}
+      <figcaption class="ss2-st-film__words">{%- render 'ss2-st-head', heading: s.heading, text: s.text -%}</figcaption>
+{%- if s.video_url != blank -%}
+      <button class="ss2-play ss2-st-film__play" type="button">
+        <span class="ss2-st-film__disc ss2-st-glass">{%- render 'ss2-icon', set: iset, name: 'play', size: 18 -%}</span>
+        <span class="ss2-play__go">{{ s.play_label | escape }}</span><span class="ss2-play__stop">{{ s.pause_label | escape }}</span>
+      </button>
+      {%- endif -%}
+      {%- if s.length != blank -%}<span class="ss2-st-tag ss2-st-glass ss2-st-film__len">{{ s.length | escape }}</span>{%- endif -%}
+    </figure>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-film">
+    <figure class="ss2-film__poster ss2-rv" data-ss2-film{% if s.video_url != blank %} data-src="{{ s.video_url | escape }}"{% endif %}>
+      {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-film__img', width: 1300 -%}
+      <button class="ss2-play ss2-glass" type="button">
+        <span class="ss2-play__go">{%- render 'ss2-icon', set: iset, name: 'play', size: 13 -%}</span><span class="ss2-play__go">{{ s.play_label | escape }}</span><span class="ss2-play__stop">{{ s.pause_label | escape }}</span>{% if s.length != blank %}<i></i><span class="ss2-play__len">{{ s.length | escape }}</span>{% endif %}
+      </button>
+    </figure>
+    {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text, reveal: true -%}
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

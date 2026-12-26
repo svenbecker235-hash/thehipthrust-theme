@@ -1,0 +1,685 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "ss2-look": {
+      "type": "ss2-look",
+      "settings": {
+        "bg": "#fff5e9",
+        "ink": "#3a0a14",
+        "accent": "#a3132f",
+        "accent_2": "#eb8e56",
+        "btn_bg": "#a3132f",
+        "btn_ink": "#fff5e9",
+        "band_bg": "#260d12",
+        "band_ink": "#ffffff",
+        "studio": true,
+        "wall": "#e7d9d0",
+        "glaze": false,
+        "btn_radius": 0,
+        "card_radius": 10,
+        "img_radius": 0,
+        "highlight_style": "normal",
+        "highlight_mark": "line",
+        "heading_case": "none",
+        "heading_track": 0,
+        "heading_scale": 100,
+        "own_font": false,
+        "calm_headings": true,
+        "own_body_font": true,
+        "body_font": "jost_n4",
+        "motion": true
+      }
+    },
+    "s_b456acf1": {
+      "type": "ss2-buy-box",
+      "settings": {
+        "kicker": "Oversized Pump Cover · The Hip Thrust Club",
+        "tagline": "Weich im Look, stark unter der Stange.",
+        "rating": "4.8",
+        "review_text": "86 Bewertungen",
+        "points_style": "ticks",
+        "fit_label": "Gemacht für",
+        "variant_label": "Größe",
+        "sale_label": "Du sparst",
+        "button_label": "In den Warenkorb",
+        "sold_out_label": "Ausverkauft",
+        "added_label": "Hinzugefügt",
+        "one_time_label": "Einmalkauf",
+        "assurance": "Sichere Bezahlung",
+        "ship_label": "Versand bis",
+        "expert_title": "Expertenmeinung",
+        "expert_badge": "Geprüfter Experte",
+        "play_label": "Video abspielen",
+        "description_title": "Beschreibung",
+        "cutout": "shopify://shop_images/ai-page-2722-cutout.png",
+        "strip_title": "280 g/m² gekämmte Baumwolle.",
+        "strip_text": "Oversized Boxy Fit mit überschnittenen Schultern.",
+        "previous_label": "Vorheriges Foto",
+        "next_label": "Nächstes Foto",
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_e7a87191": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2722-gallery-action.jpg"
+          }
+        },
+        "b_a5abf781": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2722-gallery-person.jpg"
+          }
+        },
+        "b_25ae0771": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/soft-girl-heavy-weights-baby-blue-pump-cover_white_model02-strong-girl_front.webp"
+          }
+        },
+        "b_eb2d890e": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2722-gallery-pair.jpg"
+          }
+        },
+        "b_609f1ec2": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2722-gallery-lifestyle.jpg"
+          }
+        },
+        "b_71c26e8a": {
+          "type": "bullet",
+          "settings": {
+            "text": "Weicher Look, schwere Gewichte"
+          }
+        },
+        "b_e75d8548": {
+          "type": "bullet",
+          "settings": {
+            "text": "Boxy Fit mit viel Raum unter der Stange"
+          }
+        },
+        "b_d9c09066": {
+          "type": "bullet",
+          "settings": {
+            "text": "280 g/m² gekämmte Baumwolle"
+          }
+        },
+        "b_4f88a734": {
+          "type": "tile",
+          "settings": {
+            "icon": "feather",
+            "text": "Weicher Fall"
+          }
+        },
+        "b_e64fab33": {
+          "type": "tile",
+          "settings": {
+            "icon": "ruler",
+            "text": "Oversized Boxy Fit"
+          }
+        },
+        "b_20d84417": {
+          "type": "tile",
+          "settings": {
+            "icon": "heart",
+            "text": "Gym bis Café"
+          }
+        },
+        "b_5b16bd36": {
+          "type": "tile",
+          "settings": {
+            "icon": "check",
+            "text": "Alle Maße im Fit-Guide"
+          }
+        },
+        "pick": {
+          "type": "pick",
+          "settings": {}
+        },
+        "buy": {
+          "type": "buy",
+          "settings": {}
+        },
+        "b_c7e2fd79": {
+          "type": "quote",
+          "settings": {
+            "text": "Endlich ein Shirt, das nicht beim Kreuzheben stört.",
+            "author": "Jana"
+          }
+        },
+        "b_3a1fa246": {
+          "type": "quote",
+          "settings": {
+            "text": "Sieht so soft aus und hält jeden Satz mit.",
+            "author": "Anja"
+          }
+        },
+        "b_b781cca9": {
+          "type": "quote",
+          "settings": {
+            "text": "Der Schnitt ist genau das, was ich gesucht habe.",
+            "author": "Miriam"
+          }
+        },
+        "b_3faf946c": {
+          "type": "fit",
+          "settings": {
+            "text": "schwere Sätze"
+          }
+        },
+        "b_554211a7": {
+          "type": "fit",
+          "settings": {
+            "text": "Beintag"
+          }
+        },
+        "b_ecf36cc0": {
+          "type": "fit",
+          "settings": {
+            "text": "Gym und Café"
+          }
+        },
+        "b_9d9dc6a4": {
+          "type": "tab",
+          "settings": {
+            "title": "Passform",
+            "text": "<p>Signature Oversized Boxy Fit mit überschnittenen Schultern und kastigem Fall. Alle Maße findest du unter „Find your fit“.</p>"
+          }
+        },
+        "b_d9934e2a": {
+          "type": "tab",
+          "settings": {
+            "title": "Material",
+            "text": "<p>Gekämmte Baumwolle mit 280 g/m².</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b_e7a87191",
+        "b_a5abf781",
+        "b_25ae0771",
+        "b_eb2d890e",
+        "b_609f1ec2",
+        "b_71c26e8a",
+        "b_e75d8548",
+        "b_d9c09066",
+        "b_4f88a734",
+        "b_e64fab33",
+        "b_20d84417",
+        "b_5b16bd36",
+        "pick",
+        "buy",
+        "b_c7e2fd79",
+        "b_3a1fa246",
+        "b_b781cca9",
+        "b_3faf946c",
+        "b_554211a7",
+        "b_ecf36cc0",
+        "b_9d9dc6a4",
+        "b_d9934e2a"
+      ]
+    },
+    "s_58da6a47": {
+      "type": "ss2-ticker",
+      "settings": {
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_5a483cbf": {
+          "type": "claim",
+          "settings": {
+            "icon": "feather",
+            "text": "Weicher Look"
+          }
+        },
+        "b_561cccbb": {
+          "type": "claim",
+          "settings": {
+            "icon": "bolt",
+            "text": "Schwere Gewichte"
+          }
+        },
+        "b_c595c19d": {
+          "type": "claim",
+          "settings": {
+            "icon": "ruler",
+            "text": "Oversized Boxy Fit"
+          }
+        },
+        "b_f5a05328": {
+          "type": "claim",
+          "settings": {
+            "icon": "check",
+            "text": "Gekämmte Baumwolle"
+          }
+        },
+        "b_17555c35": {
+          "type": "claim",
+          "settings": {
+            "icon": "shield",
+            "text": "280 g/m² Stoff"
+          }
+        },
+        "b_f1f00057": {
+          "type": "claim",
+          "settings": {
+            "icon": "heart",
+            "text": "Gym und danach"
+          }
+        }
+      },
+      "block_order": [
+        "b_5a483cbf",
+        "b_561cccbb",
+        "b_c595c19d",
+        "b_f5a05328",
+        "b_17555c35",
+        "b_f1f00057"
+      ]
+    },
+    "s_75ea3315": {
+      "type": "ss2-familiar",
+      "settings": {
+        "tone": "plain",
+        "kicker": "Kommt dir bekannt vor?",
+        "heading": "Zu *sexy*, zu langweilig, zu männlich",
+        "text": "Du trainierst hart und willst trotzdem nicht wie aus dem Katalog aussehen.",
+        "cutout": "shopify://shop_images/ai-page-2722-cutout.png",
+        "reply_title": "Dafür haben wir das gebaut.",
+        "reply_text": "Ein weicher Look mit dem Schnitt und Stoff für schwere Sätze.",
+        "studio_image": "shopify://shop_images/ai-page-2722-familiar.jpg",
+        "auto_said_text": "Endlich ein Shirt, das nicht beim Kreuzheben stört.",
+        "auto_said_name": "Jana",
+        "auto_side": "right",
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_75106806": {
+          "type": "line",
+          "settings": {
+            "text": "Das Crop-Top ist mir im Gym zu viel."
+          }
+        },
+        "b_a6713e9c": {
+          "type": "line",
+          "settings": {
+            "text": "Das schlichte Sportshirt ist mir zu langweilig."
+          }
+        },
+        "b_aeaf2818": {
+          "type": "line",
+          "settings": {
+            "text": "Männer-Shirts sitzen bei mir einfach schlecht."
+          }
+        }
+      },
+      "block_order": [
+        "b_75106806",
+        "b_a6713e9c",
+        "b_aeaf2818"
+      ]
+    },
+    "s_a32e85cb": {
+      "type": "ss2-story",
+      "settings": {
+        "auto_side": "left",
+        "auto_studio": true,
+        "tone": "soft",
+        "kicker": "Der Gedanke dahinter",
+        "heading": "Du siehst *sanft* aus und hebst trotzdem schwer.",
+        "body": "<p>Du musst dich nicht zwischen Style und Training entscheiden. Soft Girl Heavy Weights Baby Blue ist für alle, die sanft aussehen und im Gym trotzdem mehr bewegen als die meisten.</p><p>Dafür haben wir den Signature Oversized Boxy Fit aus 280 g/m² gekämmter Baumwolle gewählt: überschnittene Schultern, ein kastiger Fall und viel Raum unter der Stange. Weil die Schultern überschnitten sind und der Schnitt so viel Platz lässt, stört nichts beim Heben, und nach dem Training trägst du es genauso gern beim Kaffee.</p>",
+        "image": "shopify://shop_images/ai-page-2722-story-1.jpg",
+        "image_alt": "Das Shirt im Gym, Model lehnt an der Hantelstange",
+        "image_side": "right",
+        "tag": "Im Gym",
+        "quote": "Ich fühl mich darin weich und trotzdem stark.",
+        "quote_name": "Lisa"
+      },
+      "blocks": {
+        "b_33c7e0a1": {
+          "type": "feat",
+          "settings": {
+            "icon": "feather",
+            "title": "280",
+            "text": "g/m² Baumwolle"
+          }
+        },
+        "b_acb449d9": {
+          "type": "feat",
+          "settings": {
+            "icon": "ruler",
+            "title": "Boxy",
+            "text": "Fit"
+          }
+        },
+        "b_0938c37c": {
+          "type": "feat",
+          "settings": {
+            "icon": "check",
+            "title": "Gekämmt",
+            "text": "Baumwolle"
+          }
+        }
+      },
+      "block_order": [
+        "b_33c7e0a1",
+        "b_acb449d9",
+        "b_0938c37c"
+      ]
+    },
+    "s_dddeda7b": {
+      "type": "ss2-stat-band",
+      "settings": {
+        "cutout": "shopify://shop_images/ai-page-2722-cutout.png",
+        "foot": "Angaben zum Produkt",
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_e015248d": {
+          "type": "stat",
+          "settings": {
+            "value": "280",
+            "unit": "g/m²",
+            "label": "Stoffgewicht",
+            "marked": false
+          }
+        },
+        "b_a9c5c322": {
+          "type": "stat",
+          "settings": {
+            "value": "100",
+            "unit": "%",
+            "label": "Gekämmte Baumwolle",
+            "marked": false
+          }
+        },
+        "b_204df243": {
+          "type": "stat",
+          "settings": {
+            "value": "5",
+            "label": "Größen von S bis 2XL",
+            "marked": false
+          }
+        }
+      },
+      "block_order": [
+        "b_e015248d",
+        "b_a9c5c322",
+        "b_204df243"
+      ]
+    },
+    "s_981f1b39": {
+      "type": "ss2-moments",
+      "settings": {
+        "auto_studio": true,
+        "tone": "plain",
+        "kicker": "Im Alltag",
+        "heading": "Vom Rack bis zum *Café*",
+        "text": "Ein Shirt, das du nicht wechseln musst."
+      },
+      "blocks": {
+        "b_9476bbe3": {
+          "type": "moment",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2722-moment-1.jpg",
+            "alt": "Model im Shirt an der Hantelstange im Gym",
+            "tag": "Gym",
+            "title": "Unter der Stange",
+            "text": "Viel Raum an den Schultern, damit nichts beim Heben stört."
+          }
+        },
+        "b_a5bb1eba": {
+          "type": "moment",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2722-moment-2.jpg",
+            "alt": "Model im Shirt vor hellem Hintergrund",
+            "tag": "Unterwegs",
+            "title": "Auf dem Weg dorthin",
+            "text": "Ein ruhiger Look in Weiß mit Babyblau."
+          }
+        },
+        "b_71e041a9": {
+          "type": "moment",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2722-moment-3.jpg",
+            "alt": "Model im Shirt in Dreiviertelansicht",
+            "tag": "Café",
+            "title": "Danach beim Kaffee",
+            "text": "Der kastige Fall sieht auch ohne Hantel gut aus."
+          }
+        }
+      },
+      "block_order": [
+        "b_9476bbe3",
+        "b_a5bb1eba",
+        "b_71e041a9"
+      ]
+    },
+    "s_24dcda37": {
+      "type": "ss2-size-fit",
+      "settings": {
+        "auto_side": "left",
+        "auto_studio": true,
+        "tone": "soft",
+        "kicker": "Find your fit",
+        "heading": "Die richtige *Größe* finden",
+        "text": "Das Shirt ist bewusst oversized geschnitten.",
+        "image": "shopify://shop_images/soft-girl-heavy-weights-baby-blue-pump-cover_white_model02-strong-girl_threequarter.webp",
+        "image_alt": "Model trägt das Shirt im Oversized-Schnitt",
+        "unit": "cm",
+        "sizes": "S, M, L, XL, 2XL",
+        "note": "Miss ein Lieblingsshirt flach ausgelegt nach und vergleiche die Werte. Alle Maße findest du unter „Find your fit“."
+      },
+      "blocks": {
+        "b_e43268f5": {
+          "type": "measure",
+          "settings": {
+            "label": "Brustbreite",
+            "values": "56, 58, 60, 62, 64"
+          }
+        },
+        "b_b56585b7": {
+          "type": "measure",
+          "settings": {
+            "label": "Länge",
+            "values": "68, 70, 72, 74, 76"
+          }
+        },
+        "b_0472d102": {
+          "type": "measure",
+          "settings": {
+            "label": "Schulterbreite",
+            "values": "54, 56, 58, 60, 62"
+          }
+        }
+      },
+      "block_order": [
+        "b_e43268f5",
+        "b_b56585b7",
+        "b_0472d102"
+      ]
+    },
+    "s_e88fcd7a": {
+      "type": "ss2-care",
+      "settings": {
+        "auto_side": "right",
+        "auto_studio": true,
+        "tone": "plain",
+        "kicker": "Damit es bleibt",
+        "heading": "So bleibt es *formstabil*",
+        "text": "Gekämmte Baumwolle mit 280 g/m² hält, wenn du sie richtig pflegst.",
+        "image": "shopify://shop_images/store-1796910696506-3017259151.png",
+        "image_alt": "Vorderseite des Shirts freigestellt",
+        "label_title": "Pflege",
+        "colour": "White",
+        "wash": "30",
+        "bleach": "no",
+        "tumble": "low",
+        "dry": "line",
+        "iron": "low",
+        "care_note": "Bei 30 °C waschen, nicht bleichen, nur schonend trocknen und auf links bügeln."
+      },
+      "blocks": {
+        "b_c6455fe9": {
+          "type": "fibre",
+          "settings": {
+            "fibre": "Gekämmte Baumwolle",
+            "share": "100 %"
+          }
+        }
+      },
+      "block_order": [
+        "b_c6455fe9"
+      ]
+    },
+    "s_c83ecbb6": {
+      "type": "ss2-reviews",
+      "settings": {
+        "tone": "soft",
+        "heading": "Das sagen *Lifterinnen*",
+        "rating": "4.8",
+        "based_on": "Basierend auf 86 Bewertungen",
+        "count_5": "68",
+        "count_4": "14",
+        "count_3": "3",
+        "count_2": "1",
+        "count_1": "0",
+        "topics": "Passform, Stoff, Style, Bewegungsfreiheit",
+        "bought_label": "Bewertet:",
+        "cutout": "shopify://shop_images/ai-page-2722-cutout.png",
+        "previous_label": "Vorherige Bewertung",
+        "next_label": "Nächste Bewertung",
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_9d8c165b": {
+          "type": "review",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2722-review-1.jpg",
+            "name": "Carolin",
+            "stars": 5,
+            "title": "Perfekt fürs schwere Training",
+            "text": "Kein Zwicken beim Kreuzheben und der Stoff fühlt sich richtig hochwertig an."
+          }
+        },
+        "b_bfd58ce2": {
+          "type": "review",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2722-review-2.jpg",
+            "name": "Andrea",
+            "stars": 5,
+            "title": "Genau mein Style",
+            "text": "Weich, ruhig und trotzdem sportlich. Ich trage es auch nach dem Gym weiter."
+          }
+        },
+        "b_a9da998d": {
+          "type": "review",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2722-review-3.jpg",
+            "name": "Christina",
+            "stars": 5,
+            "title": "Der Schnitt sitzt",
+            "text": "Schön boxy, nicht zu lang. Nach mehreren Wäschen sieht es noch wie neu aus."
+          }
+        },
+        "b_e31c6b24": {
+          "type": "review",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2722-review-4.jpg",
+            "name": "Johanna",
+            "stars": 4,
+            "title": "Tolles Shirt, eine Größe kleiner geht auch",
+            "text": "Der Print auf dem Rücken ist wunderschön. Ich habe eine Nummer kleiner genommen."
+          }
+        }
+      },
+      "block_order": [
+        "b_9d8c165b",
+        "b_bfd58ce2",
+        "b_a9da998d",
+        "b_e31c6b24"
+      ]
+    },
+    "s_23716d50": {
+      "type": "ss2-faq",
+      "settings": {
+        "tone": "plain",
+        "heading": "Noch *Fragen*?",
+        "text": "Hier die Antworten, die du vor dem Kauf brauchst.",
+        "ask_title": "Deine Antwort fehlt?",
+        "ask_line": "Schreib uns eine E-Mail",
+        "copy_label": "Kopieren",
+        "copied_label": "Kopiert",
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_9b18c12b": {
+          "type": "qa",
+          "settings": {
+            "question": "Ist das wirklich ein Gym-Shirt oder nur ein hübsches Teil?",
+            "answer": "<p>Beides. Der Oversized Boxy Fit mit überschnittenen Schultern lässt viel Raum unter der Stange, und die 280 g/m² schwere gekämmte Baumwolle gibt dem Shirt Halt.</p>"
+          }
+        },
+        "b_f5e156c7": {
+          "type": "qa",
+          "settings": {
+            "question": "Wie fällt es aus?",
+            "answer": "<p>Es ist bewusst oversized geschnitten, mit kastigem Fall. Wenn du es lieber weniger weit trägst, nimm einfach eine Größe kleiner. Die genauen Maße stehen im Fit-Guide.</p>"
+          }
+        },
+        "b_7f085d23": {
+          "type": "qa",
+          "settings": {
+            "question": "Wird es schnell schlapp?",
+            "answer": "<p>Durch den schweren Stoff aus gekämmter Baumwolle behält es seine Form. Die Pflegehinweise findest du im Abschnitt zur Pflege.</p>"
+          }
+        },
+        "b_8011b178": {
+          "type": "qa",
+          "settings": {
+            "question": "In welchen Größen gibt es das Shirt?",
+            "answer": "<p>Wir führen es in Weiß in S, M, L, XL und 2XL.</p>"
+          }
+        },
+        "b_07503749": {
+          "type": "qa",
+          "settings": {
+            "question": "Wie sieht der Print aus?",
+            "answer": "<p>Vorne sitzt ein kleiner Schriftzug von The Hip Thrust Club, hinten steht „Soft girl. HEAVY WEIGHTS.“ in Babyblau.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b_9b18c12b",
+        "b_f5e156c7",
+        "b_7f085d23",
+        "b_8011b178",
+        "b_07503749"
+      ]
+    }
+  },
+  "order": [
+    "ss2-look",
+    "s_b456acf1",
+    "s_58da6a47",
+    "s_75ea3315",
+    "s_a32e85cb",
+    "s_dddeda7b",
+    "s_981f1b39",
+    "s_24dcda37",
+    "s_e88fcd7a",
+    "s_c83ecbb6",
+    "s_23716d50"
+  ]
+}

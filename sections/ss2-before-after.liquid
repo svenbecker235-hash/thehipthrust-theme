@@ -1,0 +1,148 @@
+{% schema %}
+{
+  "name": "AI before and after",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "header", "content": "Before"},
+    {"type": "image_picker", "id": "before_image", "label": "Photo"},
+    {"type": "text", "id": "before_alt", "label": "What the photo shows"},
+    {"type": "select", "id": "before_focus", "label": "Show", "options": [{"value": "50% 50%", "label": "Middle"}, {"value": "50% 0%", "label": "Top"}, {"value": "50% 100%", "label": "Bottom"}], "default": "50% 50%"},
+    {"type": "text", "id": "before_tag", "label": "Tag", "default": "Before"},
+    {"type": "text", "id": "before_value", "label": "Measure"},
+    {"type": "text", "id": "before_unit", "label": "Unit"},
+    {"type": "text", "id": "before_text", "label": "Line"},
+    {"type": "header", "content": "After"},
+    {"type": "image_picker", "id": "after_image", "label": "Photo"},
+    {"type": "text", "id": "after_alt", "label": "What the photo shows"},
+    {"type": "select", "id": "after_focus", "label": "Show", "options": [{"value": "50% 50%", "label": "Middle"}, {"value": "50% 0%", "label": "Top"}, {"value": "50% 100%", "label": "Bottom"}], "default": "50% 50%"},
+    {"type": "text", "id": "after_tag", "label": "Tag", "default": "After"},
+    {"type": "text", "id": "after_value", "label": "Measure"},
+    {"type": "text", "id": "after_unit", "label": "Unit"},
+    {"type": "text", "id": "after_text", "label": "Line"},
+    {"type": "text", "id": "note", "label": "Small print"},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false}
+  ],
+  "presets": [{"name": "AI before and after"}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Before and after: two photos in one frame, a glass tag on each and the measure under each.
+  In the studio look the two photos share one frame and a bar parts them. The shopper drags the bar (ss2-studio.js).
+  Without the script the bar stands in the middle.
+  One photo on both sides, or on one side alone, is shown once: no bar and no tags, since one photo has no two sides. {%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign shots = 0
+  if s.before_image != blank and s.after_image != blank
+    assign shots = 2
+    assign was = s.before_image | image_url: width: 100
+    assign now = s.after_image | image_url: width: 100
+    if was == now
+      assign shots = 1
+    endif
+  elsif s.before_image != blank or s.after_image != blank
+    assign shots = 1
+  endif
+  assign solo = s.after_image
+  assign solo_alt = s.after_alt
+  assign solo_focus = s.after_focus
+  if solo == blank
+    assign solo = s.before_image
+    assign solo_alt = s.before_alt
+    assign solo_focus = s.before_focus
+  endif
+  # With no photo both places stay open, for the merchant to fill. Our own preview keeps them open while photos are on their way.
+  if shots == 0 or ss2_making
+    assign shots = 2
+  endif
+  # The studio frame holds two photos that are both there, or the one photo.
+  assign studio = false
+  if s.auto_studio and shots == 1
+    assign studio = true
+  endif
+  if s.auto_studio and s.before_image != blank and s.after_image != blank
+    assign studio = true
+  endif
+  assign measures = false
+  if s.before_value != blank or s.before_text != blank or s.after_value != blank or s.after_text != blank
+    assign measures = true
+  endif
+-%}
+{%- capture before_measure -%}{% if s.before_value != blank %}<b>{{ s.before_value | escape }}{% if s.before_unit != blank %}<small>{{ s.before_unit | escape }}</small>{% endif %}</b>{% endif %}<span>{{ s.before_text | escape }}</span>{%- endcapture -%}
+{%- capture after_measure -%}{% if s.after_value != blank %}<b>{{ s.after_value | escape }}{% if s.after_unit != blank %}<small>{{ s.after_unit | escape }}</small>{% endif %}</b>{% endif %}<span>{{ s.after_text | escape }}</span>{%- endcapture -%}
+
+{%- if studio -%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <div class="ss2-st-ba ss2-rv">
+      <div>{%- render 'ss2-st-head', heading: s.heading, text: s.text -%}</div>
+      {%- if measures -%}
+        {%- liquid
+          assign len = s.before_unit | size | times: 0.45 | plus: s.before_value.size | plus: 0.4
+          assign chars = s.after_unit | size | times: 0.45 | plus: s.after_value.size | plus: 0.4
+          if chars > len
+            assign len = chars
+          endif
+        -%}
+        <ul class="ss2-st-stats" style="--n: 2; --len: {{ len }}">
+          {%- if s.before_value != blank or s.before_text != blank -%}<li>{{ before_measure }}</li>{%- endif -%}
+          {%- if s.after_value != blank or s.after_text != blank -%}<li>{{ after_measure }}</li>{%- endif -%}
+        </ul>
+      {%- endif -%}
+    </div>
+    {%- if shots == 2 -%}
+      <figure class="ss2-st-compare ss2-st-veil ss2-rv" style="--d: 90ms" data-ss2-st-compare>
+        <input class="ss2-st-compare__range" type="range" min="4" max="96" value="50" aria-label="{{ s.heading | remove: '*' | escape }}">
+        {%- render 'ss2-image', image: s.after_image, alt: s.after_alt, class: 'ss2-st-compare__img', width: 1600, position: s.after_focus -%}
+        <div class="ss2-st-compare__was">{%- render 'ss2-image', image: s.before_image, alt: s.before_alt, class: 'ss2-st-compare__img', width: 1600, position: s.before_focus -%}</div>
+        {%- if s.before_tag != blank -%}<span class="ss2-st-tag ss2-st-glass ss2-st-compare__tag">{{ s.before_tag | escape }}</span>{%- endif -%}
+        {%- if s.after_tag != blank -%}<span class="ss2-st-tag ss2-st-glass ss2-st-compare__tag ss2-st-compare__tag--now">{{ s.after_tag | escape }}</span>{%- endif -%}
+        <span class="ss2-st-compare__bar" aria-hidden="true"><span class="ss2-st-compare__knob ss2-st-glass"><svg viewBox="0 0 22 10" width="22" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1 1 5l4 4M17 1l4 4-4 4"/></svg></span></span>
+      </figure>
+    {%- else -%}
+      <figure class="ss2-st-compare ss2-st-compare--one ss2-st-veil ss2-rv" style="--d: 90ms">
+        {%- render 'ss2-image', image: solo, alt: solo_alt, class: 'ss2-st-compare__img', width: 1600, position: solo_focus -%}
+      </figure>
+    {%- endif -%}
+    {%- if s.note != blank -%}<p class="ss2-st-fine ss2-st-compare__note">{{ s.note | escape }}</p>{%- endif -%}
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text, layout: 'mid', reveal: true -%}
+    {%- if shots == 2 -%}
+      <div class="ss2-pair ss2-rv" style="--d: 90ms">
+        <figure class="ss2-pair__side">
+          <div class="ss2-pair__photo">{%- render 'ss2-image', image: s.before_image, alt: s.before_alt, class: 'ss2-pair__img', width: 1000, position: s.before_focus -%}{%- if s.before_tag != blank -%}<span class="ss2-tag ss2-glass">{{ s.before_tag | escape }}</span>{%- endif -%}</div>
+          {%- if s.before_value != blank or s.before_text != blank -%}<figcaption>{{ before_measure }}</figcaption>{%- endif -%}
+        </figure>
+        <figure class="ss2-pair__side">
+          <div class="ss2-pair__photo">{%- render 'ss2-image', image: s.after_image, alt: s.after_alt, class: 'ss2-pair__img', width: 1000, position: s.after_focus -%}{%- if s.after_tag != blank -%}<span class="ss2-tag ss2-glass">{{ s.after_tag | escape }}</span>{%- endif -%}</div>
+          {%- if s.after_value != blank or s.after_text != blank -%}<figcaption>{{ after_measure }}</figcaption>{%- endif -%}
+        </figure>
+      </div>
+    {%- else -%}
+      <div class="ss2-pair ss2-pair--one ss2-rv" style="--d: 90ms">
+        <figure class="ss2-pair__side ss2-pair__photo">{%- render 'ss2-image', image: solo, alt: solo_alt, class: 'ss2-pair__img', width: 1600, position: solo_focus -%}</figure>
+        {%- if s.before_value != blank or s.before_text != blank -%}<p class="ss2-pair__mark">{{ before_measure }}</p>{%- endif -%}
+        {%- if s.after_value != blank or s.after_text != blank -%}<p class="ss2-pair__mark">{{ after_measure }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if s.note != blank -%}<p class="ss2-pair__note">{{ s.note | escape }}</p>{%- endif -%}
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

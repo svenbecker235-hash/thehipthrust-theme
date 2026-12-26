@@ -1,0 +1,14 @@
+{%- comment -%}
+  A heading. Words between *stars* are set in the brand gradient.
+  Accepts: text, tag (h1, h2, h3, p), class.
+{%- endcomment -%}
+{%- liquid
+  assign tag = tag | default: 'h2'
+  assign parts = text | split: '*'
+-%}
+<{{ tag }} class="{{ class }}">
+  {%- for part in parts -%}
+    {%- assign odd = forloop.index0 | modulo: 2 -%}
+    {%- if odd == 1 -%}<mark class="ss2-hl">{{ part | escape }}</mark>{%- else -%}{{ part | escape }}{%- endif -%}
+  {%- endfor -%}
+</{{ tag }}>

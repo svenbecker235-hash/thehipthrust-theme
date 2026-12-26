@@ -1,0 +1,73 @@
+{%- liquid
+  assign story = product.metafields.htc.story.value
+  if request.locale.iso_code != 'de'
+    assign story = product.metafields.htc.story_en.value
+  endif
+  assign st = story.statement
+  assign photo = nil
+  if st.image != blank
+    assign photo = images[st.image]
+  endif
+  if photo == blank
+    assign photo = product.featured_image
+  endif
+  assign heading = section.settings.heading
+  for b in section.blocks
+    if b.type == 'heading' and b.settings.product_type == product.type and b.settings.heading != blank
+      assign heading = b.settings.heading
+    endif
+  endfor
+-%}
+{%- if product and st.points.size > 0 -%}
+<section class="htc-story htc-story-statement" aria-labelledby="StoryStatement-{{ section.id }}">
+  <div class="htc-story__wrap">
+    <div class="htc-story-statement__card" data-htc-reveal>
+      <div class="htc-story-statement__photo">
+        {{ photo | image_url: width: 1800 | image_tag: loading: 'lazy', widths: '600,900,1200,1500,1800', sizes: '(max-width: 749px) 100vw, 92vw', alt: product.title, class: 'htc-story__img' }}
+      </div>
+      <div class="htc-story-statement__copy">
+        <h2 class="htc-story__title htc-story__title--light" id="StoryStatement-{{ section.id }}">{% render 'htc-story-accent', text: heading %}</h2>
+        {%- if st.text != blank -%}<p class="htc-story-statement__text">{{ st.text | escape }}</p>{%- endif -%}
+        <ul class="htc-story-statement__glass">
+          {%- for point in st.points limit: 4 -%}
+            <li data-htc-reveal style="--d: {{ forloop.index0 | times: 110 | plus: 150 }}ms">
+              <span class="htc-story-statement__icon" aria-hidden="true">
+                {%- case forloop.index -%}
+                  {%- when 1 -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16.2 9.5"/></svg>
+                  {%- when 2 -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
+                  {%- when 3 -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19 13 11"/></svg>
+                  {%- else -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+                {%- endcase -%}
+              </span>
+              <div><h3>{{ point.title | escape }}</h3><p>{{ point.text | escape }}</p></div>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Story: Statement",
+  "tag": "div",
+  "class": "htc-story-host",
+  "settings": [
+    {"type": "paragraph", "content": "Bild, Text und die vier Punkte kommen aus dem Produkt-Metafeld „Produktseite: Story“."},
+    {"type": "text", "id": "heading", "label": "Überschrift", "info": "Wörter zwischen *Sternchen* erscheinen in der Akzentfarbe.", "default": "Dein *Gym-to-Street* Statement."}
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "Überschrift je Produktart",
+      "settings": [
+        {"type": "text", "id": "product_type", "label": "Produktart", "info": "Genau wie in Shopify, z. B. Longsleeve."},
+        {"type": "text", "id": "heading", "label": "Überschrift"}
+      ]
+    }
+  ],
+  "enabled_on": {"groups": ["custom.story"]}
+}
+{% endschema %}

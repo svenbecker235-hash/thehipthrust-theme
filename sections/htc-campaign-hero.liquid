@@ -1,0 +1,127 @@
+{% liquid
+  assign eyebrow = 'htc.campaign.eyebrow' | t
+  if section.settings.eyebrow != blank
+    assign eyebrow = section.settings.eyebrow | escape
+  endif
+  assign heading = 'htc.campaign.heading' | t
+  if section.settings.heading != blank
+    assign heading = section.settings.heading | escape
+  endif
+  assign text = 'htc.campaign.text' | t
+  if section.settings.text != blank
+    assign text = section.settings.text | escape
+  endif
+  assign cta = 'htc.campaign.cta' | t
+  if section.settings.button_label != blank
+    assign cta = section.settings.button_label | escape
+  endif
+  assign cta2 = 'htc.campaign.cta2' | t
+  if section.settings.button2_label != blank
+    assign cta2 = section.settings.button2_label | escape
+  endif
+  assign shop_url = section.settings.button_link | default: routes.all_products_collection_url
+  assign img = section.settings.image
+  assign img_m = section.settings.image_mobile
+  assign video_src = ''
+  if section.settings.enable_video and section.settings.video != blank
+    for s in section.settings.video.sources
+      if s.format == 'mp4' and s.height <= 1080
+        assign video_src = s.url
+      endif
+    endfor
+  endif
+  assign video_m_src = ''
+  if section.settings.enable_video_mobile and section.settings.video_mobile != blank
+    for s in section.settings.video_mobile.sources
+      if s.format == 'mp4' and s.width <= 1080
+        assign video_m_src = s.url
+      endif
+    endfor
+  endif
+%}
+<section class="htc-camp{% if img_m != blank %} htc-camp--m{% endif %}" style="--pos-x: {{ section.settings.pos_x }}%; --pos-y: {{ section.settings.pos_y }}%; --pos-mx: {{ section.settings.pos_mobile_x }}%" aria-labelledby="Camp-{{ section.id }}" data-camp>
+  <div class="htc-camp__media">
+    {%- if img != blank or img_m != blank -%}
+      <picture>
+        {%- if img_m != blank -%}
+          <source media="(max-width: 759px)" srcset="{{ img_m | image_url: width: 480 }} 480w, {{ img_m | image_url: width: 750 }} 750w, {{ img_m | image_url: width: 1080 }} 1080w, {{ img_m | image_url: width: 1290 }} 1290w" sizes="100vw" width="{{ img_m.width }}" height="{{ img_m.height }}">
+        {%- endif -%}
+        {%- assign img_d = img | default: img_m -%}
+        {{ img_d | image_url: width: 2688 | image_tag: class: 'htc-camp__img', widths: '900, 1200, 1600, 2000, 2688', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: img_d.alt | default: '' }}
+      </picture>
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'htc-camp__img' }}
+    {%- endif -%}
+    {%- if video_src != blank or video_m_src != blank -%}
+      <video class="htc-camp__video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" data-src="{{ video_src }}" data-src-m="{{ video_m_src }}"></video>
+    {%- endif -%}
+    <span class="htc-camp__shade" aria-hidden="true"></span>
+  </div>
+  <div class="htc-camp__copy">
+    <div class="htc-camp__top">
+      <p class="htc-camp__eyebrow">{{ eyebrow }}</p>
+      <h1 class="htc-display htc-camp__title" id="Camp-{{ section.id }}">{{ heading | newline_to_br }}</h1>
+    </div>
+    <div class="htc-camp__bottom">
+      <p class="htc-camp__text">{{ text }}</p>
+      <div class="htc-btns htc-camp__btns">
+        <a class="button button--light" href="{{ shop_url }}">{{ cta }}</a>
+        {%- if cta2 != blank and section.settings.show_button2 -%}<a class="button htc-camp__ghost" href="{{ section.settings.button2_link | default: '#club' }}">{{ cta2 }}</a>{%- endif -%}
+      </div>
+    </div>
+  </div>
+  {%- if video_src != blank or video_m_src != blank -%}
+    <button type="button" class="htc-camp__toggle" hidden data-pause="{{ 'htc.campaign.pause' | t }}" data-play="{{ 'htc.campaign.play' | t }}" aria-label="{{ 'htc.campaign.pause' | t }}">
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+    </button>
+    <script>
+      (function () {
+        var root = document.getElementById('Camp-{{ section.id }}').closest('[data-camp]');
+        var v = root.querySelector('video'), btn = root.querySelector('.htc-camp__toggle');
+        var c = navigator.connection || {};
+        var narrow = window.matchMedia('(max-width: 759px)').matches;
+        var src = narrow ? v.dataset.srcM : v.dataset.src;
+        if (!src || window.matchMedia('(prefers-reduced-motion: reduce)').matches || c.saveData || /2g/.test(c.effectiveType || '')) { v.remove(); return; }
+        v.addEventListener('playing', function () { root.classList.add('is-playing'); btn.hidden = false; });
+        v.addEventListener('error', function () { root.classList.remove('is-playing'); v.remove(); btn.hidden = true; });
+        v.src = src;
+        var p = v.play();
+        if (p && p.catch) p.catch(function () { v.remove(); });
+        btn.addEventListener('click', function () {
+          if (v.paused) { v.play(); btn.setAttribute('aria-label', btn.dataset.pause); btn.classList.remove('is-paused'); }
+          else { v.pause(); btn.setAttribute('aria-label', btn.dataset.play); btn.classList.add('is-paused'); }
+        });
+      })();
+    </script>
+  {%- endif -%}
+</section>
+{% schema %}
+{
+  "name": "HTC Kampagnen-Hero",
+  "limit": 1,
+  "settings": [
+    {"type": "paragraph", "content": "Leere Textfelder zeigen den Standardtext in Deutsch und Englisch."},
+    {"type": "image_picker", "id": "image", "label": "Kampagnenfoto Desktop (Querformat)"},
+    {"type": "image_picker", "id": "image_mobile", "label": "Kampagnenfoto Handy (Hochformat 9:16)", "info": "Oben dunkle Fläche für die Überschrift, unten dunkle Fläche für Text und Button."},
+    {"type": "range", "id": "pos_x", "label": "Bildausschnitt horizontal (Desktop)", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 30},
+    {"type": "range", "id": "pos_y", "label": "Bildausschnitt vertikal (Desktop)", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 20},
+    {"type": "range", "id": "pos_mobile_x", "label": "Bildausschnitt Handy ohne Handyfoto", "min": 0, "max": 100, "step": 2, "unit": "%", "default": 14},
+    {"type": "header", "content": "Video (optional)"},
+    {"type": "video", "id": "video", "label": "Video Desktop (ohne Ton)"},
+    {"type": "checkbox", "id": "enable_video", "label": "Video am Desktop abspielen", "default": false},
+    {"type": "video", "id": "video_mobile", "label": "Video Handy (Hochformat, ohne Ton)"},
+    {"type": "checkbox", "id": "enable_video_mobile", "label": "Video am Handy abspielen", "default": false, "info": "Fotos bleiben Vorschau und Ersatz. Bei reduzierter Bewegung und im Datensparmodus wird nur das Foto gezeigt."},
+    {"type": "header", "content": "Text"},
+    {"type": "text", "id": "eyebrow", "label": "Kleine Zeile"},
+    {"type": "textarea", "id": "heading", "label": "Überschrift"},
+    {"type": "textarea", "id": "text", "label": "Text"},
+    {"type": "text", "id": "button_label", "label": "Button 1 Text"},
+    {"type": "url", "id": "button_link", "label": "Button 1 Link"},
+    {"type": "checkbox", "id": "show_button2", "label": "Zweiten Button zeigen (Desktop)", "default": true},
+    {"type": "text", "id": "button2_label", "label": "Button 2 Text"},
+    {"type": "url", "id": "button2_link", "label": "Button 2 Link"}
+  ],
+  "presets": [{"name": "HTC Kampagnen-Hero"}]
+}
+{% endschema %}

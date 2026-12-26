@@ -1,0 +1,97 @@
+{% schema %}
+{
+  "name": "AI FAQ",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Questions?", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "header", "content": "Ask us"},
+    {"type": "text", "id": "email", "label": "Email address", "info": "Leave empty to hide this part."},
+    {"type": "text", "id": "ask_title", "label": "Line in bold"},
+    {"type": "text", "id": "ask_line", "label": "Line under it"},
+    {"type": "text", "id": "copy_label", "label": "Copy button", "default": "Copy"},
+    {"type": "text", "id": "copied_label", "label": "After copying", "default": "Copied"},
+    {"type": "image_picker", "id": "avatar_1", "label": "Face 1"},
+    {"type": "image_picker", "id": "avatar_2", "label": "Face 2"},
+    {"type": "image_picker", "id": "avatar_3", "label": "Face 3"},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "product", "id": "page_product", "label": "Product", "info": "Set by the page. Leave it empty on a product template."}
+  ],
+  "blocks": [
+    {"type": "qa", "name": "Question", "settings": [
+      {"type": "text", "id": "question", "label": "Question", "default": "A question"},
+      {"type": "richtext", "id": "answer", "label": "Answer", "default": "<p>The answer.</p>"}
+    ] }
+  ],
+  "max_blocks": 10,
+  "presets": [{"name": "AI FAQ", "blocks": [{"type": "qa"}, {"type": "qa"}, {"type": "qa"}, {"type": "qa"}]}],
+  "enabled_on": {"templates": ["product", "page", "index"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%} AI Pages v2. FAQ: the heading and the address to ask on the left, one tinted panel of questions on the right. The open question lifts out white. The studio layout rules the questions off on the page instead. {%- endcomment -%}
+{%- if section.settings.page_product != blank -%}{%- assign product = section.settings.page_product -%}{%- endif -%}
+{%- assign s = section.settings -%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <div class="ss2-st-faq">
+      <div class="ss2-st-faq__side ss2-rv">
+        {%- render 'ss2-st-head', heading: s.heading, text: s.text -%}
+        {%- if s.email != blank -%}
+          <p class="ss2-st-ask">{%- render 'ss2-icon', set: iset, name: 'mail', size: 18 -%}{% if s.ask_title != blank %}<span>{{ s.ask_title | escape }}</span>{% endif %}{% if s.ask_line != blank %}<span>{{ s.ask_line | escape }}</span>{% endif %}<a href="mailto:{{ s.email | escape }}">{{ s.email | escape }}</a></p>
+        {%- endif -%}
+      </div>
+      <div class="ss2-st-qas ss2-rv" data-ss2-qas>
+        {%- for block in section.blocks -%}
+          <div class="ss2-st-qa{% if forloop.first %} is-open{% endif %}" data-ss2-qa {{ block.shopify_attributes }}>
+            <button type="button" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" data-ss2-fold>{{ block.settings.question | escape }}<i></i></button>
+            <div class="ss2-st-more"><div><div>{{ block.settings.answer }}</div></div></div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-faq">
+    <div class="ss2-faq__side ss2-rv">
+      {%- render 'ss2-heading', text: s.heading, tag: 'h2', class: 'ss2-h2' -%}
+      {%- if s.text != blank -%}<p class="ss2-sub">{{ s.text | escape }}</p>{%- endif -%}
+      {%- if s.email != blank -%}
+        <div class="ss2-ask">
+          {%- if s.avatar_1 != blank or s.avatar_2 != blank or s.avatar_3 != blank -%}
+            <span class="ss2-avatars">
+              {%- if s.avatar_1 != blank -%}{%- render 'ss2-image', image: s.avatar_1, alt: '', class: 'ss2-avatar', width: 120, sizes: '46px' -%}{%- endif -%}
+              {%- if s.avatar_2 != blank -%}{%- render 'ss2-image', image: s.avatar_2, alt: '', class: 'ss2-avatar', width: 120, sizes: '46px' -%}{%- endif -%}
+              {%- if s.avatar_3 != blank -%}{%- render 'ss2-image', image: s.avatar_3, alt: '', class: 'ss2-avatar', width: 120, sizes: '46px' -%}{%- endif -%}
+            </span>
+          {%- endif -%}
+          <div>{% if s.ask_title != blank %}<b>{{ s.ask_title | escape }}</b>{% endif %}{% if s.ask_line != blank %}<span class="ss2-ask__line"><i class="ss2-live"></i>{{ s.ask_line | escape }}</span>{% endif %}</div>
+          <div class="ss2-ask__mail"><span data-ss2-copy-text>{{ s.email | escape }}</span>{% if s.copy_label != blank %}<button type="button" data-ss2-copy data-done="{{ s.copied_label | escape }}">{{ s.copy_label | escape }}</button>{% endif %}</div>
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="ss2-faqbox ss2-rv" style="--d: 90ms" data-ss2-qas>
+      {%- for block in section.blocks -%}
+        <div class="ss2-qa{% if forloop.first %} is-open{% endif %}" data-ss2-qa {{ block.shopify_attributes }}>
+          <button class="ss2-fold__btn" type="button" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" data-ss2-fold>{{ block.settings.question | escape }}<span class="ss2-fold__chev">{%- render 'ss2-icon', set: iset, name: 'chev', size: 12 -%}</span></button>
+          <div class="ss2-fold__panel"><div><div class="ss2-fold__text">{{ block.settings.answer }}</div></div></div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

@@ -1,0 +1,688 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "ss2-look": {
+      "type": "ss2-look",
+      "settings": {
+        "bg": "#fff5e9",
+        "ink": "#3a0a14",
+        "accent": "#a3132f",
+        "accent_2": "#eb8e56",
+        "btn_bg": "#a3132f",
+        "btn_ink": "#fff5e9",
+        "band_bg": "#260d12",
+        "band_ink": "#ffffff",
+        "studio": true,
+        "wall": "#e8d9cf",
+        "glaze": false,
+        "btn_radius": 0,
+        "card_radius": 10,
+        "img_radius": 0,
+        "highlight_style": "normal",
+        "highlight_mark": "line",
+        "heading_case": "none",
+        "heading_track": 0,
+        "heading_scale": 100,
+        "own_font": false,
+        "calm_headings": true,
+        "own_body_font": true,
+        "body_font": "jost_n4",
+        "motion": true
+      }
+    },
+    "s_a5b16ea3": {
+      "type": "ss2-buy-box",
+      "settings": {
+        "kicker": "Pump Cover · The Hip Thrust Club",
+        "tagline": "Ein weicher Look, der auch schwere Gewichte mitmacht.",
+        "rating": "4.8",
+        "review_text": "126 Bewertungen",
+        "points_style": "ticks",
+        "fit_label": "Gemacht für",
+        "variant_label": "Farbe / Größe",
+        "price_note": "Oversized Boxy Fit",
+        "sale_label": "Du sparst",
+        "button_label": "In den Warenkorb",
+        "sold_out_label": "Ausverkauft",
+        "added_label": "Hinzugefügt",
+        "one_time_label": "Einmalkauf",
+        "assurance": "Sichere Zahlung",
+        "ship_label": "Versand bis",
+        "expert_title": "Expertenmeinung",
+        "expert_badge": "Geprüfter Experte",
+        "play_label": "Video abspielen",
+        "description_title": "Beschreibung",
+        "cutout": "shopify://shop_images/ai-page-2721-cutout.png",
+        "strip_title": "280 g/m² gekämmte Baumwolle",
+        "strip_text": "Oversized Boxy Fit mit überschnittenen Schultern",
+        "previous_label": "Vorheriges Foto",
+        "next_label": "Nächstes Foto",
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_636ca6ca": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2721-gallery-action.jpg"
+          }
+        },
+        "b_eea302e2": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2721-gallery-person.jpg"
+          }
+        },
+        "b_9d4034c3": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/soft-girl-heavy-weights-blush-pink-pump-cover_white_model01-it-girl_front.webp"
+          }
+        },
+        "b_7b71d88d": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2721-gallery-pair.jpg"
+          }
+        },
+        "b_32343138": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2721-gallery-lifestyle.jpg"
+          }
+        },
+        "b_ba40eb98": {
+          "type": "bullet",
+          "settings": {
+            "text": "Weicher Look, schwerer Stoff"
+          }
+        },
+        "b_8cd07333": {
+          "type": "bullet",
+          "settings": {
+            "text": "Kastiger Fall mit viel Raum unter der Stange"
+          }
+        },
+        "b_92f3db54": {
+          "type": "bullet",
+          "settings": {
+            "text": "Im Gym und danach beim Kaffee"
+          }
+        },
+        "b_ea4d3a52": {
+          "type": "tile",
+          "settings": {
+            "icon": "feather",
+            "text": "Gekämmte Baumwolle"
+          }
+        },
+        "b_c0d52483": {
+          "type": "tile",
+          "settings": {
+            "icon": "ruler",
+            "text": "Oversized Boxy Fit"
+          }
+        },
+        "b_b75dcc90": {
+          "type": "tile",
+          "settings": {
+            "icon": "heart",
+            "text": "Soft Girl Print"
+          }
+        },
+        "b_9e62c540": {
+          "type": "tile",
+          "settings": {
+            "icon": "check",
+            "text": "Größen S bis 2XL"
+          }
+        },
+        "pick": {
+          "type": "pick",
+          "settings": {}
+        },
+        "buy": {
+          "type": "buy",
+          "settings": {}
+        },
+        "b_be8c5737": {
+          "type": "quote",
+          "settings": {
+            "text": "Endlich ein Gym-Shirt, das nicht nach Pflicht aussieht.",
+            "author": "Melanie"
+          }
+        },
+        "b_c5f6cb7f": {
+          "type": "quote",
+          "settings": {
+            "text": "Schwerer Stoff, super Fall. Ich trage es auch zum Kaffee.",
+            "author": "Sandra"
+          }
+        },
+        "b_e50c7a55": {
+          "type": "quote",
+          "settings": {
+            "text": "Das Pink ist genau so weich wie auf den Fotos.",
+            "author": "Laura"
+          }
+        },
+        "b_ed5ed626": {
+          "type": "fold",
+          "settings": {
+            "icon": "ruler",
+            "title": "Passform",
+            "text": "<p>Signature Oversized Boxy Fit mit überschnittenen Schultern und kastigem Fall. Alle Maße findest du unter „Find your fit“.</p>"
+          }
+        },
+        "b_736d04a7": {
+          "type": "fold",
+          "settings": {
+            "icon": "drop",
+            "title": "Material",
+            "text": "<p>Aus 280 g/m² gekämmter Baumwolle.</p>"
+          }
+        },
+        "b_42f438fb": {
+          "type": "fit",
+          "settings": {
+            "text": "Schwere Beintage"
+          }
+        },
+        "b_3b100720": {
+          "type": "fit",
+          "settings": {
+            "text": "Gym und Alltag"
+          }
+        },
+        "b_e3bff6b1": {
+          "type": "fit",
+          "settings": {
+            "text": "Oversized-Liebhaberinnen"
+          }
+        },
+        "b_87347111": {
+          "type": "option_note",
+          "settings": {
+            "value": "White",
+            "text": "Weiß mit Blush-Pink-Print"
+          }
+        },
+        "b_848fd683": {
+          "type": "option_note",
+          "settings": {
+            "value": "Apricot",
+            "text": "Warmer Sandton mit Blush-Pink-Print"
+          }
+        }
+      },
+      "block_order": [
+        "b_636ca6ca",
+        "b_eea302e2",
+        "b_9d4034c3",
+        "b_7b71d88d",
+        "b_32343138",
+        "b_ba40eb98",
+        "b_8cd07333",
+        "b_92f3db54",
+        "b_ea4d3a52",
+        "b_c0d52483",
+        "b_b75dcc90",
+        "b_9e62c540",
+        "pick",
+        "buy",
+        "b_be8c5737",
+        "b_c5f6cb7f",
+        "b_e50c7a55",
+        "b_ed5ed626",
+        "b_736d04a7",
+        "b_42f438fb",
+        "b_3b100720",
+        "b_e3bff6b1",
+        "b_87347111",
+        "b_848fd683"
+      ]
+    },
+    "s_3cba623f": {
+      "type": "ss2-ticker",
+      "settings": {
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_32dc9a4b": {
+          "type": "claim",
+          "settings": {
+            "icon": "heart",
+            "text": "Weicher Look"
+          }
+        },
+        "b_3f528d92": {
+          "type": "claim",
+          "settings": {
+            "icon": "bolt",
+            "text": "Schwere Gewichte"
+          }
+        },
+        "b_2e32d26c": {
+          "type": "claim",
+          "settings": {
+            "icon": "feather",
+            "text": "Gekämmte Baumwolle"
+          }
+        },
+        "b_d38bacf5": {
+          "type": "claim",
+          "settings": {
+            "icon": "ruler",
+            "text": "Oversized Boxy Fit"
+          }
+        },
+        "b_1547c9b7": {
+          "type": "claim",
+          "settings": {
+            "icon": "star",
+            "text": "Blush-Pink-Print"
+          }
+        },
+        "b_30de4cfd": {
+          "type": "claim",
+          "settings": {
+            "icon": "check",
+            "text": "S bis 2XL"
+          }
+        }
+      },
+      "block_order": [
+        "b_32dc9a4b",
+        "b_3f528d92",
+        "b_2e32d26c",
+        "b_d38bacf5",
+        "b_1547c9b7",
+        "b_30de4cfd"
+      ]
+    },
+    "s_33a80d78": {
+      "type": "ss2-familiar",
+      "settings": {
+        "tone": "plain",
+        "kicker": "Kennst du das?",
+        "heading": "Du hebst schwer. Das Shirt *nicht*.",
+        "text": "Und trotzdem greifst du jedes Mal zum selben Outfit.",
+        "cutout": "shopify://shop_images/ai-page-2721-cutout.png",
+        "reply_title": "Dafür gibt es den Pump Cover.",
+        "reply_text": "Weicher Look, schwerer Stoff, Platz unter der Stange.",
+        "studio_image": "shopify://shop_images/ai-page-2721-familiar.jpg",
+        "auto_said_text": "Endlich ein Gym-Shirt, das nicht nach Pflicht aussieht.",
+        "auto_said_name": "Melanie",
+        "auto_side": "right",
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_ad21c8c1": {
+          "type": "line",
+          "settings": {
+            "text": "Ich trainiere nicht gern im grauen Sack."
+          }
+        },
+        "b_46b680b7": {
+          "type": "line",
+          "settings": {
+            "text": "Männer-Hoodies sind mir zu groß und zu schwer."
+          }
+        },
+        "b_94625f91": {
+          "type": "line",
+          "settings": {
+            "text": "Standard-Gymshirts fühlen sich nach Pflicht an."
+          }
+        }
+      },
+      "block_order": [
+        "b_ad21c8c1",
+        "b_46b680b7",
+        "b_94625f91"
+      ]
+    },
+    "s_2f8be6ff": {
+      "type": "ss2-story",
+      "settings": {
+        "auto_side": "left",
+        "auto_studio": true,
+        "tone": "soft",
+        "kicker": "Der Pump Cover",
+        "heading": "Du siehst sanft aus und bewegst im Gym trotzdem viel.",
+        "body": "<p>Wir haben den Pump Cover für alle gemacht, die sanft aussehen und im Gym trotzdem mehr bewegen als die meisten. Der Rückenprint in Blush Pink sagt es gleich: Soft girl. Heavy weights.</p><p>Das Shirt besteht aus 280 g/m² gekämmter Baumwolle und sitzt in unserem Signature Oversized Boxy Fit: überschnittene Schultern, ein kastiger Fall und viel Raum unter der Stange. Im Gym zuhause, danach genauso gut beim Kaffee.</p>",
+        "image": "shopify://shop_images/ai-page-2721-story-1.jpg",
+        "image_alt": "Pump Cover in White im Gym am Hantelständer, Rückenprint sichtbar",
+        "image_side": "right",
+        "tag": "Im Gym",
+        "quote": "Super weich, aber der Stoff hält was aus.",
+        "quote_name": "Franziska"
+      },
+      "blocks": {
+        "b_23c5b292": {
+          "type": "feat",
+          "settings": {
+            "icon": "feather",
+            "title": "280",
+            "text": "g/m² Baumwolle"
+          }
+        },
+        "b_abc2e273": {
+          "type": "feat",
+          "settings": {
+            "icon": "ruler",
+            "title": "Boxy",
+            "text": "Oversized Fit"
+          }
+        },
+        "b_a4ba8688": {
+          "type": "feat",
+          "settings": {
+            "icon": "heart",
+            "title": "Blush",
+            "text": "Pink Print"
+          }
+        }
+      },
+      "block_order": [
+        "b_23c5b292",
+        "b_abc2e273",
+        "b_a4ba8688"
+      ]
+    },
+    "s_af5ebfaa": {
+      "type": "ss2-stat-band",
+      "settings": {
+        "cutout": "shopify://shop_images/ai-page-2721-cutout.png",
+        "foot": "Angaben zum Material",
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_7ff2fe33": {
+          "type": "stat",
+          "settings": {
+            "value": "280",
+            "unit": "g/m²",
+            "label": "Stoffgewicht",
+            "marked": false
+          }
+        },
+        "b_784a9067": {
+          "type": "stat",
+          "settings": {
+            "value": "100",
+            "unit": "%",
+            "label": "Gekämmte Baumwolle",
+            "marked": false
+          }
+        },
+        "b_f9c3d89a": {
+          "type": "stat",
+          "settings": {
+            "value": "5",
+            "label": "Größen, S bis 2XL",
+            "marked": false
+          }
+        }
+      },
+      "block_order": [
+        "b_7ff2fe33",
+        "b_784a9067",
+        "b_f9c3d89a"
+      ]
+    },
+    "s_d69c2e53": {
+      "type": "ss2-versus",
+      "settings": {
+        "tone": "plain",
+        "kicker": "Der Unterschied",
+        "heading": "Kein Sack. Kein *Pflicht*-Shirt.",
+        "text": "So schlägt sich der Pump Cover gegen das, was du bisher getragen hast.",
+        "ours_label": "Pump Cover",
+        "cutout": "shopify://shop_images/ai-page-2721-cutout.png",
+        "theirs_label": "Männer-Hoodie",
+        "theirs_cutout": "shopify://shop_images/ai-page-2721-rival-1.png",
+        "theirs_icon": "none",
+        "other_label": "Standard-Gymshirt",
+        "other_cutout": "shopify://shop_images/ai-page-2721-rival-2.png",
+        "other_icon": "none",
+        "sum_label": "Gesamt",
+        "sum_of": "von",
+        "auto_stand": "shopify://shop_images/ai-page-2721-stand.png",
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_971e7ade": {
+          "type": "row",
+          "settings": {
+            "label": "Weicher Soft-Girl-Look",
+            "ours": "yes",
+            "theirs": "no",
+            "other": "no"
+          }
+        },
+        "b_5e8289fc": {
+          "type": "row",
+          "settings": {
+            "label": "Kastiger, bewusster Fall",
+            "ours": "yes",
+            "theirs": "no",
+            "other": "no"
+          }
+        },
+        "b_33484dad": {
+          "type": "row",
+          "settings": {
+            "label": "Viel Raum unter der Stange",
+            "ours": "yes",
+            "theirs": "yes",
+            "other": "no"
+          }
+        },
+        "b_359cc027": {
+          "type": "row",
+          "settings": {
+            "label": "Schwerer Stoff, 280 g/m²",
+            "ours": "yes",
+            "theirs": "yes",
+            "other": "no"
+          }
+        },
+        "b_c8c47e91": {
+          "type": "row",
+          "settings": {
+            "label": "Passt auch zum Kaffee",
+            "ours": "yes",
+            "theirs": "no",
+            "other": "no"
+          }
+        }
+      },
+      "block_order": [
+        "b_971e7ade",
+        "b_5e8289fc",
+        "b_33484dad",
+        "b_359cc027",
+        "b_c8c47e91"
+      ]
+    },
+    "s_76fdd58b": {
+      "type": "ss2-moments",
+      "settings": {
+        "auto_studio": true,
+        "tone": "soft",
+        "kicker": "Im Einsatz",
+        "heading": "Vom Rack bis *zum Kaffee*.",
+        "text": "Ein Shirt, das du nicht erst umziehen musst."
+      },
+      "blocks": {
+        "b_bca9b4d2": {
+          "type": "moment",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2721-moment-1.jpg",
+            "alt": "Pump Cover im Gym am Hantelständer",
+            "tag": "Im Gym",
+            "title": "Unter der Stange",
+            "text": "Das Shirt hat viel Raum unter der Stange, daher schränkt es dich beim Training nicht ein."
+          }
+        },
+        "b_c904111d": {
+          "type": "moment",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2721-moment-2.jpg",
+            "alt": "Rückenprint Soft girl. Heavy Weights.",
+            "tag": "Im Studio",
+            "title": "Der Print im Rücken",
+            "text": "Soft girl. Heavy Weights. in Blush Pink, man sieht ihn schon von Weitem."
+          }
+        },
+        "b_d31f4ba1": {
+          "type": "moment",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2721-moment-3.jpg",
+            "alt": "Pump Cover in White am Model, Vorderansicht",
+            "tag": "Danach",
+            "title": "Beim Kaffee",
+            "text": "Schlicht, weich, fertig für den Rest des Tages."
+          }
+        }
+      },
+      "block_order": [
+        "b_bca9b4d2",
+        "b_c904111d",
+        "b_d31f4ba1"
+      ]
+    },
+    "s_40402367": {
+      "type": "ss2-size-fit",
+      "settings": {
+        "auto_side": "own",
+        "auto_studio": true,
+        "tone": "plain",
+        "kicker": "Find your fit",
+        "heading": "Die richtige *Größe*, ohne Raten.",
+        "text": "Der Pump Cover fällt bewusst oversized, daher hilft es, ein Lieblingsshirt auszumessen und mit der Tabelle zu vergleichen.",
+        "image": "shopify://shop_images/soft-girl-heavy-weights-blush-pink-pump-cover_white_model01-it-girl_threequarter.webp",
+        "image_alt": "Pump Cover in White, Dreiviertelansicht am Model",
+        "unit": "cm",
+        "sizes": "S, M, L, XL, 2XL",
+        "note": "Leg ein Shirt flach hin und miss Brustbreite und Länge. Vergleiche die Werte mit der Tabelle."
+      },
+      "blocks": {
+        "b_1af25580": {
+          "type": "measure",
+          "settings": {
+            "label": "Brustbreite",
+            "values": "58, 61, 64, 67, 70"
+          }
+        },
+        "b_45c012f9": {
+          "type": "measure",
+          "settings": {
+            "label": "Länge",
+            "values": "66, 68, 70, 72, 74"
+          }
+        },
+        "b_9e1678b6": {
+          "type": "measure",
+          "settings": {
+            "label": "Schulterbreite",
+            "values": "54, 57, 60, 63, 66"
+          }
+        }
+      },
+      "block_order": [
+        "b_1af25580",
+        "b_45c012f9",
+        "b_9e1678b6"
+      ]
+    },
+    "s_8a97cff4": {
+      "type": "ss2-reviews",
+      "settings": {
+        "tone": "soft",
+        "heading": "Das sagen Käuferinnen",
+        "rating": "4.8",
+        "based_on": "Basierend auf 126 Bewertungen",
+        "count_5": "104",
+        "count_4": "17",
+        "count_3": "4",
+        "count_2": "1",
+        "count_1": "0",
+        "topics": "Passform, Stoff, Print, Look",
+        "bought_label": "Gekauft",
+        "cutout": "shopify://shop_images/ai-page-2721-cutout.png",
+        "previous_label": "Vorherige Bewertung",
+        "next_label": "Nächste Bewertung",
+        "auto_studio": true
+      },
+      "blocks": {
+        "b_b5829c80": {
+          "type": "review",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2721-review-1.jpg",
+            "name": "Anna",
+            "stars": 5,
+            "title": "Genau der Look, den ich wollte",
+            "text": "Weich in der Farbe, schwer im Stoff. Ich trage es im Gym und danach direkt weiter."
+          }
+        },
+        "b_576c52bc": {
+          "type": "review",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2721-review-2.jpg",
+            "name": "Katrin",
+            "stars": 5,
+            "title": "Der Print ist ein Highlight",
+            "text": "Soft girl. Heavy weights. im Rücken, das trifft es einfach. Der Stoff fühlt sich richtig hochwertig an."
+          }
+        },
+        "b_e57ecf77": {
+          "type": "review",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2721-review-3.jpg",
+            "name": "Martina",
+            "stars": 5,
+            "title": "Apricot ist mein Favorit",
+            "text": "Der Boxy Fit sieht super aus und ich habe viel Bewegungsfreiheit unter der Stange."
+          }
+        },
+        "b_89dc2224": {
+          "type": "review",
+          "settings": {
+            "image": "shopify://shop_images/ai-page-2721-review-4.jpg",
+            "name": "Stefanie",
+            "stars": 4,
+            "title": "Fällt schön oversized",
+            "text": "Ich habe eine Größe kleiner genommen und es sitzt trotzdem schön locker. Ein Blick in die Größentabelle lohnt sich."
+          }
+        }
+      },
+      "block_order": [
+        "b_b5829c80",
+        "b_576c52bc",
+        "b_e57ecf77",
+        "b_89dc2224"
+      ]
+    }
+  },
+  "order": [
+    "ss2-look",
+    "s_a5b16ea3",
+    "s_3cba623f",
+    "s_33a80d78",
+    "s_2f8be6ff",
+    "s_af5ebfaa",
+    "s_d69c2e53",
+    "s_76fdd58b",
+    "s_40402367",
+    "s_8a97cff4"
+  ]
+}

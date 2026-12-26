@@ -1,0 +1,113 @@
+{% doc %}
+  Off Duty paired products. The automatic Shopify discount controls the checkout.
+  @param {product} product - Product shown on the page
+{% enddoc %}
+{%- liquid
+  assign pair = product.metafields.nachtform.off_duty_set.value
+  assign de = false
+  if request.locale.iso_code == 'de'
+    assign de = true
+  endif
+  if pair.enabled == true and pair.margin_verified and pair.discount_verified and localization.country.iso_code == pair.market and cart.currency.iso_code == pair.currency
+    assign partner = all_products[pair.partner_handle]
+  endif
+-%}
+{%- if partner.available and product.available and partner.id != product.id and partner.metafields.nachtform.off_duty_set.value.partner_handle == product.handle and partner.metafields.nachtform.off_duty_set.value.enabled == true -%}
+  {%- liquid
+    assign top = partner
+    assign pants = product
+    if product.type == 'Hoodie'
+      assign top = product
+      assign pants = partner
+    endif
+    assign total = top.price | plus: pants.price
+    assign amount = total | minus: pair.discount_cents
+  -%}
+  {%- if amount == pair.target_cents and top.price_varies == false and pants.price_varies == false and pair.discount_cents > 0 -%}
+    <htc-off-duty data-url="{{ routes.cart_add_url }}.js" data-cart="{{ routes.cart_url }}" data-de="{{ de }}">
+      <details>
+        <summary>
+          <span class="od-head">Complete the look <span>{% if de %}Spare{% else %}Save{% endif %} {{ total | minus: amount | money }}</span></span>
+          <span class="od-grid">
+            {% for i in (1..2) %}
+              {% assign part = top %}{% if i == 2 %}{% assign part = pants %}{% endif %}
+              <span>
+                {{ part.featured_image | image_url: width: 720 | image_tag: loading: 'lazy', widths: '240,360,540,720', sizes: '(max-width: 759px) 46vw, 18vw', alt: part.title }}
+                <b>{% if i == 1 %}Off Duty Hoodie{% else %}Wide Leg Joggers{% endif %}</b>
+                <small>Strawberry Milk</small>{{ part.price | money }}
+              </span>
+            {% endfor %}
+          </span>
+          <span class="od-bar"><span>{% if de %}Set kaufen{% else %}Get the set{% endif %} · {{ amount | money }}</span><s>{{ total | money }}</s><span class="od-icon" aria-hidden="true">⌄</span></span>
+        </summary>
+        <form action="{{ routes.cart_add_url }}" method="post">
+          <div class="od-grid">
+            {% for i in (1..2) %}
+              {% assign part = top %}{% if i == 2 %}{% assign part = pants %}{% endif %}
+              <div>
+                <a href="{{ part.url }}">{% if i == 1 %}Hoodie{% else %}Joggers{% endif %} ↗</a>
+                <label><span class="visually-hidden">{{ part.title | escape }}</span>
+                  <select required name="items[{{ forloop.index0 }}][id]" {% if product.id == part.id %}data-current{% endif %}>
+                    <option value="">{% if de %}Größe wählen{% else %}Select size{% endif %}</option>
+                    {% for variant in part.variants %}
+                      {% if variant.available and variant.quantity_rule.min == 1 %}
+                        <option value="{{ variant.id }}" {% if part.id == product.id and variant.id == product.selected_or_first_available_variant.id %}selected{% endif %}>{{ variant.option2 | escape }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </label>
+                <input type="hidden" name="items[{{ forloop.index0 }}][quantity]" value="1">
+              </div>
+            {% endfor %}
+          </div>
+          <p>{% if de %}Der Setrabatt gilt automatisch im Warenkorb und ist nicht mit weiteren Rabatten kombinierbar.{% else %}The set discount applies automatically in your cart and cannot be combined with other discounts.{% endif %}</p>
+          <button type="submit" class="button button--primary">{% if de %}Set in den Warenkorb{% else %}Add set to bag{% endif %} · {{ amount | money }}</button>
+          <p role="alert" hidden></p>
+        </form>
+      </details>
+    </htc-off-duty>
+    <style>
+      htc-off-duty{display:block;margin:20px 0;color:var(--wine);border-top:1px solid var(--night-line)}
+      htc-off-duty summary{cursor:pointer;list-style:none}htc-off-duty summary::-webkit-details-marker{display:none}
+      htc-off-duty .od-head,htc-off-duty .od-bar{display:flex;align-items:center;gap:8px;font:600 .79rem/1.35 var(--font-body);letter-spacing:.08em;text-transform:uppercase}
+      htc-off-duty .od-head{justify-content:space-between;padding:15px 0 12px}
+      htc-off-duty .od-head span{border-radius:24px;padding:5px 10px;background:var(--ballet);color:var(--cherry);font-size:.77rem;letter-spacing:0;text-transform:none}
+      htc-off-duty .od-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:.92rem;line-height:1.35}
+      htc-off-duty .od-grid img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;margin-bottom:8px;border-radius:4px}
+      htc-off-duty b,htc-off-duty small{display:block}htc-off-duty small{font-size:.85rem;color:var(--ink-soft);margin:2px 0}
+      htc-off-duty .od-bar{min-height:48px;border:1px solid var(--cherry);border-radius:32px;justify-content:center;margin:14px 0;color:var(--cherry);letter-spacing:.04em}
+      htc-off-duty s{font-weight:400}htc-off-duty .od-icon{font-size:1.2rem;line-height:1}htc-off-duty [open] .od-icon{transform:rotate(180deg)}
+      htc-off-duty select,htc-off-duty form .button{width:100%;min-height:48px}
+      htc-off-duty select{margin-top:7px;padding:0 6px;background:transparent;color:inherit;border:1px solid var(--night-line);font:400 1rem var(--font-body)}
+      htc-off-duty a{text-decoration:underline;text-underline-offset:3px}htc-off-duty p{font-size:.86rem;line-height:1.4;margin:12px 0}
+      htc-off-duty :focus-visible{outline:2px solid var(--cherry);outline-offset:3px}
+      [data-nf-product]:has(htc-off-duty details[open]) .nf-sticky{display:none}
+    </style>
+    <script>
+      if (!customElements.get('htc-off-duty')) customElements.define('htc-off-duty', class extends HTMLElement {
+        connectedCallback() {
+          if (this.ready) return;
+          this.ready=true;
+          const form=this.querySelector('form'), err=form.querySelector('[role="alert"]'), btn=form.querySelector('button');
+          const main=this.closest('[data-nf-product]').querySelector('select[data-nf-variant]');
+          main?.addEventListener('change',()=> {this.querySelector('[data-current]').value=main.value});
+          form.addEventListener('submit',async e=>{
+            e.preventDefault();
+            if(btn.disabled || !form.reportValidity()) return;
+            btn.disabled=true;err.hidden=true;
+            const items=Array.from(form.querySelectorAll('select'),s=>({id:Number(s.value),quantity:1}));
+            try {
+              const res=await fetch(this.dataset.url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({items})});
+              if (!res.ok) throw new Error();
+              location.assign(this.dataset.cart);
+            } catch {
+              err.textContent=this.dataset.de==='true'?'Bitte prüfe deinen Warenkorb und die verfügbaren Größen.':'Please check your cart and the available sizes.';
+              err.hidden=false;btn.disabled=false;
+            }
+          });
+        }
+      });
+    </script>
+  {%- endif -%}
+{%- endif -%}
+

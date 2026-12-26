@@ -1,0 +1,125 @@
+{%- liquid
+  assign edit = story_block.settings
+  assign campaign = edit.scene | default: product.featured_image
+  assign detail = edit.print_image | default: product.images[1] | default: product.featured_image
+  assign cut = edit.cut_image | default: product.featured_image
+  assign fabric = edit.fabric_image | default: product.images[1] | default: product.featured_image
+  assign subtitle = product.title | append: ' · ' | append: edit.pictured
+-%}
+<div class="club-edit" data-print="{{ edit.motif_size }}" {{ story_block.shopify_attributes }}>
+  {% if campaign != blank and edit.headline != blank %}
+    <section class="club-scene" style="--scene-tint:{{ edit.tint | default: 'var(--ballet)' }}" aria-labelledby="ClubStory-{{ section.id }}">
+      <div class="club-photo">
+        {{ campaign | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '450,650,850,1050,1250,1600', sizes: '(max-width: 700px) 100vw, 50vw', alt: subtitle }}
+      </div>
+      <div class="club-copy">
+        <p class="club-script">{{ edit.title | escape }}</p>
+        <h2 id="ClubStory-{{ section.id }}">{{ edit.headline | escape }}</h2>
+        <p>{{ edit.story | escape }}</p>
+        <div class="club-metrics">
+          <span><b>{% if gsm > 0 %}{{ gsm }}{% else %}100 %{% endif %}</b>{% if gsm > 0 %}g/m²{% else %}Baumwolle{% endif %}</span>
+          <span><b>{{ fit | split: ',' | first | remove: ' Fit' | remove: ' Länge' | replace: 'Oversized Boxy','Boxy' | escape }}</b>Schnitt</span>
+          <span><b>{{ edit.pictured | escape }}</b>Im Bild</span>
+        </div>
+        <a href="#ProductForm-{{ section.id }}">{{ section.settings.back | escape }} <span aria-hidden="true">↑</span></a>
+      </div>
+    </section>
+  {% endif %}
+  {% assign soft = false %}{% if edit.slide_one != blank and edit.slide_three != blank %}{% assign soft = true %}{% endif %}
+  <section class="moment-block" aria-label="Looks und Produktdetails">
+    <div class="moment-head">
+      <h2>{% if soft %}Vom Rack bis zum <em>Café</em>{% else %}{{ edit.title | escape }} <em>im Detail</em>{% endif %}</h2>
+      <div><button type="button" aria-label="Vorheriges Bild" data-step="-1">←</button><button type="button" aria-label="Nächstes Bild" data-step="1">→</button></div>
+    </div>
+    <div class="htc-moments">
+      {% for n in (1..3) %}
+        {% liquid
+          assign quadrant = 'full'
+          case n
+            when 1
+              assign photo = edit.slide_one | default: detail
+              assign label = edit.print_title
+              assign note = edit.print_text
+              if soft
+                assign label = 'Unter der Stange'
+                assign note = edit.fit_text
+              endif
+            when 2
+              assign photo = edit.outing | default: campaign
+              assign quadrant = edit.panel | default: 'full'
+              assign label = edit.occasion
+              assign note = edit.outfit
+            when 3
+              assign photo = edit.slide_three | default: fabric
+              assign label = edit.fabric_title
+              assign note = edit.fabric_text
+              if soft
+                assign label = 'Danach beim Kaffee'
+                assign note = edit.fabric_text
+              endif
+          endcase
+          assign alt = subtitle | append: ' · ' | append: label
+        %}
+        <button type="button" data-moment aria-pressed="{% if n == 2 %}true{% else %}false{% endif %}" aria-label="{{ label | escape }}" aria-describedby="Note-{{ section.id }}-{{ n }}">
+          <span class="moment-photo" data-panel="{{ quadrant }}">
+            {% if quadrant == 'full' %}
+              {{ photo | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '480,720,960,1200,1400', sizes: '(max-width: 700px) 90vw, 58vw', alt: alt }}
+            {% else %}
+              {{ photo | image_url: width: 1254 | image_tag: loading: 'lazy', alt: alt }}
+            {% endif %}
+          </span>
+          <span class="moment-card"><b>{{ label | escape }}</b><span id="Note-{{ section.id }}-{{ n }}">{{ note | escape }}</span></span>
+        </button>
+      {% endfor %}
+    </div>
+  </section>
+  {% if chart.sizes.size > 0 %}
+    {% assign sizes = product.variants | map: 'option2' | uniq %}
+    <section class="club-duo club-sizing" id="ClubFit-{{ section.id }}">
+      <div class="club-still">{{ cut | image_url: width: 1300 | image_tag: widths: '440,660,880,1100,1300', sizes: '(max-width: 700px) 100vw, 46vw', loading: 'lazy', alt: subtitle }}</div>
+      <div>
+        <h2>Die richtige <em>Größe</em> finden</h2>
+        <p>{{ edit.fit_text | escape }}</p>
+        <div class="club-tabs" role="group" aria-label="Maße nach Größe">
+          {% for size in chart.sizes %}{% if sizes contains size %}
+            <button type="button" data-measure="{{ size | escape }}" aria-pressed="{% if current.option2 == size %}true{% else %}false{% endif %}">{{ size | escape }}</button>
+          {% endif %}{% endfor %}
+        </div>
+        <div aria-live="polite">
+          {% for size in chart.sizes %}
+            {% assign idx = forloop.index0 %}
+            {% if sizes contains size %}
+            <dl class="club-cm" data-cm-row="{{ size | escape }}"{% unless size == current.option2 %} hidden{% endunless %}>
+              {% for row in chart.rows %}
+                {% if row.cm[idx] != blank %}
+                  <div><dt>{% case row.key %}{% when 'length' %}Länge{% when 'chest' %}Brustbreite{% when 'shoulder' %}Schulterbreite{% when 'sleeve' %}Ärmellänge{% else %}{{ row.key | escape }}{% endcase %}</dt><dd>{{ row.cm[idx] | replace: '.', ',' }} <small>cm</small></dd></div>
+                {% endif %}
+              {% endfor %}
+            </dl>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <p class="club-tip">Leg ein ähnliches Teil flach hin und miss von Achsel zu Achsel. Vergleiche diese Breite mit der Tabelle. Die Auswahl hier ändert deine Bestellgröße nicht.</p>
+      </div>
+    </section>
+  {% endif %}
+  {% if care != blank %}
+    {% assign front = edit.flat | default: detail %}
+    <section class="club-duo club-care">
+      <div>
+        <h2>So bleibt dein Print <em>schön</em></h2>
+        <p>Wasche {{ product.title | split: ' – ' | first | escape }} auf links. So reibt der Druck in der Trommel weniger an der übrigen Wäsche.</p>
+        <div class="club-fibre">
+          <span>{{ product.title | split: ' – ' | first | escape }}</span>
+          <b>{{ material | escape }}</b>
+        </div>
+        <div class="club-wash">
+          <svg width="112" height="32" viewBox="0 0 112 32" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 7l4 18h18l4-18M4 13q3-4 7 0t7 0t8 0M43 25 56 5l13 20zm1-18 25 20M44 27 68 7M85 5h24v22H85zM85 8q12 11 24 0"/></svg>
+          <p>{{ care | escape }}</p>
+        </div>
+      </div>
+      <div class="club-still">{{ front | image_url: width: 1200 | image_tag: widths: '440,680,920,1200', sizes: '(max-width: 700px) 100vw, 46vw', loading: 'lazy', alt: subtitle }}<span>{{ edit.pictured | escape }}</span></div>
+    </section>
+  {% endif %}
+</div>

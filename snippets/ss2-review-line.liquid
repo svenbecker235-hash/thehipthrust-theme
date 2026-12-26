@@ -1,0 +1,71 @@
+{%- comment -%}
+  The page's words about its reviews, with the store's own numbers in place of the written ones: its rating
+  in place of a rating such as 4.9 or 4,9, its count in place of the last other number.
+  "4,9 from 1.204 reviews" reads "4,3 from 87 reviews". A count written with a thousands mark keeps it.
+  Words without those numbers stay as written.
+  Accepts: text, rating (the store's, nil without one), count (the store's, 0 without one).
+{%- endcomment -%}
+{%- liquid
+  assign words = text | split: ' '
+  assign rating_at = -1
+  assign count_at = -1
+  for word in words
+    assign core = word | remove: '(' | remove: ')' | remove: '+' | split: '/' | first
+    if core == blank
+      continue
+    endif
+    # A rating has one digit, a mark and one or two more. A thousands mark has three after it.
+    assign parts = core | replace: ',', '.' | split: '.'
+    assign digits = parts | join: ''
+    assign number = digits | plus: 0
+    assign same = number | append: ''
+    if same != digits
+      continue
+    endif
+    if parts.size == 2 and parts[0].size == 1 and parts[1].size < 3
+      if rating != blank
+        assign rating_at = forloop.index0
+        assign rating_written = core
+      endif
+    elsif count > 0 and number > 0
+      assign count_at = forloop.index0
+      assign count_written = core
+    endif
+  endfor
+  for word in words
+    assign out = word
+    if forloop.index0 == rating_at
+      assign shown = rating | append: ''
+      if rating_written contains ','
+        assign shown = shown | replace: '.', ','
+      endif
+      assign out = word | replace: rating_written, shown
+    elsif forloop.index0 == count_at
+      # A count written with a thousands mark keeps the mark: 2,180 reads 2,431, not 2431.
+      assign shown = count | append: ''
+      assign mark = ''
+      if count_written contains ','
+        assign mark = ','
+      elsif count_written contains '.'
+        assign mark = '.'
+      endif
+      if mark != '' and shown.size > 3
+        assign marked = ''
+        for i in (1..3)
+          if shown.size > 3
+            assign cut = shown.size | minus: 3
+            assign tail = shown | slice: cut, 3
+            assign marked = mark | append: tail | append: marked
+            assign shown = shown | slice: 0, cut
+          endif
+        endfor
+        assign shown = shown | append: marked
+      endif
+      assign out = word | replace: count_written, shown
+    endif
+    echo out | escape
+    unless forloop.last
+      echo ' '
+    endunless
+  endfor
+-%}

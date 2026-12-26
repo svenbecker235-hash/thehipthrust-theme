@@ -1,0 +1,13 @@
+{%- comment -%}
+  The top of a section: kicker, heading and one line of text.
+  Accepts: kicker, heading, text, layout ('mid' centres it, 'row' puts the text on the right), flush (no space under it), reveal.
+{%- endcomment -%}
+{%- if kicker != blank or heading != blank or text != blank -%}
+  <div class="ss2-head{% if layout == 'mid' %} ss2-head--mid{% elsif layout == 'row' %} ss2-head--row{% endif %}{% if flush %} ss2-head--flush{% endif %}{% if reveal %} ss2-rv{% endif %}">
+    {%- if layout == 'row' -%}<div class="ss2-head__top">{%- endif -%}
+    {%- if kicker != blank -%}<span class="ss2-kicker">{{ kicker | escape }}</span>{%- endif -%}
+    {%- if heading != blank -%}{%- render 'ss2-heading', text: heading, tag: 'h2', class: 'ss2-h2' -%}{%- endif -%}
+    {%- if layout == 'row' -%}</div>{%- endif -%}
+    {%- if text != blank -%}<p class="ss2-sub">{{ text | escape }}</p>{%- endif -%}
+  </div>
+{%- endif -%}

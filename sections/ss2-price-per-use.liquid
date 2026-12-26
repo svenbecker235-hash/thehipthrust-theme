@@ -1,0 +1,131 @@
+{% schema %}
+{
+  "name": "AI price per use",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "heading", "label": "Sentence beside the receipt", "default": "You pay for the product, not the water.", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "header", "content": "Receipt"},
+    {"type": "text", "id": "shop_name", "label": "Shop name", "info": "Leave empty to use your shop's name."},
+    {"type": "text", "id": "receipt_label", "label": "Under the name", "default": "Receipt"},
+    {"type": "text", "id": "receipt_no", "label": "Receipt number", "default": "No. 0212"},
+    {"type": "text", "id": "item_detail", "label": "Line under the product"},
+    {"type": "text", "id": "currency", "label": "Currency word", "info": "Shown when the theme can't name the shopper's currency. For example kr or $."},
+    {"type": "number", "id": "uses", "label": "Uses in one pack", "info": "We divide the price by this and write the sum."},
+    {"type": "text", "id": "uses_word", "label": "What one use is", "info": "For example sachets or concerts."},
+    {"type": "text", "id": "total_label", "label": "Total label", "default": "Per serving"},
+    {"type": "text", "id": "math", "label": "The sum", "info": "Only used when Uses in one pack is empty."},
+    {"type": "text", "id": "total", "label": "Total", "default": "0", "info": "Only used when Uses in one pack is empty."},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false}
+  ],
+  "blocks": [
+    {"type": "line", "name": "Line", "settings": [
+      {"type": "text", "id": "label", "label": "What", "default": "Servings"},
+      {"type": "text", "id": "value", "label": "Number", "default": "0"},
+      {"type": "text", "id": "unit", "label": "Unit"}
+    ] }
+  ],
+  "max_blocks": 5,
+  "presets": [{"name": "AI price per use", "blocks": [{"type": "line"}, {"type": "line"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Price per use: the price broken down to one serving on a till receipt. The total sits on its own stub, under the tear line. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- comment -%}
+  The sum is worked out here from the product's real price, so every number on the receipt is written
+  the store's way and follows a price change. A page made before "uses" keeps its own written sum.
+{%- endcomment -%}
+{%- assign price = product.selected_or_first_available_variant.price -%}
+{%- assign uses = s.uses | plus: 0 -%}
+{%- assign currency = cart.currency.symbol | default: s.currency -%}
+
+{%- if s.auto_studio -%}
+{%- liquid
+  assign shown = section.blocks.size | plus: 1
+  assign own_total = false
+  if uses > 1
+    assign shown = shown | plus: 1
+  elsif uses < 1 and s.total != blank and s.total != '0'
+    assign own_total = true
+    assign shown = shown | plus: 1
+  endif
+  assign first_label = s.item_detail | default: product.title
+  if uses == 1 and s.total_label != blank
+    assign first_label = s.total_label
+  endif
+-%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <div class="ss2-st-worth ss2-rv">
+      {%- render 'ss2-heading', text: s.heading, tag: 'h2', class: 'ss2-h2 ss2-st-h' -%}
+      {%- comment -%} The longest number, in digits. The row sizes every number to fit it, so none runs into the next. A unit counts as less: it is set small. {%- endcomment -%}
+      {%- liquid
+        assign len = price | money | strip_html | size
+        if own_total and s.total.size > len
+          assign len = s.total.size
+        endif
+        for block in section.blocks
+          assign chars = block.settings.unit | size | times: 0.45 | plus: block.settings.value.size
+          if block.settings.unit != blank
+            assign chars = chars | plus: 0.4
+          endif
+          if chars > len
+            assign len = chars
+          endif
+        endfor
+      -%}
+      {%- comment -%} Up to five numbers share one row. More fold into two rows of about the same length. {%- endcomment -%}
+      {%- assign per = shown -%}
+      {%- if shown > 5 -%}{%- assign per = shown | plus: 1 | divided_by: 2 -%}{%- endif -%}
+      <ul class="ss2-st-stats" style="--n: {{ per }}; --len: {{ len }}">
+        <li><b data-ss2-st-num>{{ price | money }}</b><span>{{ first_label | escape }}</span></li>
+        {%- for block in section.blocks -%}
+          <li {{ block.shopify_attributes }}><b data-ss2-st-num>{{ block.settings.value | escape }}{% if block.settings.unit != blank %}<small>{{ block.settings.unit | escape }}</small>{% endif %}</b><span>{{ block.settings.label | escape }}</span></li>
+        {%- endfor -%}
+        {%- if uses > 1 -%}
+          {%- assign per_use = price | times: 1.0 | divided_by: uses | round -%}
+          <li class="is-sum"><b data-ss2-st-num>{{ per_use | money }}</b><span>{{ s.total_label | escape }}<em>{{ price | money }} ÷ {{ uses }}{% if s.uses_word != blank %} {{ s.uses_word | escape }}{% endif %}</em></span></li>
+        {%- elsif own_total -%}
+          <li class="is-sum"><b data-ss2-st-num>{{ s.total | escape }}{% if currency != blank %}<small>{{ currency | escape }}</small>{% endif %}</b><span>{{ s.total_label | escape }}{% if s.math != blank %}<em>{{ s.math | escape }}</em>{% endif %}</span></li>
+        {%- endif -%}
+      </ul>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-price-pd">
+    <div class="ss2-rcpt ss2-rv">
+      <div class="ss2-rcpt__body">
+        <div class="ss2-rcpt__shop"><b>{{ s.shop_name | default: shop.name | escape }}</b>{% if s.receipt_label != blank %}<span>{{ s.receipt_label | escape }}</span>{% endif %}</div>
+        <div class="ss2-rcpt__meta"><span>{{ s.receipt_no | escape }}</span><span data-ss2-today>{{ 'now' | date: '%d.%m.%Y' }}</span></div>
+        <dl><div><dt>1 × {{ product.title | escape }}{% if s.item_detail != blank %}<small>{{ s.item_detail | escape }}</small>{% endif %}</dt><dd>{{ price | money_without_currency }}</dd><dd>{{ currency | escape }}</dd></div></dl>
+        {%- if section.blocks.size > 0 -%}
+          <dl>{%- for block in section.blocks -%}<div {{ block.shopify_attributes }}><dt>{{ block.settings.label | escape }}</dt><dd>{{ block.settings.value | escape }}</dd><dd>{{ block.settings.unit | escape }}</dd></div>{%- endfor -%}</dl>
+        {%- endif -%}
+      </div>
+      <div class="ss2-rcpt__stub">
+        {%- if uses > 0 -%}
+          {%- assign per_use = price | times: 1.0 | divided_by: uses | round -%}
+          <span class="ss2-rcpt__math">{{ price | money_without_currency }} ÷ {{ uses }}{% if s.uses_word != blank %} {{ s.uses_word | escape }}{% endif %}</span>
+          <div class="ss2-rcpt__total"><span>{{ s.total_label | escape }}</span><b>{{ per_use | money_without_currency }}{% if currency != blank %}<small>{{ currency | escape }}</small>{% endif %}</b></div>
+        {%- else -%}
+          {%- if s.math != blank -%}<span class="ss2-rcpt__math">{{ s.math | escape }}</span>{%- endif -%}
+          <div class="ss2-rcpt__total"><span>{{ s.total_label | escape }}</span><b>{{ s.total | escape }}{% if currency != blank %}<small>{{ currency | escape }}</small>{% endif %}</b></div>
+        {%- endif -%}
+      </div>
+    </div>
+    {%- render 'ss2-heading', text: s.heading, tag: 'h2', class: 'ss2-h2 ss2-price-pd__line ss2-rv' -%}
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

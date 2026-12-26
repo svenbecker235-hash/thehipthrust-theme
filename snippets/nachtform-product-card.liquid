@@ -1,0 +1,142 @@
+{% doc %}
+  Renders a linked NACHTFORM product card using the catalog's featured image.
+ 
+  @param {product} card_product - Product to show.
+  @param {string} [heading_tag] - Heading level. Accepts h2 or h3.
+  @param {boolean} [show_price] - Suppress the price when explicitly false.
+{% enddoc %}
+{%- if card_product != blank -%}
+  {%- liquid
+    assign heading = 'h2'
+    if heading_tag == 'h3'
+      assign heading = 'h3'
+    endif
+    assign photo_alt = card_product.featured_image.alt | default: card_product.title
+    assign lowest_price = card_product.price_min | money_without_trailing_zeros
+  -%}
+  <article class="product-card" {% if card_product.tags contains 'Off Duty Collection' %}data-off-duty{% endif %}>
+    {%- liquid
+      assign gal_key = ''
+      assign gal_raw = false
+      assign fi_alt = card_product.featured_image.alt | downcase
+      if fi_alt contains ' in '
+        assign gal_tail = fi_alt | split: ' in ' | last
+        assign gal_color = gal_tail | split: ',' | first | strip
+        if gal_color != blank
+          assign gal_key = ' in ' | append: gal_color | append: ','
+        endif
+      elsif fi_alt contains '-back side' or fi_alt contains '-front side'
+        assign gal_code = fi_alt | split: '-' | slice: 1 | first
+        if gal_code != blank
+          assign gal_key = '-' | append: gal_code
+          assign gal_raw = true
+        endif
+      endif
+      assign gal_count = 1
+    -%}
+    <a class="product-card__media" href="{{ card_product.url }}" aria-label="{{ 'commerce.card.view' | t: title: card_product.title | escape }}">
+      <div class="packshot nf-cardgal" data-cardgal>
+        <div class="nf-cardgal__track">
+          {%- assign soft_a_name = card_product.handle | append: '_soft_a.jpg' -%}
+          {%- assign soft_b_name = card_product.handle | append: '_soft_b.jpg' -%}
+          {%- liquid
+            assign soft_a = nil
+            assign soft_b = nil
+            assign shot_class = ' nf-cardgal__slide--shot'
+            assign c_type = card_product.type | downcase
+            assign shot_f = nil
+            assign shot_r = nil
+            for img in card_product.images
+              assign ia = img.alt | downcase
+              if shot_r == nil
+                if ia contains 'rückansicht' or ia contains 'back view' or ia contains 'model von hinten'
+                  assign shot_r = img
+                endif
+              endif
+              if shot_f == nil
+                if ia contains 'vorderansicht' or ia contains 'front view'
+                  assign shot_f = img
+                endif
+              endif
+              if shot_r != nil and shot_f != nil
+                break
+              endif
+            endfor
+            assign soft_a = shot_r
+            assign soft_b = shot_f
+            if c_type contains 'crop' or c_type contains 'baby' or shot_r == nil
+              assign soft_a = shot_f
+              assign soft_b = shot_r
+            endif
+            if soft_a == nil
+              assign shot_class = ''
+              assign soft_a = images[soft_a_name]
+              assign soft_b = images[soft_b_name]
+            endif
+          -%}
+          {%- if soft_a != blank -%}
+            {%- if shot_class != blank and soft_a.alt != blank -%}{%- assign photo_alt = soft_a.alt -%}{%- endif -%}
+            <div class="nf-cardgal__slide nf-cardgal__slide--soft{{ shot_class }}">{{ soft_a | image_url: width: 1200 | image_tag: widths: '240, 360, 540, 720, 960, 1200', sizes: '(max-width: 760px) 66vw, 25vw', alt: photo_alt, loading: 'lazy' }}</div>
+            {%- if soft_b != blank -%}
+              {%- assign gal_count = 2 -%}
+              <div class="nf-cardgal__slide nf-cardgal__slide--soft{{ shot_class }}">{{ soft_b | image_url: width: 1200 | image_tag: widths: '240, 360, 540, 720, 960, 1200', sizes: '(max-width: 760px) 66vw, 25vw', alt: '', loading: 'lazy' }}</div>
+            {%- endif -%}
+          {%- elsif card_product.featured_image -%}
+            <div class="nf-cardgal__slide">{{ card_product.featured_image | image_url: width: 1200 | image_tag: widths: '240, 360, 540, 720, 960, 1200', sizes: '(max-width: 760px) 45vw, 600px', alt: photo_alt, loading: 'lazy' }}</div>
+            {%- if gal_key != blank -%}
+              {%- for img in card_product.images -%}
+                {%- if gal_count >= 6 -%}{%- break -%}{%- endif -%}
+                {%- if img.id == card_product.featured_image.id -%}{%- continue -%}{%- endif -%}
+                {%- assign img_alt = img.alt | downcase -%}
+                {%- assign img_alt_end = img_alt | append: ',' -%}
+                {%- if img_alt contains 'size-' or img_alt contains 'größentabelle' or img_alt contains 'size chart' -%}{%- continue -%}{%- endif -%}
+                {%- if gal_raw -%}
+                  {%- unless img_alt contains gal_key -%}{%- continue -%}{%- endunless -%}
+                {%- else -%}
+                  {%- unless img_alt_end contains gal_key -%}{%- continue -%}{%- endunless -%}
+                {%- endif -%}
+                {%- assign gal_count = gal_count | plus: 1 -%}
+                <div class="nf-cardgal__slide">{{ img | image_url: width: 1200 | image_tag: widths: '240, 360, 540, 720, 960, 1200', sizes: '(max-width: 760px) 45vw, 600px', alt: '', loading: 'lazy' }}</div>
+              {%- endfor -%}
+            {%- endif -%}
+          {%- else -%}
+            <div class="nf-cardgal__slide">{{ 'product-1' | placeholder_svg_tag: 'nachtform-product-placeholder' }}</div>
+          {%- endif -%}
+        </div>
+        {%- if gal_count > 1 -%}
+          <span class="nf-cardgal__dots" aria-hidden="true">
+            {%- for i in (1..gal_count) -%}<i{% if forloop.first %} class="is-active"{% endif %}></i>{%- endfor -%}
+          </span>
+        {%- endif -%}
+      </div>
+      {%- liquid
+        assign card_now = "now" | date: "%s" | plus: 0
+        assign card_born = card_product.created_at | date: "%s" | plus: 0
+        assign card_age = card_now | minus: card_born
+      -%}
+      {%- if card_age < 1209600 -%}<span class="htc-badge">{{ "htc.card.new" | t }}</span>{%- endif -%}
+    </a>
+    <div class="product-card__body">
+      <div>
+        {%- assign c_parts = card_product.title | replace: " — ", " – " | split: " – " -%}
+        <{{ heading }}><a href="{{ card_product.url }}">{{ c_parts.first | escape }}</a></{{ heading }}>
+        {%- if card_product.tags contains 'nachtform-podpartner-110u022' -%}
+          <p class="muted">{{ 'commerce.product.caption' | t }}</p>
+        {%- elsif card_product.type != blank -%}
+          <p class="muted">{{ c_parts[1] | default: card_product.type | escape }}{% if card_product.selected_or_first_available_variant.options.size > 1 %} · {{ card_product.selected_or_first_available_variant.option1 | escape }}{% endif %}</p>
+        {%- endif -%}
+      </div>
+      {%- if show_price == false -%}
+        <span class="product-card__arrow" aria-hidden="true">↗</span>
+      {%- elsif card_product.available == false -%}
+        <p class="product-card__price">{{ 'commerce.product.sold_out' | t }}</p>
+      {%- elsif card_product.price_varies -%}
+        <p class="product-card__price">{{ 'commerce.card.from_price' | t: price: lowest_price }}</p>
+      {%- else -%}
+        <p class="product-card__price">{{ card_product.price | money }}</p>
+      {%- endif -%}
+    </div>
+    {% render "htc-swatches", card_product: card_product %}
+  </article>
+{%- endif -%}
+ 

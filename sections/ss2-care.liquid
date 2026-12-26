@@ -1,0 +1,86 @@
+{% schema %}
+{
+  "name": "AI materials and care",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "auto_side", "label": "Photo side", "info": "Set by the page. When two sections with a photo beside their words meet, the photos take turns.", "default": "own", "options": [{"value": "own", "label": "Its own"}, {"value": "left", "label": "Left"}, {"value": "right", "label": "Right"}]},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "image_picker", "id": "image", "label": "Photo"},
+    {"type": "text", "id": "image_alt", "label": "What the photo shows"},
+    {"type": "header", "content": "The label"},
+    {"type": "text", "id": "label_title", "label": "Title", "default": "Care"},
+    {"type": "text", "id": "colour", "label": "Colour on the label"},
+    {"type": "select", "id": "wash", "label": "Wash", "options": [{"value": "none", "label": "None"}, {"value": "30", "label": "30°"}, {"value": "40", "label": "40°"}, {"value": "60", "label": "60°"}], "default": "30"},
+    {"type": "select", "id": "bleach", "label": "Bleach", "options": [{"value": "none", "label": "No symbol"}, {"value": "no", "label": "Do not bleach"}], "default": "no"},
+    {"type": "select", "id": "tumble", "label": "Tumble dry", "options": [{"value": "none", "label": "No symbol"}, {"value": "no", "label": "Do not tumble dry"}, {"value": "low", "label": "Low heat"}], "default": "no"},
+    {"type": "select", "id": "dry", "label": "Dry", "options": [{"value": "none", "label": "No symbol"}, {"value": "flat", "label": "Dry flat"}, {"value": "line", "label": "Line dry"}], "default": "flat"},
+    {"type": "select", "id": "iron", "label": "Iron", "options": [{"value": "none", "label": "No symbol"}, {"value": "low", "label": "Low heat"}, {"value": "medium", "label": "Medium heat"}, {"value": "no", "label": "Do not iron"}], "default": "low"},
+    {"type": "text", "id": "care_note", "label": "Care in words"}
+  ],
+  "blocks": [
+    {"type": "fibre", "name": "Fibre", "settings": [
+      {"type": "text", "id": "fibre", "label": "Fibre", "default": "Cotton"},
+      {"type": "text", "id": "share", "label": "Share", "default": "100 %"}
+    ] }
+  ],
+  "max_blocks": 5,
+  "presets": [{"name": "AI materials and care", "blocks": [{"type": "fibre"}, {"type": "fibre"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Materials and care: the fibre mix and the washing rules, set as the care label sewn into the garment. {%- endcomment -%}
+{%- assign s = section.settings -%}
+
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <div class="ss2-st-split ss2-st-side--{{ s.auto_side | default: 'own' }} ss2-st-split--flip ss2-rv">
+      <figure class="ss2-st-split__media" data-ss2-st-scene>
+        {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-st-shot', width: 1200 -%}
+        {%- if s.colour != blank -%}<span class="ss2-st-tag ss2-st-glass">{{ s.colour | escape }}</span>{%- endif -%}
+      </figure>
+      <div class="ss2-st-split__text ss2-st-care">
+        {%- render 'ss2-st-head', heading: s.heading, text: s.text -%}
+        <div class="ss2-st-care__lead"><b>{{ s.label_title | escape }}</b><span>{{ product.title | escape }}</span></div>
+        <div class="ss2-st-care__bar" aria-hidden="true">{%- for block in section.blocks -%}<i style="--w: {{ block.settings.share | plus: 0 }}; --k: {{ forloop.index0 }}"></i>{%- endfor -%}</div>
+        <dl class="ss2-st-care__mix">
+          {%- for block in section.blocks -%}<div {{ block.shopify_attributes }}><dt><i style="--k: {{ forloop.index0 }}"></i>{{ block.settings.fibre | escape }}</dt><dd>{{ block.settings.share | escape }}</dd></div>{%- endfor -%}
+        </dl>
+        <div class="ss2-st-care__how">
+          {%- render 'ss2-care-symbols', wash: s.wash, bleach: s.bleach, tumble: s.tumble, dry: s.dry, iron: s.iron, label: s.care_note -%}
+          {%- if s.care_note != blank -%}<p>{{ s.care_note | escape }}</p>{%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-care">
+    <div class="ss2-care__text ss2-rv">
+      {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text -%}
+      <div class="ss2-ctag">
+        <h3>{{ s.label_title | escape }}</h3>
+        <div class="ss2-ctag__meta"><span>{{ product.title | escape }}</span><span>{{ s.colour | escape }}</span></div>
+        <dl>{%- for block in section.blocks -%}<div {{ block.shopify_attributes }}><dt>{{ block.settings.fibre | escape }}</dt><dd>{{ block.settings.share | escape }}</dd></div>{%- endfor -%}</dl>
+        {%- render 'ss2-care-symbols', wash: s.wash, bleach: s.bleach, tumble: s.tumble, dry: s.dry, iron: s.iron, label: s.care_note -%}
+        {%- if s.care_note != blank -%}<p class="ss2-ctag__note">{{ s.care_note | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+    <figure class="ss2-shotile ss2-rv" style="--d: 90ms">{%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-shotile__img', width: 1000 -%}</figure>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

@@ -1,0 +1,204 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "htc-camp-hero",
+      "settings": {
+        "image": "shopify://shop_images/htc-camp2-hoodie-wide.jpg",
+        "image_mobile": "shopify://shop_images/htc-camp2-hoodie-mobile.jpg",
+        "focus": 10,
+        "preset": "hero",
+        "link_1": "shopify://products/talk-less-thrust-more-oversized-hoodie",
+        "link_2": "shopify://collections/neu"
+      }
+    },
+    "new_rail": {
+      "type": "htc-lux-rail",
+      "settings": {
+        "collection": "neu",
+        "limit": 10,
+        "preset": "new"
+      }
+    },
+    "soft_rail": {
+      "type": "htc-lux-rail",
+      "settings": {
+        "collection": "soft-girl-strength",
+        "limit": 10,
+        "preset": "soft",
+        "offset": 0
+      }
+    },
+    "club": {
+      "type": "htc-lux-split",
+      "settings": {
+        "image": "shopify://shop_images/htc-camp2-club.jpg",
+        "layout": "wide",
+        "preset": "club",
+        "link": "https://instagram.com/thehipthrust.club"
+      }
+    },
+    "usp": {
+      "type": "htc-usp",
+      "settings": {}
+    },
+    "news": {
+      "type": "htc-newsletter",
+      "settings": {}
+    },
+    "1796797853965981cc": {
+      "type": "apps",
+      "blocks": {
+        "instafeed_app_block_JJ46hF": {
+          "type": "shopify://apps/instafeed/blocks/app-block/c447db20-095d-4a10-9725-b5977662c9d5",
+          "settings": {
+            "title": "",
+            "title_color": "",
+            "title_size_v2": 0,
+            "alignment": "center",
+            "instafeed_margin_top": 0,
+            "instafeed_margin_bottom": 0,
+            "instafeed_margin_sides": 0,
+            "show_instagram_link": false,
+            "link_alignment": "left",
+            "link_color": "#000000",
+            "background_color": "",
+            "feed_id": "",
+            "html_area": ""
+          }
+        }
+      },
+      "block_order": [
+        "instafeed_app_block_JJ46hF"
+      ],
+      "settings": {}
+    },
+    "locker": {
+      "type": "htc-camp-hero",
+      "settings": {
+        "image": "shopify://shop_images/htc-camp3-locker-wide.jpg",
+        "image_mobile": "shopify://shop_images/htc-camp3-locker-mobile.jpg",
+        "focus": 0,
+        "preset": "locker",
+        "link_1": "shopify://collections/all",
+        "link_2": "shopify://collections/pump-covers",
+        "full": true,
+        "focus_x": 50
+      }
+    },
+    "cats": {
+      "type": "htc-camp-tiles",
+      "settings": {
+        "preset": "cats",
+        "show_link": false
+      },
+      "blocks": {
+        "a": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-pump.jpg",
+            "link": "shopify://collections/pump-covers",
+            "preset": "pump"
+          }
+        },
+        "b": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-crop.jpg",
+            "link": "shopify://collections/crop-tops",
+            "preset": "crop"
+          }
+        },
+        "c": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-hoodie.jpg",
+            "link": "shopify://collections/hoodies-sweater",
+            "preset": "hoodie"
+          }
+        },
+        "d": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-long.jpg",
+            "link": "shopify://collections/longsleeves",
+            "preset": "long"
+          }
+        }
+      },
+      "block_order": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    "days": {
+      "type": "htc-camp-tiles",
+      "settings": {
+        "preset": "days",
+        "show_link": true
+      },
+      "blocks": {
+        "a": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-legday.jpg",
+            "link": "shopify://products/social-club-oversized-pump-cover",
+            "preset": "legday"
+          }
+        },
+        "b": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-upper.jpg",
+            "link": "shopify://products/heavy-plates-oversized-pump-cover",
+            "preset": "upper"
+          }
+        },
+        "c": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-rest.jpg",
+            "link": "shopify://products/classic-athletic-department-oversized-pump-cover",
+            "preset": "rest"
+          }
+        },
+        "d": {
+          "type": "tile",
+          "settings": {
+            "image": "shopify://shop_images/htc-camp2-coffee.jpg",
+            "link": "shopify://products/the-espresso-club-heavy-sweater",
+            "preset": "coffee"
+          }
+        }
+      },
+      "block_order": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    }
+  },
+  "order": [
+    "locker",
+    "new_rail",
+    "hero",
+    "soft_rail",
+    "cats",
+    "days",
+    "club",
+    "1796797853965981cc",
+    "usp",
+    "news"
+  ]
+}

@@ -1,0 +1,259 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "nachtform-main-product",
+      "settings": {
+        "shipping_link_label": "Versandkosten",
+        "set_discounts_live": true
+      },
+      "blocks": {
+        "8b7c436a82ae0b13": {
+          "type": "shopify://apps/section-store/blocks/block-badge/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "first_icon": "star_sparkle",
+            "first_title": "Gym to street",
+            "first_bg_color": "#3A0A14",
+            "first_title_color": "#FFF5E9",
+            "second_icon": "heart",
+            "second_title": "Club fit",
+            "second_bg_color": "#A3132F",
+            "second_title_color": "#FFF5E9",
+            "third_icon": "none",
+            "third_title": "",
+            "third_bg_color": "#3A0A14",
+            "third_title_color": "#FFF5E9",
+            "title_size": 11,
+            "icon_size": 15,
+            "font_weight": "600",
+            "effect": "glow",
+            "card_border": "none",
+            "card_border_width": 0.5,
+            "card_border_color": "#E0CFC7",
+            "card_radius": 10,
+            "card_align": "left",
+            "padding_vertical": 0,
+            "padding_sides": 0,
+            "card_padding_horizontal": 12,
+            "card_padding_vertical": 6,
+            "first_background_gradient": "",
+            "second_background_gradient": "",
+            "third_background_gradient": "",
+            "background_gradient": ""
+          }
+        },
+        "e857da60811e2e85": {
+          "type": "shopify://apps/section-store/blocks/block-review-summary/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "star_style": "sharp",
+            "stars_count": 4.5,
+            "stars_size": 13,
+            "stars_gap": 2,
+            "stars_color": "#A3132F",
+            "stars_bg_color": "#F3E8DC",
+            "stars_bg_half_color": "#EDD0D5",
+            "avatars_position": "none",
+            "avatars_size": 20,
+            "avatars_animate": false,
+            "first_text": "<p>&nbsp;</p>",
+            "first_text_size": 12,
+            "first_text_color": "#3A0A14",
+            "second_text": "<p><strong>4.8</strong> 186 verified reviews</p>",
+            "second_text_size": 12,
+            "second_text_color": "#3A0A14",
+            "border": "none",
+            "border_thickness": 1.0,
+            "border_color": "#E0CFC7",
+            "radius": 0,
+            "effect": "none",
+            "block_padding_top": 0,
+            "block_padding_bottom": 0,
+            "padding_vertical": 0,
+            "padding_horizontal": 0,
+            "background": "",
+            "background_gradient": ""
+          }
+        },
+        "f5aca86202650834": {
+          "type": "shopify://apps/section-store/blocks/block-benefits-list/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "items_gap": 8,
+            "first_text": "<p><strong>Heavy cotton feel</strong> — built for lifts and coffee after</p>",
+            "second_text": "<p><strong>Club cuts</strong> — boxy, snug, and regular fits</p>",
+            "third_text": "<p><strong>Find your fit</strong> — size charts on every piece</p>",
+            "fourth_text": "<p><strong>Gym-to-street</strong> — wear it under the bar and out</p>",
+            "icon_selection": "check_mark",
+            "icon_size": 16,
+            "icon_color": "#A3132F",
+            "text_size": 13,
+            "text_color": "#3A0A14",
+            "content_align": "left",
+            "border": "none",
+            "border_thickness": 1.0,
+            "border_color": "#E0CFC7",
+            "radius": 0,
+            "padding_vertical": 0,
+            "padding_horizontal": 0,
+            "background": "",
+            "background_gradient": ""
+          }
+        },
+        "d16680c4ea5052dd": {
+          "type": "shopify://apps/section-store/blocks/block-atc-style/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "background_color": "#A3132F",
+            "text_color": "#FFF5E9",
+            "hover_background_color": "#6B0F22",
+            "hover_text_color": "#FFF5E9",
+            "font_size": 0,
+            "font_weight": "default",
+            "border_style": "none",
+            "border_width": 1.0,
+            "border_color": "#A3132F",
+            "border_radius": 0,
+            "background_effect": "none",
+            "gradient_color_end": "#3A0A14",
+            "hover_effect": "none",
+            "animation": "none",
+            "button_icon": "arrow_right",
+            "use_custom_text": false,
+            "button_text": "Add to cart",
+            "show_price": true,
+            "round_price": false,
+            "compare_at_price_color": "#FFF5E9"
+          }
+        },
+        "5cec363d673f43fa": {
+          "type": "shopify://apps/section-store/blocks/block-shipping-info/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "use_dot": true,
+            "icon_color": "#A3132F",
+            "icon_size": 10,
+            "ships_by_text": "Receive by",
+            "shipping_within_days": 5,
+            "include_weekend": true,
+            "ships_by_font_size": 11,
+            "ships_by_text_color": "#3A0A14",
+            "fast_shipping_text": "COUNTRY_FLAG <strong>Fast</strong> COUNTRY_CODE Shipping",
+            "allow_all_countries": true,
+            "allowed_countries": "US,CH,DE,AT,FR,IT",
+            "fast_shipping_text_for_rest_countries": "Fast International Shipping",
+            "fast_shipping_text_color": "#3A0A14",
+            "border_style": "solid",
+            "border_width": 0.5,
+            "border_color": "#E0CFC7",
+            "border_radius": 14,
+            "bg_color": "#FFF5E9",
+            "padding_vertical": 6,
+            "padding_horizontal": 15
+          }
+        },
+        "c85ecebf26de8495": {
+          "type": "shopify://apps/section-store/blocks/block-space-divide/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "height": 16,
+            "show_line": true,
+            "line_style": "solid",
+            "line_width": 100,
+            "line_thickness": 1,
+            "line_roundness": 0,
+            "line_color": "#E0CFC7"
+          }
+        },
+        "1ef3b3aca2d4cd7c": {
+          "type": "shopify://apps/section-store/blocks/block-countdown-timer/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "hour": 8,
+            "minute": 0,
+            "second": 0,
+            "progress_start": 68,
+            "action_on_complete": "reset",
+            "number_size": 14,
+            "number_color": "#3A0A14",
+            "text": "<p>Next drop window closes in</p>",
+            "text_size": 13,
+            "text_color": "#3A0A14",
+            "progress_default_color": "#E0CFC7",
+            "progress_active_color": "#A3132F",
+            "border": "none",
+            "border_thickness": 1.0,
+            "border_color": "#E0CFC7",
+            "radius": 0,
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_left": 0,
+            "padding_right": 0,
+            "background": ""
+          }
+        },
+        "e9bc94e2a0f2a891": {
+          "type": "shopify://apps/section-store/blocks/block-banner/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "gap": 6,
+            "text_align": "left",
+            "use_image": true,
+            "icon": "shield_check",
+            "image_size": 30,
+            "image_position": "left",
+            "icon_color": "#A3132F",
+            "title_text": "<p><strong>30-Day Money-Back Guarantee</strong></p>",
+            "title_size": 18,
+            "title_color": "#3A0A14",
+            "body_text": "<p>Try the club fit — <strong>easy returns</strong> if it is not yours.</p>",
+            "body_size": 13,
+            "body_color": "#3A0A14",
+            "border": "solid",
+            "border_thickness": 2.5,
+            "border_color": "#A3132F",
+            "radius": 10,
+            "background": "#F3E8DC",
+            "shadow": "none",
+            "padding_vertical": 14,
+            "padding_horizontal": 18,
+            "background_gradient": ""
+          }
+        }
+      },
+      "block_order": [
+        "f5aca86202650834",
+        "8b7c436a82ae0b13",
+        "e857da60811e2e85",
+        "d16680c4ea5052dd",
+        "5cec363d673f43fa",
+        "c85ecebf26de8495",
+        "1ef3b3aca2d4cd7c",
+        "e9bc94e2a0f2a891"
+      ],
+      "custom_css": [
+        "/*section-store-clean-bg*/{background:#FFF5E9!important;}",
+        "/*section-store-app-gap*/.shopify-app-block{margin-top:18px;margin-bottom:18px}"
+      ]
+    },
+    "recommendations": {
+      "type": "nachtform-product-recommendations",
+      "settings": {
+        "heading": "Mehr aus dem Club",
+        "collection": "",
+        "limit": 4
+      }
+    },
+    "1796748291792a67cf": {
+      "type": "apps",
+      "disabled": true,
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "recommendations",
+    "1796748291792a67cf"
+  ]
+}

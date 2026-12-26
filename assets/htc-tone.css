@@ -1,0 +1,118 @@
+/* Farbwelt Burgundy & Cream (Entwurf): #290A17, #F0DDC3, Akzent #CE593B. Lädt zuletzt.
+   Kleiner Text in Akzentfarbe nutzt das dunklere #A23E24, damit er auf Creme lesbar bleibt. */
+:root {
+  --iron: #CE593B;
+  --chalk: #6E4A4C;
+  --ink-soft: #6E4A4C;
+  --ink-plum: #290A17;
+  --wine: #290A17;
+  --night-line: #D9C2A4;
+  --paper-line: #D9C2A4;
+  --campaign-black: #290A17;
+  --tone-ink: #290A17;
+  --tone-cream: #F0DDC3;
+  --tone-hot: #CE593B;
+  --tone-hot-text: #A23E24;
+  --tone-soft: #E6CFB0;
+}
+body { font-weight: 420; letter-spacing: .002em; word-spacing: .05em; }
+h1, h2, .camp__title, .lux-title { word-spacing: .07em; }
+
+/* Dunkle Flächen: Text und Linien kehren sich um */
+.site-header, .site-footer.htc-footer, .shopify-section[id$="__days"], .shopify-section[id$="__club"], .htc-story-host .lux-split {
+  --cream: #F0DDC3; --night: #290A17; --chalk: #C9B09F; --night-line: #51303B; --paper: #290A17;
+  background: #290A17; color: #F0DDC3;
+}
+
+/* Schrift: Switzer, groß und eng statt schmaler Versalien */
+body .lux-title, body .section-title, body .nf-recs__title, body .htc-display, body .htc-story__title, body .htc-story__title--light, body .club-questions h2, body .lux-split__copy .lux-title, body .collection-page .route-head .section-title, body .htc-news h2 {
+  font-weight: 600; text-transform: none; letter-spacing: -.035em; line-height: 1.04; font-size: clamp(1.6rem, 2.3vw, 2.2rem);
+}
+body .collection-page .route-head .section-title, body .lux-split__copy .lux-title, body .htc-news h2 { font-size: clamp(2.2rem, 4vw, 3.8rem); letter-spacing: -.045em; }
+.camp__title { font-weight: 600; text-transform: none; letter-spacing: -.05em; line-height: .95; font-size: clamp(2.8rem, 5.2vw, 5rem); color: #F0DDC3; }
+body .lpdp__title { font-weight: 500; letter-spacing: -.035em; }
+
+/* Kopf */
+body .nf-topbar { background: #CE593B; }
+body .nf-announce p, body .nf-lang a { color: #1F0711; }
+body .nf-topbar .nf-lang a[aria-current="true"] { background: #F0DDC3; color: #1F0711 !important; }
+body .site-header { border: 0; }
+body .site-header .htc-tools__search { color: #F0DDC3; }
+body .site-header .cart-count { background: #CE593B; color: #1F0711; }
+body .site-nav a:hover { color: #E98A6E; }
+@media (min-width: 1280px) {
+  body .site-header .htc-tools__search { background: #3D1B28; color: #E3CDB6; }
+  body .site-header .htc-tools__search:hover { background: #4A2633; }
+}
+
+/* Hero */
+.camp { background: #290A17; color: #F0DDC3; }
+.camp__text { color: #F0DDC3; }
+.camp__btn { border-color: #F0DDC3; color: #F0DDC3; }
+.camp__btn--solid, .camp__btn:hover { background: #F0DDC3; color: #290A17; }
+.camp__btn--solid:hover { background: #CE593B; border-color: #CE593B; color: #1F0711; }
+@media (min-width: 760px) {
+  .camp:not(.camp--mid)::after { background: linear-gradient(to right, rgba(41, 10, 23, .72) 0%, rgba(41, 10, 23, 0) 46%); }
+  .camp--mid::after { background: linear-gradient(to top, rgba(41, 10, 23, .92) 0%, rgba(41, 10, 23, .5) 20%, rgba(41, 10, 23, 0) 38%); }
+}
+@media (max-width: 759px) {
+  .camp::after { background: linear-gradient(to top, rgba(41, 10, 23, .92) 0%, rgba(41, 10, 23, .5) 26%, rgba(41, 10, 23, 0) 44%); }
+  .camp .camp__title { font-size: 2.7rem; }
+}
+
+/* Knöpfe und Links */
+body .button--primary, body .htc-news__form .button--primary { background: #290A17; border-color: #290A17; color: #F0DDC3; }
+body .button--primary:hover { background: #CE593B; border-color: #CE593B; color: #1F0711; }
+body .lux-link:hover, body .lpdp a:hover { color: #A23E24; }
+.lux-sec__ttl .lux-link { color: var(--chalk); }
+body .lux-arrow { background: #E6CFB0; }
+body .lux-arrow:hover:not(:disabled) { background: #290A17; color: #F0DDC3; }
+body .htc-badge { background: #CE593B; color: #1F0711; font-weight: 600; }
+body .product-card .packshot { background: #E6CFB0; }
+
+/* Dunkler Block: Trainingstage und Club */
+.shopify-section[id$="__days"] { margin-top: clamp(48px, 5.4vw, 84px); padding-bottom: clamp(48px, 5vw, 76px); }
+.shopify-section[id$="__days"] .camp-tile__a { color: #E98A6E; }
+.shopify-section[id$="__club"] .lux-split { margin-top: 0; }
+.shopify-section[id$="__club"] .lux-split__text, .htc-story-host .lux-split__text { color: #E3CDB6; }
+.shopify-section[id$="__club"] .button, .htc-story-host .lux-split .button { background: #CE593B; border-color: #CE593B; color: #1F0711; }
+.shopify-section[id$="__club"] .button:hover, .htc-story-host .lux-split .button:hover { background: #F0DDC3; border-color: #F0DDC3; color: #290A17; }
+
+/* Newsletter und Fuß */
+body .htc-news { background: #CE593B; color: #1F0711; }
+body .htc-news h2, body .htc-news p { color: #1F0711; }
+body .htc-news__form input[type="email"] { background: #F0DDC3; border-color: #F0DDC3; color: #290A17; }
+body .site-footer.htc-footer { border: 0; }
+
+/* Produktseite */
+body .lpdp__shot, body .lpdp__shot--flat { background: #E6CFB0; }
+body .lpdp__fit { color: var(--chalk); }
+body .lpdp__sizes { border-color: #CDB291; }
+body .lpdp__size input:checked + span { background: #290A17; color: #F0DDC3; }
+body .lpdp__size input:hover:not(:disabled):not(:checked) + span { background: #E6CFB0; }
+body .lpdp__size input:disabled + span { background: linear-gradient(to top right, transparent calc(50% - .5px), #BFA283 50%, transparent calc(50% + .5px)); color: #92736A; }
+body .lpdp__facts { background: #F7EBDA; box-shadow: none; }
+body .lpdp__body, body .club-questions details p, body .htc-story-detail__spot p { color: #5A343C; }
+body .htc-story-moments__card h3 { background: #F0DDC3; }
+body .htc-story-detail__stage { background: #E6CFB0; }
+body .htc-story-fit__dot { background: #CE593B; }
+body main form h2, body main form h2 a[href*="/products/"] { color: #290A17 !important; }
+body main form ul input[type="number"], body main form ol input[type="number"] { background: #F7EBDA; border-color: #CDB291; }
+@media (max-width: 989px) { .lpdp__count { background: #F0DDC3; } }
+body .htc-story-detail__product { background: #D9C2A4; }
+/* Freigestellte Shirts: fast weisse Flaeche, sonst faerbt mix-blend-mode weisse Ware beige */
+body .lpdp__shot.lpdp__shot--flat { background: #FBF8F3; }
+
+/* Groesse erst waehlen */
+.lpdp__hint { margin: 10px 0 0; font-size: .93rem; font-weight: 500; line-height: 1.4; color: #A23E24; }
+.lpdp__quick { margin: 10px 0 0; font-size: .93rem; line-height: 1.45; color: var(--chalk); }
+body .lpdp__opt.is-missing .lpdp__sizes { border-color: #A23E24; box-shadow: 0 0 0 1px #A23E24; }
+body .nf-sizedialog { box-sizing: border-box; }
+.nf-fav input { width: 100%; min-width: 0; box-sizing: border-box; }
+@media (max-width: 760px) { body .nf-sizedialog { width: 100%; max-width: 100%; } }
+.contact-intro { max-width: 46rem; margin: 0 0 24px; }
+.contact-intro a { color: inherit; text-underline-offset: .2em; }
+body .htc-story-fit { padding-bottom: clamp(36px, 5vw, 72px); }
+/* Neue Studioserie (Dateien „…_shot_1–5.jpg“): Ausschnitt ist fertig, daher nirgends heranzoomen */
+body .nf-cardgal__slide.nf-cardgal__slide img[src*="_shot_"] { transform: none; object-position: 50% 50%; }
+@media (hover: hover) { body .product-card:hover .nf-cardgal__slide.nf-cardgal__slide img[src*="_shot_"] { transform: scale(1.015); } }

@@ -1,0 +1,176 @@
+{% schema %}
+{
+  "name": "AI reviews",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "What buyers say", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "rating", "label": "Rating", "info": "For example 4.7. Leave empty to hide the score."},
+    {"type": "text", "id": "based_on", "label": "Line under the stars", "info": "For example Based on 36 reviews."},
+    {"type": "header", "content": "Bars"},
+    {"type": "text", "id": "count_5", "label": "Five stars", "default": "0"},
+    {"type": "text", "id": "count_4", "label": "Four stars", "default": "0"},
+    {"type": "text", "id": "count_3", "label": "Three stars", "default": "0"},
+    {"type": "text", "id": "count_2", "label": "Two stars", "default": "0"},
+    {"type": "text", "id": "count_1", "label": "One star", "default": "0"},
+    {"type": "text", "id": "topics", "label": "Topics", "info": "Comma between each, such as Taste, Zero sugar."},
+    {"type": "header", "content": "Cards"},
+    {"type": "text", "id": "bought_label", "label": "Label before the product", "info": "For example Reviewing."},
+    {"type": "image_picker", "id": "cutout", "label": "Product cut-out", "info": "A photo of the product with no background."},
+    {"type": "text", "id": "previous_label", "label": "Previous, for screen readers", "default": "Previous review"},
+    {"type": "text", "id": "next_label", "label": "Next, for screen readers", "default": "Next review"},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "product", "id": "page_product", "label": "Product", "info": "Set by the page. Leave it empty on a product template."}
+  ],
+  "blocks": [
+    {"type": "review", "name": "Review", "settings": [
+      {"type": "image_picker", "id": "image", "label": "Photo"},
+      {"type": "text", "id": "name", "label": "Name", "default": "Name"},
+      {"type": "text", "id": "badge", "label": "Badge", "info": "Shown after the name."},
+      {"type": "range", "id": "stars", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5},
+      {"type": "text", "id": "title", "label": "Headline"},
+      {"type": "textarea", "id": "text", "label": "Review", "default": "What they say."},
+      {"type": "text", "id": "foot", "label": "Line under it"}
+    ] }
+  ],
+  "max_blocks": 8,
+  "presets": [{"name": "AI reviews", "blocks": [{"type": "review"}, {"type": "review"}, {"type": "review"}, {"type": "review"}]}],
+  "enabled_on": {"templates": ["product", "page"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%} AI Pages v2. Reviews: the score and its bars on the left, review cards that say what was bought on the right. {%- endcomment -%}
+{%- if section.settings.page_product != blank -%}{%- assign product = section.settings.page_product -%}{%- endif -%}
+{%- assign s = section.settings -%}
+{%- liquid
+  # Five stars first. A count may carry a thousands mark, such as 1,204 or 1.204.
+  assign counts = ''
+  assign total = 0
+  for stars in (1..5) reversed
+    assign key = 'count_' | append: stars
+    assign c = s[key] | remove: ',' | remove: '.' | remove: ' ' | plus: 0
+    assign total = total | plus: c
+    assign counts = counts | append: c | append: ' '
+  endfor
+  assign counts = counts | split: ' '
+  # The store's own reviews, kept by its review app in Shopify's review fields: their rating and count
+  # take the place of the written numbers. The page's words and bars stay, the bars' counts scaled to the store's.
+  assign rating = s.rating
+  assign store_rating = nil
+  assign stored = product.metafields.reviews.rating.value
+  if stored.rating != blank
+    assign scale = stored.scale_max | default: 5
+    assign store_rating = stored.rating | times: 5.0 | divided_by: scale | round: 1
+    if s.rating != blank
+      assign rating = store_rating
+    endif
+  endif
+  assign count = product.metafields.reviews.rating_count.value | plus: 0
+  assign topics = s.topics | split: ','
+-%}
+{%- if s.auto_studio -%}
+{%- assign shown = section.blocks.size -%}
+<section id="ss2-reviews" class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <div class="ss2-st-reviews__head ss2-rv">
+      <div>
+        {%- if s.based_on != blank -%}<p class="ss2-st-over">{%- render 'ss2-review-line', text: s.based_on, rating: store_rating, count: count -%}</p>{%- endif -%}
+        {%- render 'ss2-heading', text: s.heading, tag: 'h2', class: 'ss2-h2 ss2-st-h' -%}
+        {%- if s.topics != blank -%}<p class="ss2-st-topics">{%- for topic in topics -%}<span>{{ topic | strip | escape }}</span>{%- endfor -%}</p>{%- endif -%}
+      </div>
+      {%- if rating != blank or total > 0 -%}
+        <div class="ss2-st-score{% if total == 0 or rating == blank %} ss2-st-score--bare{% endif %}">
+          {%- if rating != blank -%}<div class="ss2-st-score__big"><b>{{ rating | escape }}</b>{%- render 'ss2-stars', rating: rating, size: 16 -%}</div>{%- endif -%}
+          {%- if total > 0 -%}
+            <ul class="ss2-st-bars">
+              {%- for c in counts -%}
+                {%- assign stars = 6 | minus: forloop.index -%}
+                {%- assign width = c | plus: 0 | times: 100.0 | divided_by: total | round: 1 -%}
+                <li><span>{{ stars }}</span><i style="--w: {{ width }}%; --at: {{ forloop.index0 }}"></i><span>{% if count > 0 %}{{ c | times: count | divided_by: total }}{% else %}{{ c | plus: 0 }}{% endif %}</span></li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="ss2-st-cards{% if shown == 3 %} ss2-st-cards--3{% elsif shown < 3 %} ss2-st-cards--2{% elsif shown > 4 %} ss2-st-cards--many{% endif %}">
+      {%- for block in section.blocks -%}
+        {%- assign b = block.settings -%}
+        <article class="ss2-st-card ss2-rv" style="--d: {{ forloop.index0 | at_most: 3 | times: 90 }}ms" {{ block.shopify_attributes }}>
+          {%- if b.image != blank -%}<div class="ss2-st-card__photo">{%- render 'ss2-image', image: b.image, alt: '', class: '', width: 700, sizes: '(min-width: 900px) 25vw, 78vw' -%}</div>{%- endif -%}
+          <div class="ss2-st-card__body">
+            <div class="ss2-st-who"><strong>{{ b.name | escape }}{% if b.badge != blank %}<small>{%- render 'ss2-icon', set: iset, name: 'seal', size: 13 -%}{{ b.badge | escape }}</small>{% endif %}</strong>{%- render 'ss2-stars', rating: b.stars, size: 14 -%}</div>
+            {%- if s.bought_label != blank -%}
+              <div class="ss2-st-item">{%- if s.cutout != blank -%}<span>{%- render 'ss2-image', image: s.cutout, alt: '', class: '', width: 100, sizes: '28px' -%}</span>{%- endif -%}<div>{{ s.bought_label | escape }}<b>{{ product.title | escape }}</b></div></div>
+            {%- endif -%}
+            {%- if b.title != blank -%}<h3>{{ b.title | escape }}</h3>{%- endif -%}
+            <p>{{ b.text | escape }}</p>
+            {%- if b.foot != blank -%}<span class="ss2-st-card__foot">{{ b.foot | escape }}</span>{%- endif -%}
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section id="ss2-reviews" class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-rev">
+    <div class="ss2-sum ss2-rv">
+      {%- render 'ss2-heading', text: s.heading, tag: 'h2', class: 'ss2-h2' -%}
+      {%- if rating != blank -%}
+        <div class="ss2-sum__n">{{ rating | escape }} <small>/ 5</small></div>
+        <div>{%- render 'ss2-stars', rating: rating, size: 19 -%}{% if s.based_on != blank %}<div class="ss2-sum__based">{%- render 'ss2-review-line', text: s.based_on, rating: store_rating, count: count -%}</div>{% endif %}</div>
+      {%- endif -%}
+      {%- if total > 0 -%}
+        <div class="ss2-bars">
+          {%- for c in counts -%}
+            {%- assign stars = 6 | minus: forloop.index -%}
+            {%- assign width = c | plus: 0 | times: 100 | divided_by: total -%}
+            <div><span>{{ stars }}{%- render 'ss2-icon', set: iset, name: 'star', size: 10 -%}</span><i><b style="width: {{ width }}%"></b></i>{% if count > 0 %}{{ c | times: count | divided_by: total }}{% else %}{{ c | plus: 0 }}{% endif %}</div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      {%- if s.topics != blank -%}<div class="ss2-chips">{%- for topic in topics -%}<span class="ss2-chip">{{ topic | strip | escape }}</span>{%- endfor -%}</div>{%- endif -%}
+    </div>
+    <div data-ss2-slider>
+      <div class="ss2-cards" data-ss2-track>
+        {%- for block in section.blocks -%}
+          {%- assign b = block.settings -%}
+          <article class="ss2-card ss2-rv{% if b.image == blank %} ss2-card--bare{% endif %}" style="--d: {{ forloop.index0 | times: 90 }}ms" {{ block.shopify_attributes }}>
+            {%- if b.image != blank -%}{%- render 'ss2-image', image: b.image, alt: '', class: 'ss2-card__img', width: 700, sizes: '(min-width: 900px) 30vw, 84vw' -%}{%- endif -%}
+            <div class="ss2-card__body">
+              <div class="ss2-card__who"><b>{{ b.name | escape }}</b>{% if b.badge != blank %}<span class="ss2-verified">{%- render 'ss2-icon', set: iset, name: 'seal', size: 13 -%}{{ b.badge | escape }}</span>{% endif %}</div>
+              {%- if s.bought_label != blank -%}
+                <span class="ss2-card__buy">{%- if s.cutout != blank -%}{%- render 'ss2-image', image: s.cutout, alt: '', class: 'ss2-card__buyimg', width: 100, sizes: '34px' -%}{%- endif -%}<span>{{ s.bought_label | escape }}<b>{{ product.title | escape }}</b></span></span>
+              {%- endif -%}
+              {%- render 'ss2-stars', rating: b.stars, size: 15 -%}
+              {%- if b.title != blank -%}<h3>{{ b.title | escape }}</h3>{%- endif -%}
+              <p>“{{ b.text | escape }}”</p>
+              {%- if b.foot != blank -%}<span class="ss2-card__foot">{{ b.foot | escape }}</span>{%- endif -%}
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+      {%- if section.blocks.size > 1 -%}
+        <div class="ss2-rev__nav" data-ss2-slide-nav>
+          <span class="ss2-dots" data-ss2-dots>{%- for block in section.blocks -%}<i{% if forloop.first %} class="is-on"{% endif %}></i>{%- endfor -%}</span>
+          <span class="ss2-rev__arrows">
+            <button class="ss2-round" type="button" data-ss2-slide-by="-1" aria-label="{{ s.previous_label | escape }}">{%- render 'ss2-icon', set: iset, name: 'left', size: 12 -%}</button>
+            <button class="ss2-round" type="button" data-ss2-slide-by="1" aria-label="{{ s.next_label | escape }}">{%- render 'ss2-icon', set: iset, name: 'right', size: 12 -%}</button>
+          </span>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

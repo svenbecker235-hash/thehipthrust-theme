@@ -1,0 +1,85 @@
+{% liquid
+  assign kicker = 'htc.hero.kicker' | t
+  if section.settings.kicker != blank
+    assign kicker = section.settings.kicker
+  endif
+  assign heading = 'htc.hero.heading' | t
+  if section.settings.heading != blank
+    assign heading = section.settings.heading
+  endif
+  assign text = 'htc.hero.text' | t
+  if section.settings.text != blank
+    assign text = section.settings.text
+  endif
+  assign cta = 'htc.hero.cta' | t
+  if section.settings.button_label != blank
+    assign cta = section.settings.button_label
+  endif
+  assign cta2 = 'htc.hero.cta2' | t
+  if section.settings.button2_label != blank
+    assign cta2 = section.settings.button2_label
+  endif
+  assign shop_url = section.settings.button_link | default: routes.all_products_collection_url
+  assign has_photo = false
+  if section.settings.image != blank
+    assign has_photo = true
+  endif
+%}
+<section class="htc-xl{% if has_photo %} htc-xl--photo{% endif %}" aria-labelledby="HeroXL-{{ section.id }}">
+  {%- if has_photo -%}
+    <div class="htc-xl__bg">
+      {%- if section.settings.image_mobile != blank -%}
+        {{ section.settings.image_mobile | image_url: width: 1200 | image_tag: class: 'htc-xl__bgimg htc-xl__bgimg--m', widths: '600, 900, 1200', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: '' }}
+      {%- endif -%}
+      {{ section.settings.image | image_url: width: 2400 | image_tag: class: 'htc-xl__bgimg', widths: '800, 1200, 1600, 2000, 2400', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: section.settings.image.alt | default: '' }}
+    </div>
+  {%- endif -%}
+  <div class="htc-xl__inner">
+    <div class="htc-xl__copy">
+      <p class="htc-script htc-xl__kicker">{{ kicker | escape }}</p>
+      <h1 class="htc-display htc-xl__title" id="HeroXL-{{ section.id }}">{{ heading | escape | newline_to_br }}</h1>
+      <p class="htc-xl__text">{{ text | escape }}</p>
+      <div class="htc-btns">
+        <a class="button button--light" href="{{ shop_url }}">{{ cta | escape }}</a>
+        {%- if cta2 != blank -%}<a class="button htc-xl__ghost" href="{{ section.settings.button2_link | default: '#neu' }}">{{ cta2 | escape }}</a>{%- endif -%}
+      </div>
+    </div>
+    {%- unless has_photo -%}
+      <div class="htc-xl__stack">
+        {%- for item in section.settings.products limit: 3 -%}
+          <a class="htc-xl__tile" href="{{ item.url }}">
+            <span class="htc-xl__media">
+              {%- if item.featured_image -%}
+                {{ item.featured_image | image_url: width: 900 | image_tag: widths: '300, 450, 600, 900', sizes: '(max-width: 900px) 30vw, 17vw', loading: 'eager', alt: item.featured_image.alt | default: item.title }}
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag }}
+              {%- endif -%}
+            </span>
+            <span class="htc-xl__label">{{ item.title | split: ' – ' | first | split: ' - ' | first | escape }} · {{ item.price | money }}</span>
+          </a>
+        {%- endfor -%}
+      </div>
+    {%- endunless -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "HTC Hero groß",
+  "limit": 1,
+  "settings": [
+    {"type": "paragraph", "content": "Leere Textfelder zeigen den Standardtext in Deutsch und Englisch."},
+    {"type": "text", "id": "kicker", "label": "Schreibschrift-Zeile"},
+    {"type": "textarea", "id": "heading", "label": "Überschrift"},
+    {"type": "textarea", "id": "text", "label": "Text"},
+    {"type": "text", "id": "button_label", "label": "Button 1 Text"},
+    {"type": "url", "id": "button_link", "label": "Button 1 Link"},
+    {"type": "text", "id": "button2_label", "label": "Button 2 Text"},
+    {"type": "url", "id": "button2_link", "label": "Button 2 Link"},
+    {"type": "header", "content": "Bild"},
+    {"type": "image_picker", "id": "image", "label": "Kampagnenfoto (volle Breite)", "info": "Wenn gesetzt, ersetzt es die Produkt-Kacheln. Querformat, mind. 2000 px breit."},
+    {"type": "image_picker", "id": "image_mobile", "label": "Kampagnenfoto Handy (Hochformat, optional)"},
+    {"type": "product_list", "id": "products", "label": "Produkt-Kacheln (ohne Foto)", "limit": 3}
+  ],
+  "presets": [{"name": "HTC Hero groß"}]
+}
+{% endschema %}

@@ -1,0 +1,118 @@
+{% schema %}
+{
+  "name": "AI story",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "auto_side", "label": "Photo side", "info": "Set by the page. When two sections with a photo beside their words meet, the photos take turns.", "default": "own", "options": [{"value": "own", "label": "Its own"}, {"value": "left", "label": "Left"}, {"value": "right", "label": "Right"}]},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "The problem, as the buyer lives it", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "richtext", "id": "body", "label": "Text", "default": "<p>Tell the story in two short paragraphs.</p>"},
+    {"type": "image_picker", "id": "image", "label": "Photo"},
+    {"type": "text", "id": "image_alt", "label": "What the photo shows"},
+    {"type": "select", "id": "image_side", "label": "Photo", "options": [{"value": "right", "label": "On the right"}, {"value": "left", "label": "On the left"}], "default": "right"},
+    {"type": "text", "id": "tag", "label": "Tag on the photo"},
+    {"type": "header", "content": "Quote on the photo"},
+    {"type": "textarea", "id": "quote", "label": "Quote"},
+    {"type": "text", "id": "quote_name", "label": "Name"},
+    {"type": "text", "id": "quote_detail", "label": "Detail", "info": "Shown after the name."}
+  ],
+  "blocks": [
+    {"type": "feat", "name": "Fact", "limit": 3, "settings": [
+      {"type": "select", "id": "icon", "label": "Icon", "options": [{"value": "none", "label": "None"}, {"value": "count", "label": "Box with a number"}, {"value": "no-sugar", "label": "Crossed out"}, {"value": "sachet", "label": "Sachet"}, {"value": "drop", "label": "Drop"}, {"value": "glass", "label": "Glass"}, {"value": "bottle", "label": "Bottle"}, {"value": "clock", "label": "Clock"}, {"value": "cold", "label": "Cold"}, {"value": "sun", "label": "Sun"}, {"value": "moon", "label": "Moon"}, {"value": "flame", "label": "Flame"}, {"value": "straw", "label": "Lid with straw"}, {"value": "loop", "label": "Loop"}, {"value": "leaf", "label": "Leaf"}, {"value": "box", "label": "Box"}, {"value": "truck", "label": "Delivery"}, {"value": "shield", "label": "Shield"}, {"value": "return", "label": "Return"}, {"value": "heart", "label": "Heart"}, {"value": "bolt", "label": "Energy"}, {"value": "feather", "label": "Light"}, {"value": "ruler", "label": "Size"}, {"value": "recycle", "label": "Recycled"}, {"value": "star", "label": "Star"}, {"value": "check", "label": "Tick"}, {"value": "hand", "label": "Hand"}, {"value": "pin", "label": "Place"}], "default": "check"},
+      {"type": "text", "id": "mark", "label": "Number in the icon"},
+      {"type": "text", "id": "title", "label": "Bold word", "default": "Six"},
+      {"type": "text", "id": "text", "label": "Text", "default": "electrolytes"}
+    ] }
+  ],
+  "presets": [{"name": "AI story", "blocks": [{"type": "feat"}, {"type": "feat"}, {"type": "feat"}]}],
+  "enabled_on": {"templates": ["product", "index", "page"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%} AI Pages v2. Story: one bordered card, the photo flush to its edge, a glass tag and a floating buyer quote. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign feats = section.blocks | where: 'type', 'feat' -%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st{% if s.tone == 'soft' %} ss2-st--band{% endif %}">
+  <div class="ss2-wrap">
+    <div class="ss2-st-deck ss2-st-side--{{ s.auto_side | default: 'own' }} ss2-rv{% if s.tone == 'soft' %} ss2-st-deck--night{% endif %}{% if s.image_side == 'left' %} ss2-st-deck--flip{% endif %}">
+      <div class="ss2-st-deck__text">
+        {%- render 'ss2-st-head', heading: s.heading -%}
+        <div class="ss2-rte ss2-st-deck__body">{{ s.body }}</div>
+        {%- if feats.size > 0 -%}
+          {%- comment -%} The longest of the big words, in letters. The row sizes every word to fit it, so none breaks mid-word. {%- endcomment -%}
+          {%- liquid
+            assign len = 1
+            for block in feats limit: 3
+              assign words = block.settings.title | split: ' '
+              for word in words
+                if word.size > len
+                  assign len = word.size
+                endif
+              endfor
+            endfor
+          -%}
+          <ul class="ss2-st-deck__more" style="--n: {{ feats.size | at_most: 3 }}; --len: {{ len }}">
+            {%- for block in feats limit: 3 -%}
+              <li {{ block.shopify_attributes }}>{%- render 'ss2-gicon', set: iset, name: block.settings.icon, mark: block.settings.mark, size: 30 -%}<b>{{ block.settings.title | escape }}</b><span>{{ block.settings.text | escape }}</span></li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+      <figure class="ss2-st-deck__media" data-ss2-st-scene>
+        {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-st-shot', width: 1200 -%}
+        {%- if s.tag != blank -%}<span class="ss2-st-tag ss2-st-glass">{{ s.tag | escape }}</span>{%- endif -%}
+        {%- if s.quote != blank -%}
+          <figcaption class="ss2-st-deck__said ss2-st-glass">
+            {%- render 'ss2-stars', rating: 5, size: 12 -%}
+            <span>“{{ s.quote | escape }}”</span>
+            <small><b>{{ s.quote_name | escape }}</b>{% if s.quote_detail != blank %} · {{ s.quote_detail | escape }}{% endif %}</small>
+          </figcaption>
+        {%- endif -%}
+      </figure>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    <div class="ss2-feature ss2-rv{% if s.image_side == 'left' %} ss2-feature--flip{% endif %}">
+      <div class="ss2-feature__text">
+        {%- if s.kicker != blank -%}<span class="ss2-kicker">{{ s.kicker | escape }}</span>{%- endif -%}
+        {%- render 'ss2-heading', text: s.heading, tag: 'h2', class: 'ss2-h2' -%}
+        <div class="ss2-rte">{{ s.body }}</div>
+        {%- if feats.size > 0 -%}
+          <ul class="ss2-feats">
+            {%- for block in feats limit: 3 -%}
+              <li {{ block.shopify_attributes }}>{%- render 'ss2-gicon', set: iset, name: block.settings.icon, mark: block.settings.mark, size: 34 -%}<b>{{ block.settings.title | escape }}</b>{{ block.settings.text | escape }}</li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+      <div class="ss2-feature__media">
+        {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-feature__img', width: 1200 -%}
+        {%- if s.tag != blank -%}<span class="ss2-tag ss2-glass ss2-feature__tag">{{ s.tag | escape }}</span>{%- endif -%}
+        {%- if s.quote != blank -%}
+          <div class="ss2-float">
+            {%- render 'ss2-stars', rating: 5, size: 13 -%}
+            <span>“{{ s.quote | escape }}”</span>
+            <span class="ss2-float__who"><b>{{ s.quote_name | escape }}</b>{% if s.quote_detail != blank %} · {{ s.quote_detail | escape }}{% endif %}</span>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

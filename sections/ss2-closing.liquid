@@ -1,0 +1,92 @@
+{% schema %}
+{
+  "name": "AI closing band",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "One last line", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Sentence"},
+    {"type": "text", "id": "button_label", "label": "Button", "default": "Add to cart"},
+    {"type": "checkbox", "id": "price_in_button", "label": "Show the price in the button", "default": true},
+    {"type": "text", "id": "under_button", "label": "Line under the button"},
+    {"type": "image_picker", "id": "cutout", "label": "Product cut-out", "info": "A photo of the product with no background."},
+    {"type": "image_picker", "id": "auto_stand", "label": "Standing cut-out", "info": "Set by the page: the product's cut-out, cut to its outline. The studio layout stands it on a wall."},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "product", "id": "page_product", "label": "Product", "info": "Set by the page. Leave it empty on a product template."}
+  ],
+  "blocks": [
+    {"type": "point", "name": "Point", "settings": [
+      {"type": "text", "id": "text", "label": "Text", "default": "A short promise"}
+    ] }
+  ],
+  "max_blocks": 4,
+  "presets": [{"name": "AI closing band", "blocks": [{"type": "point"}, {"type": "point"}, {"type": "point"}]}],
+  "enabled_on": {"templates": ["product", "page"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%} AI Pages v2. Closing band: the stat band's sibling. A heading, one sentence and a white button on the dark band, the product in its corner. {%- endcomment -%}
+{%- if section.settings.page_product != blank -%}{%- assign product = section.settings.page_product -%}{%- endif -%}
+{%- assign s = section.settings -%}
+{%- assign variant = product.selected_or_first_available_variant -%}
+{%- if s.auto_studio -%}
+{%- comment -%} A page with the store's own photos has no standing cut-out. Its own cut-out stands in. {%- endcomment -%}
+{%- assign stand = s.auto_stand | default: s.cutout -%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    {%- comment -%} The page ends where it began: on the product's wall. The product stands taller than the band, so it breaks the top edge. {%- endcomment -%}
+    <div class="ss2-st-finale ss2-st-set{% if stand == blank %} ss2-st-finale--bare{% endif %} ss2-rv" data-ss2-st-scene>
+      <div class="ss2-st-finale__text">
+        {%- render 'ss2-st-head', heading: s.heading, text: s.text -%}
+        <div class="ss2-st-finale__buy">
+          {%- comment -%} Not a cart form: the button adds through the buy box, the page's one cart form, so whatever a store's apps put there goes with it. {%- endcomment -%}
+          <div class="ss2-gt__form">
+            <button class="ss2-cta ss2-st-btn" type="button" data-ss2-relay data-variant="{{ variant.id }}"{%- if product.requires_selling_plan %} data-plan="{{ product.selling_plan_groups.first.selling_plans.first.id }}"{%- endif -%}{% unless variant.available %} disabled{% endunless %}><span class="ss2-cta__in">{%- render 'ss2-icon', set: iset, name: 'bag', size: 17 -%}<span data-ss2-relay-label>{{ s.button_label | escape }}</span>{%- if s.price_in_button -%}<i></i><span data-ss2-price>{{ variant.price | money }}</span>{%- endif -%}</span></button>
+          </div>
+          {%- if s.under_button != blank -%}<p class="ss2-st-under">{{ s.under_button | escape }}</p>{%- endif -%}
+        </div>
+        {%- if section.blocks.size > 0 -%}
+          <ul class="ss2-st-ticks">{%- for block in section.blocks -%}<li {{ block.shopify_attributes }}><span class="ss2-st-dot">{%- render 'ss2-icon', set: iset, name: 'check', size: 9 -%}</span>{{ block.settings.text | escape }}</li>{%- endfor -%}</ul>
+        {%- endif -%}
+      </div>
+      {%- if stand != blank -%}<div class="ss2-st-finale__stand">{%- render 'ss2-st-obj', image: stand, alt: product.title -%}</div>{%- endif -%}
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-close{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    <div class="ss2-bandwrap ss2-gt ss2-rv{% if s.cutout == blank %} ss2-bandwrap--nocut{% endif %}">
+      <div class="ss2-band ss2-band--end{% if s.cutout == blank %} ss2-band--nocut{% endif %}">
+        <div class="ss2-gt__main">
+          <div class="ss2-gt__text">
+            {%- render 'ss2-heading', text: s.heading, tag: 'h3', class: '' -%}
+            {%- if s.text != blank -%}<p>{{ s.text | escape }}</p>{%- endif -%}
+          </div>
+          <div class="ss2-gt__buy">
+            {%- comment -%} Not a cart form: the button adds through the buy box, the page's one cart form, so whatever a store's apps put there goes with it. {%- endcomment -%}
+            <div class="ss2-gt__form">
+              <button class="ss2-cta ss2-cta--light" type="button" data-ss2-relay data-variant="{{ variant.id }}"{%- if product.requires_selling_plan %} data-plan="{{ product.selling_plan_groups.first.selling_plans.first.id }}"{%- endif -%}{% unless variant.available %} disabled{% endunless %}><span class="ss2-cta__in">{%- render 'ss2-icon', set: iset, name: 'bag', size: 17 -%}<span data-ss2-relay-label>{{ s.button_label | escape }}</span>{%- if s.price_in_button -%}<i></i><span data-ss2-price>{{ variant.price | money }}</span>{%- endif -%}</span></button>
+            </div>
+            {%- if s.under_button != blank -%}<span>{{ s.under_button | escape }}</span>{%- endif -%}
+          </div>
+        </div>
+        {%- if section.blocks.size > 0 -%}
+          <div class="ss2-band__foot">{%- for block in section.blocks -%}<span {{ block.shopify_attributes }}>{%- render 'ss2-icon', set: iset, name: 'check', size: 13 -%}{{ block.settings.text | escape }}</span>{%- endfor -%}</div>
+        {%- endif -%}
+      </div>
+      {%- if s.cutout != blank -%}{%- render 'ss2-image', image: s.cutout, alt: '', class: 'ss2-band__cut', width: 600, sizes: '248px' -%}{%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

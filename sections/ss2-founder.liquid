@@ -1,0 +1,73 @@
+{% schema %}
+{
+  "name": "AI founder story",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Why we made it", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "greeting", "label": "Greeting"},
+    {"type": "richtext", "id": "body", "label": "Letter", "default": "<p>Tell how it started, in three short paragraphs.</p>"},
+    {"type": "text", "id": "sign_off", "label": "Sign-off"},
+    {"type": "text", "id": "name", "label": "Name", "default": "Name"},
+    {"type": "text", "id": "role", "label": "Role"},
+    {"type": "image_picker", "id": "image", "label": "Photo"},
+    {"type": "text", "id": "image_alt", "label": "What the photo shows"}
+  ],
+  "presets": [{"name": "AI founder story"}],
+  "enabled_on": {"templates": ["product", "index", "page"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Founder story: a short letter beside a photo, signed in one stroke that writes itself once. {%- endcomment -%}
+{%- assign s = section.settings -%}
+
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <div class="ss2-st-letter ss2-rv">
+      {%- comment -%} The photo once more, tiny and blown up, under the whole card. The glass sheet has the photo's light under all of it. {%- endcomment -%}
+      {%- if s.image != blank -%}<img class="ss2-st-glow" src="{{ s.image | image_url: width: 96 }}" alt="" aria-hidden="true" loading="lazy">{%- endif -%}
+      <figure class="ss2-st-letter__photo" data-ss2-st-scene>{%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-st-shot', width: 1400 -%}</figure>
+      <div class="ss2-st-letter__sheet ss2-st-glass">
+        {%- render 'ss2-st-head', heading: s.heading -%}
+        {%- if s.greeting != blank -%}<p class="ss2-st-letter__hi">{{ s.greeting | escape }}</p>{%- endif -%}
+        <div class="ss2-rte ss2-st-letter__body">{{ s.body }}</div>
+        <div class="ss2-letter__bye ss2-st-letter__bye ss2-rv">
+          {%- if s.sign_off != blank -%}<span>{{ s.sign_off | escape }}</span>{%- endif -%}
+          <svg class="ss2-sign" viewBox="0 0 176 72" role="img" aria-label="{{ s.name | escape }}"><path pathLength="1" d="M10 45C19 41 33 23 37 10C39 4 32 3 29 9C24 19 40 28 37 40C35 49 23 52 16 47C12 44 15 39 21 41C31 45 44 42 50 31C49 38 47 46 52 46C57 46 62 36 67 31C60 29 56 38 59 43C62 47 68 40 70 32C70 44 69 58 62 64C57 68 54 62 60 56C66 50 77 46 83 33C82 39 81 44 81 46C83 38 89 30 93 33C96 36 92 45 97 46C102 46 107 40 111 36C115 32 111 27 107 32C102 39 107 47 115 45C128 42 146 30 166 26"/></svg>
+          <span><b>{{ s.name | escape }}</b>{{ s.role | escape }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    <div class="ss2-letter ss2-rv">
+      <div class="ss2-letter__text">
+        {%- if s.kicker != blank -%}<span class="ss2-kicker">{{ s.kicker | escape }}</span>{%- endif -%}
+        {%- render 'ss2-heading', text: s.heading, tag: 'h2', class: 'ss2-h2' -%}
+        {%- if s.greeting != blank -%}<p class="ss2-letter__hi">{{ s.greeting | escape }}</p>{%- endif -%}
+        <div class="ss2-letter__body">{{ s.body }}</div>
+        <div class="ss2-letter__bye ss2-rv">
+          {%- if s.sign_off != blank -%}<span>{{ s.sign_off | escape }}</span>{%- endif -%}
+          <svg class="ss2-sign" viewBox="0 0 176 72" role="img" aria-label="{{ s.name | escape }}"><path pathLength="1" d="M10 45C19 41 33 23 37 10C39 4 32 3 29 9C24 19 40 28 37 40C35 49 23 52 16 47C12 44 15 39 21 41C31 45 44 42 50 31C49 38 47 46 52 46C57 46 62 36 67 31C60 29 56 38 59 43C62 47 68 40 70 32C70 44 69 58 62 64C57 68 54 62 60 56C66 50 77 46 83 33C82 39 81 44 81 46C83 38 89 30 93 33C96 36 92 45 97 46C102 46 107 40 111 36C115 32 111 27 107 32C102 39 107 47 115 45C128 42 146 30 166 26"/></svg>
+          <span><b>{{ s.name | escape }}</b>{{ s.role | escape }}</span>
+        </div>
+      </div>
+      <figure class="ss2-letter__photo">{%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-letter__img', width: 1000 -%}</figure>
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

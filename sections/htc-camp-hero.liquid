@@ -1,0 +1,113 @@
+{%- liquid
+  assign p = 'htc.camp.' | append: section.settings.preset
+  assign k = p | append: '_h'
+  assign heading = k | t
+  assign k = p | append: '_p'
+  assign text = k | t
+  assign k = p | append: '_b1'
+  assign cta1 = k | t
+  assign k = p | append: '_b2'
+  assign cta2 = k | t
+  if section.settings.heading != blank
+    assign heading = section.settings.heading
+  endif
+  if section.settings.text != blank
+    assign text = section.settings.text
+  endif
+  if section.settings.button_1 != blank
+    assign cta1 = section.settings.button_1
+  endif
+  if section.settings.button_2 != blank
+    assign cta2 = section.settings.button_2
+  endif
+  assign img = section.settings.image
+  assign img_m = section.settings.image_mobile | default: img
+  assign first = false
+  if section.index == 1
+    assign first = true
+  endif
+  assign mp4 = ''
+  assign mp4_h = 0
+  for s in section.settings.video.sources
+    if s.mime_type == 'video/mp4' and s.height > mp4_h
+      assign mp4 = s.url
+      assign mp4_h = s.height
+    endif
+  endfor
+-%}
+<section class="camp{% unless first %} camp--mid{% endunless %}{% if first and section.settings.full %} camp--full{% endif %}" aria-labelledby="Camp-{{ section.id }}" style="--pos: {{ section.settings.focus }}%; --posx: {{ section.settings.focus_x }}%">
+  <div class="camp__media">
+    {%- if img != blank -%}
+      <picture>
+        <source media="(max-width: 759px)" srcset="{{ img_m | image_url: width: 600 }} 600w, {{ img_m | image_url: width: 900 }} 900w, {{ img_m | image_url: width: 1300 }} 1300w" sizes="100vw">
+        {%- if first -%}
+          {{ img | image_url: width: 2880 | image_tag: widths: '1200, 1600, 2000, 2400, 2880', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: img.alt }}
+        {%- else -%}
+          {{ img | image_url: width: 2880 | image_tag: widths: '1200, 1600, 2000, 2400, 2880', sizes: '100vw', loading: 'lazy', alt: img.alt }}
+        {%- endif -%}
+      </picture>
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag }}
+    {%- endif -%}
+    {%- if mp4 != blank -%}<video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" data-camp-src="{{ mp4 }}"></video>{%- endif -%}
+  </div>
+  <div class="camp__copy">
+    <{% if first %}h1{% else %}h2{% endif %} class="camp__title" id="Camp-{{ section.id }}">{{ heading | escape_once | newline_to_br }}</{% if first %}h1{% else %}h2{% endif %}>
+    <p class="camp__text">{{ text | escape_once }}</p>
+    <div class="camp__btns">
+      <a class="camp__btn camp__btn--solid" href="{{ section.settings.link_1 | default: routes.all_products_collection_url }}">{{ cta1 | escape_once }}</a>
+      {%- if section.settings.link_2 != blank -%}<a class="camp__btn" href="{{ section.settings.link_2 }}">{{ cta2 | escape_once }}</a>{%- endif -%}
+    </div>
+  </div>
+  {%- if mp4 != blank -%}
+    <button type="button" class="camp__pause" hidden data-camp-pause data-pause="{{ 'htc.camp.pause' | t | escape }}" data-play="{{ 'htc.camp.play' | t | escape }}" aria-label="{{ 'htc.camp.pause' | t | escape }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M9 6l9 6-9 6z"/></svg></button>
+  {%- endif -%}
+</section>
+{%- if mp4 != blank -%}
+<script>
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    var video = root.querySelector('video'), btn = root.querySelector('[data-camp-pause]');
+    var wide = window.matchMedia('(min-width: 760px)');
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+    if (calm || !('IntersectionObserver' in window)) return;
+    var stopped = false, seen = false;
+    function run() {
+      if (!wide.matches || stopped || !seen) { video.pause(); return; }
+      if (!video.src) video.src = video.dataset.campSrc;
+      var p = video.play();
+      if (p) p.catch(function () {});
+    }
+    video.addEventListener('playing', function () { root.classList.add('is-playing'); btn.hidden = false; });
+    btn.addEventListener('click', function () {
+      stopped = !stopped;
+      root.classList.toggle('is-stopped', stopped);
+      btn.setAttribute('aria-label', stopped ? btn.dataset.play : btn.dataset.pause);
+      run();
+    });
+    new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; run(); }, { rootMargin: '200px' }).observe(root);
+    wide.addEventListener('change', run);
+  })();
+</script>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Kampagne mit Video",
+  "settings": [
+    {"type": "video", "id": "video", "label": "Video (ab Tablet-Größe)"},
+    {"type": "image_picker", "id": "image", "label": "Bild Desktop"},
+    {"type": "image_picker", "id": "image_mobile", "label": "Bild Handy"},
+    {"type": "range", "id": "focus", "label": "Bildausschnitt oben/unten", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 30},
+    {"type": "range", "id": "focus_x", "label": "Bildausschnitt links/rechts (Vollbild)", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50},
+    {"type": "checkbox", "id": "full", "label": "Vollbild mit schwebendem Menü", "info": "Wirkt nur als erster Abschnitt der Startseite.", "default": false},
+    {"type": "select", "id": "preset", "label": "Standardtext", "default": "hero", "options": [{"value": "hero", "label": "Hoodie"}, {"value": "locker", "label": "Umkleide"}]},
+    {"type": "textarea", "id": "heading", "label": "Eigene Überschrift"},
+    {"type": "textarea", "id": "text", "label": "Eigener Text"},
+    {"type": "text", "id": "button_1", "label": "Knopf 1"},
+    {"type": "url", "id": "link_1", "label": "Link 1"},
+    {"type": "text", "id": "button_2", "label": "Knopf 2"},
+    {"type": "url", "id": "link_2", "label": "Link 2"}
+  ],
+  "presets": [{"name": "Kampagne mit Video"}]
+}
+{% endschema %}

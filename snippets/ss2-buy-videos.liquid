@@ -1,0 +1,31 @@
+{%- comment -%}
+  Buyers on film: a row of tall clips that scrolls sideways, with arrows (the shared ss2.js slider).
+  A clip plays in place on its button. Only clips with a still draw, so a page with no videos shows nothing.
+  Accepts: videos (the buy box's video blocks), title, play_label, previous_label, next_label.
+{%- endcomment -%}
+{%- assign clips = 0 -%}
+{%- for block in videos limit: 5 -%}{%- if block.settings.image != blank -%}{%- assign clips = clips | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if clips > 0 -%}
+  <div class="ss2-bx-videos" data-ss2-slider>
+    <div class="ss2-bx-videos__head">
+      {%- if title != blank -%}<h3 class="ss2-bx-videos__title">{{ title | escape }}</h3>{%- endif -%}
+      {%- if clips > 1 -%}
+        <span class="ss2-bx-videos__nav" data-ss2-slide-nav>
+          <button class="ss2-bx-videos__step" type="button" data-ss2-slide-by="-1" aria-label="{{ previous_label | default: '‹' | escape }}">{%- render 'ss2-icon', set: iset, name: 'left', size: 11 -%}</button>
+          <button class="ss2-bx-videos__step" type="button" data-ss2-slide-by="1" aria-label="{{ next_label | default: '›' | escape }}">{%- render 'ss2-icon', set: iset, name: 'right', size: 11 -%}</button>
+        </span>
+      {%- endif -%}
+    </div>
+    <div class="ss2-bx-videos__track" data-ss2-track>
+      {%- for block in videos limit: 5 -%}
+        {%- assign v = block.settings -%}
+        {%- if v.image == blank -%}{%- continue -%}{%- endif -%}
+        <figure class="ss2-bx-clip"{% if v.video_url != blank %} data-ss2-film data-src="{{ v.video_url | escape }}"{% endif %} {{ block.shopify_attributes }}>
+          {%- render 'ss2-image', image: v.image, alt: v.alt, class: 'ss2-bx-clip__img', width: 480, sizes: '(min-width: 900px) 11vw, 40vw' -%}
+          {%- if v.video_url != blank -%}<button class="ss2-play ss2-bx-clip__play" type="button" aria-label="{{ play_label | default: '▶' | escape }}">{%- render 'ss2-icon', set: iset, name: 'play', size: 14 -%}</button>{%- endif -%}
+          {%- if v.label != blank -%}<figcaption>{{ v.label | escape }}</figcaption>{%- endif -%}
+        </figure>
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}

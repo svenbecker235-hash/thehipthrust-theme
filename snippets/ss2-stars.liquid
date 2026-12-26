@@ -1,0 +1,11 @@
+{%- comment -%}
+  Five stars. Accepts: rating (0 to 5, may have a decimal; filled to match), size (px, star height, default 14), label.
+{%- endcomment -%}
+{%- liquid
+  assign size = size | default: 14 | plus: 0
+  assign width = size | times: 74 | divided_by: 14
+  assign rating = rating | default: 5 | append: '' | replace: ',', '.' | plus: 0
+  assign fill = rating | times: 20 | at_most: 100 | at_least: 0
+-%}
+{%- capture row -%}<svg width="{{ width }}" height="{{ size }}" viewBox="0 0 74 14" aria-hidden="true"><path d="M7 1.2l1.75 3.6l3.95 .55l-2.85 2.75l.68 3.9l-3.53 -1.85l-3.53 1.85l.68 -3.9l-2.85 -2.75l3.95 -.55zM22 1.2l1.75 3.6l3.95 .55l-2.85 2.75l.68 3.9l-3.53 -1.85l-3.53 1.85l.68 -3.9l-2.85 -2.75l3.95 -.55zM37 1.2l1.75 3.6l3.95 .55l-2.85 2.75l.68 3.9l-3.53 -1.85l-3.53 1.85l.68 -3.9l-2.85 -2.75l3.95 -.55zM52 1.2l1.75 3.6l3.95 .55l-2.85 2.75l.68 3.9l-3.53 -1.85l-3.53 1.85l.68 -3.9l-2.85 -2.75l3.95 -.55zM67 1.2l1.75 3.6l3.95 .55l-2.85 2.75l.68 3.9l-3.53 -1.85l-3.53 1.85l.68 -3.9l-2.85 -2.75l3.95 -.55z" fill="currentColor"/></svg>{%- endcapture -%}
+<span class="ss2-rating" role="img" aria-label="{{ label | default: rating | escape }}">{{ row }}<span class="ss2-rating__on" style="width: {{ fill }}%">{{ row }}</span></span>

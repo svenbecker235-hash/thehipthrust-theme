@@ -1,0 +1,10 @@
+{%- comment -%}
+  The top of a section in the studio look: the heading and one line of text. A few sections pass a small label
+  to go over the heading, where it says something the heading does not: most pass none, so a page is not one
+  label, heading and line after another.
+  The heading rises word by word (ss2-studio.js), so it sits inside a block that arrives (.ss2-rv).
+  Accepts: kicker, heading, text.
+{%- endcomment -%}
+{%- if kicker != blank -%}<p class="ss2-st-over">{{ kicker | escape }}</p>{%- endif -%}
+{%- if heading != blank -%}{%- render 'ss2-heading', text: heading, tag: 'h2', class: 'ss2-h2 ss2-st-h' -%}{%- endif -%}
+{%- if text != blank -%}<p class="ss2-st-lede">{{ text | escape }}</p>{%- endif -%}

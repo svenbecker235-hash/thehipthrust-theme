@@ -1,0 +1,1101 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "nachtform-main-product",
+      "blocks": {
+        "0395c10a4309b1b6": {
+          "type": "shopify://apps/section-store/blocks/block-product-info-wrapper/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "auto_detect_product_info_container": true,
+            "product_info_container_selector": "",
+            "use_on_mobile": true,
+            "use_header": false,
+            "header_font_size": 16,
+            "header_bg_color": "#A3132F",
+            "header_text_color": "#FFF5E9",
+            "header_text_align": "center",
+            "header_text": "",
+            "border_style": "solid",
+            "border_width": 0.5,
+            "border_color": "#E0CFC7",
+            "border_radius": 20,
+            "background_color": "#FFF5E9",
+            "shadow": "none",
+            "padding_top": 14,
+            "padding_bottom": 20,
+            "padding_left": 18,
+            "padding_right": 18,
+            "section_background_color": "#F3E8DC"
+          }
+        },
+        "fad0021b20fc239f": {
+          "type": "shopify://apps/section-store/blocks/block-badge/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "first_icon": "none",
+            "first_title": "Club favorite",
+            "first_bg_color": "#F3E8DC",
+            "first_background_gradient": "",
+            "first_title_color": "#A3132F",
+            "second_icon": "none",
+            "second_title": "Gym to street",
+            "second_bg_color": "#F3E8DC",
+            "second_background_gradient": "",
+            "second_title_color": "#3A0A14",
+            "third_icon": "none",
+            "third_title": "",
+            "third_bg_color": "#F3E8DC",
+            "third_background_gradient": "",
+            "third_title_color": "#A3132F",
+            "title_size": 11,
+            "icon_size": 0,
+            "font_weight": "600",
+            "effect": "none",
+            "card_border": "solid",
+            "card_border_width": 0.5,
+            "card_border_color": "#E0CFC7",
+            "card_radius": 50,
+            "card_align": "left",
+            "background_gradient": "",
+            "padding_vertical": 0,
+            "padding_sides": 0,
+            "card_padding_horizontal": 12,
+            "card_padding_vertical": 5
+          }
+        },
+        "b62e8e436d34f646": {
+          "type": "shopify://apps/section-store/blocks/block-review-summary/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "star_style": "sharp",
+            "stars_count": 4.5,
+            "stars_size": 13,
+            "stars_gap": 2,
+            "stars_color": "#A3132F",
+            "stars_bg_color": "#E0CFC7",
+            "stars_bg_half_color": "#EDD0D5",
+            "avatars_position": "none",
+            "avatars_size": 20,
+            "avatars_animate": false,
+            "first_text": "<p>&nbsp;</p>",
+            "first_text_size": 12,
+            "first_text_color": "#3A0A14",
+            "second_text": "<p><strong>4.5</strong> 379 verified reviews</p>",
+            "second_text_size": 12,
+            "second_text_color": "#3A0A14",
+            "border": "none",
+            "border_thickness": 1.0,
+            "border_color": "#E0CFC7",
+            "radius": 0,
+            "background": "",
+            "background_gradient": "",
+            "effect": "none",
+            "block_padding_top": 0,
+            "block_padding_bottom": 0,
+            "padding_vertical": 6,
+            "padding_horizontal": 0
+          }
+        },
+        "3926a03182d35676": {
+          "type": "shopify://apps/section-store/blocks/block-benefits-boxes-2/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "cards_design": "boxed",
+            "cards_row": "2",
+            "card_align": "left",
+            "first_icon": "heart_outline",
+            "first_custom_icon": "shopify://shop_images/ai-block-benefits-boxes-2-first-custom-icon-1.png",
+            "first_title": "Soft on skin",
+            "first_sub_title": "All-day comfort",
+            "second_icon": "rocket_outline",
+            "second_custom_icon": "shopify://shop_images/ai-block-benefits-boxes-2-second-custom-icon-2.png",
+            "second_title": "Move freely",
+            "second_sub_title": "Session-ready cuts",
+            "third_icon": "star_sparkle_outline",
+            "third_custom_icon": "shopify://shop_images/ai-block-benefits-boxes-2-third-custom-icon-3.png",
+            "third_title": "Club graphics",
+            "third_sub_title": "Wear the identity",
+            "fourth_icon": "store_outline",
+            "fourth_custom_icon": "shopify://shop_images/ai-block-benefits-boxes-2-fourth-custom-icon-4.png",
+            "fourth_title": "Off-duty easy",
+            "fourth_sub_title": "Coffee after lifting",
+            "all_size": 14,
+            "all_color": "#3A0A14",
+            "font_weight": "400",
+            "border": "none",
+            "border_thickness": 1.0,
+            "border_color": "#E0CFC7",
+            "radius": 8,
+            "cards_bg_color": "#FFF5E9",
+            "padding_vertical": 8,
+            "padding_horizontal": 0
+          }
+        },
+        "2356fa485e1de2d6": {
+          "type": "shopify://apps/section-store/blocks/block-atc-style/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "background_color": "#A3132F",
+            "text_color": "#FFF5E9",
+            "hover_background_color": "#6B0F22",
+            "hover_text_color": "#FFF5E9",
+            "font_size": 0,
+            "font_weight": "default",
+            "border_style": "solid",
+            "border_width": 1.0,
+            "border_color": "#A3132F",
+            "border_radius": 0,
+            "background_effect": "none",
+            "gradient_color_end": "#FFF5E9",
+            "hover_effect": "none",
+            "animation": "none",
+            "button_icon": "arrow_right",
+            "use_custom_text": false,
+            "button_text": "Add to cart",
+            "show_price": true,
+            "round_price": false,
+            "compare_at_price_color": "#3A0A14"
+          }
+        },
+        "c6c300f9b5028c92": {
+          "type": "shopify://apps/section-store/blocks/block-banner/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "gap": 8,
+            "text_align": "left",
+            "use_image": true,
+            "icon": "none",
+            "custom_image": "shopify://shop_images/ai-block-banner-custom-image-5.png",
+            "image_size": 20,
+            "image_position": "left",
+            "icon_color": "#A3132F",
+            "title_text": "<p>Check <strong>Find your fit</strong> before you order</p>",
+            "title_size": 12,
+            "title_color": "#3A0A14",
+            "body_text": "",
+            "body_size": 11,
+            "body_color": "#3A0A14",
+            "border": "none",
+            "border_thickness": 1.0,
+            "border_color": "#E0CFC7",
+            "radius": 8,
+            "background": "#FFF5E9",
+            "background_gradient": "",
+            "shadow": "none",
+            "padding_vertical": 10,
+            "padding_horizontal": 12
+          }
+        },
+        "fc5211e3e7dde448": {
+          "type": "shopify://apps/section-store/blocks/block-comments/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
+          "settings": {
+            "content_alignment": "top",
+            "comment_verified_badge_position": "none",
+            "verified_badge_color": "#A3132F",
+            "verified_badge_text": "",
+            "slide_style": "none",
+            "autoplay": 6,
+            "comment_avatar_1": "shopify://shop_images/ai-block-comments-comment-avatar-1-6.jpg",
+            "comment_name_1": "Kathrin Lehmann",
+            "comment_1": "Lived in this after training — still looked like I meant it at coffee.",
+            "comment_avatar_2": "shopify://shop_images/ai-block-comments-comment-avatar-2-7.jpg",
+            "comment_name_2": "Felix Fischer",
+            "comment_2": "Club print is clean, cut feels easy under a jacket and in the gym.",
+            "comment_avatar_3": "shopify://shop_images/ai-block-comments-comment-avatar-3-8.jpg",
+            "comment_name_3": "Nadja Bauer",
+            "comment_3": "Soft enough for rest days, structured enough for a session.",
+            "avatar_border_radius": 8,
+            "avatar_size": 50,
+            "author_font_size": 13,
+            "author_font_weight": 500,
+            "author_font_color": "#3A0A14",
+            "star_style": "sharp",
+            "star_color": "#A3132F",
+            "star_size": 13,
+            "item_border_style": "none",
+            "item_border_color": "#E0CFC7",
+            "item_border_radius": 8,
+            "item_bg_color": "#FFF5E9",
+            "effect": "none",
+            "item_padding_vertical": 10,
+            "item_padding_horizontal": 12
+          }
+        }
+      },
+      "block_order": [
+        "3926a03182d35676",
+        "0395c10a4309b1b6",
+        "fad0021b20fc239f",
+        "b62e8e436d34f646",
+        "2356fa485e1de2d6",
+        "c6c300f9b5028c92",
+        "fc5211e3e7dde448"
+      ],
+      "custom_css": [
+        "/*section-store-clean-bg*/{background:#F3E8DC!important;padding-top:36px;padding-bottom:36px;}",
+        "/*section-store-app-gap*/.shopify-app-block{margin-top:18px;margin-bottom:18px}"
+      ],
+      "settings": {
+        "shipping_link_label": "Versandkosten",
+        "set_discounts_live": true
+      }
+    },
+    "ss-scrolling-features-1": {
+      "type": "ss-scrolling-features",
+      "blocks": {
+        "ss-1-item-1": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/pdp-image-23228c32.png",
+            "icon": "none",
+            "text": "Club graphics",
+            "icon_color": "#A3132F",
+            "text_color": "#3A0A14"
+          }
+        },
+        "ss-1-item-2": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/pdp-image-4a60097f.png",
+            "icon": "none",
+            "text": "Gym-ready cuts",
+            "icon_color": "#A3132F",
+            "text_color": "#3A0A14"
+          }
+        },
+        "ss-1-item-3": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/pdp-image-69b946b6.png",
+            "icon": "none",
+            "text": "Off-duty ease",
+            "icon_color": "#A3132F",
+            "text_color": "#3A0A14"
+          }
+        },
+        "ss-1-item-4": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/pdp-image-422a0587.png",
+            "icon": "none",
+            "text": "One wardrobe",
+            "icon_color": "#A3132F",
+            "text_color": "#3A0A14"
+          }
+        }
+      },
+      "block_order": [
+        "ss-1-item-1",
+        "ss-1-item-2",
+        "ss-1-item-3",
+        "ss-1-item-4"
+      ],
+      "custom_css": [
+        "@media(max-width:1023px){[class*=\"section-\"][class*=\"-settings\"]{padding-top:36px;padding-bottom:36px;}}"
+      ],
+      "settings": {
+        "scroll_on_desktop": true,
+        "scroll_speed": 30,
+        "scroll_speed_mobile": 15,
+        "scroll_direction": "left",
+        "scroll_pause": true,
+        "items_gap": 100,
+        "items_gap_mobile": 50,
+        "border_bottom": false,
+        "border_top": false,
+        "text_custom": false,
+        "text_font": "josefin_sans_n4",
+        "text_size": 12,
+        "text_size_mobile": 12,
+        "text_height": 140,
+        "icon_size": 42,
+        "icon_margin": 16,
+        "background-color": "#F3E8DC",
+        "border_color": "#E0CFC7",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "ss-feature-54-2": {
+      "type": "ss-feature-54",
+      "blocks": {
+        "ss-2-heading-1": {
+          "type": "heading",
+          "settings": {
+            "heading": "<h2>From session to street</h2>",
+            "heading_custom": false,
+            "heading_font": "josefin_sans_n4",
+            "heading_accent_font": "playfair_n4",
+            "heading_size": 24,
+            "heading_size_mobile": 22,
+            "heading_advanced": false,
+            "heading_height": 110,
+            "heading_mt": 0,
+            "heading_mt_mobile": 0,
+            "heading_color": "#3A0A14"
+          }
+        },
+        "ss-2-text-2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Train in it, then keep it on. Club graphics and easy cuts mean no costume change between your session and what's next.</p>",
+            "text_custom": false,
+            "text_font": "josefin_sans_n4",
+            "text_size": 14,
+            "text_size_mobile": 13,
+            "text_advanced": false,
+            "text_height": 150,
+            "text_mt": 12,
+            "text_mt_mobile": 12,
+            "text_color": "#3A0A14"
+          }
+        },
+        "ss-2-button-3": {
+          "type": "button",
+          "settings": {
+            "button": "Find your fit",
+            "new_tab": false,
+            "button_style": "non_outline",
+            "button_custom": false,
+            "button_font": "josefin_sans_n4",
+            "button_size": 14,
+            "button_size_mobile": 14,
+            "button_advanced": false,
+            "button_height": 100,
+            "button_padding_horizontal": 40,
+            "button_padding_horizontal_mobile": 32,
+            "button_padding_vertical": 20,
+            "button_padding_vertical_mobile": 20,
+            "button_radius": 0,
+            "button_border_thickness": 2,
+            "button_mt": 30,
+            "button_mt_mobile": 30,
+            "button_custom_styling": false,
+            "button_color": "#FFF5E9",
+            "button_hover_color": "#FFF5E9",
+            "button_bg_color": "#A3132F",
+            "button_bg_hover_color": "#6B0F22",
+            "button_border_color": "#A3132F",
+            "button_border_hover_color": "#A3132F",
+            "button_shadow_color": "#FFF5E9"
+          }
+        },
+        "ss-2-feature-4": {
+          "type": "feature",
+          "settings": {
+            "icon": "bolt",
+            "title": "Wear the club",
+            "text": "<p>Club graphics that show where you train.</p>",
+            "hide_mobile": false
+          }
+        },
+        "ss-2-feature-5": {
+          "type": "feature",
+          "settings": {
+            "icon": "pin_tack",
+            "title": "Made to move",
+            "text": "<p>Cuts made for the gym.</p>",
+            "hide_mobile": false
+          }
+        },
+        "ss-2-feature-6": {
+          "type": "feature",
+          "settings": {
+            "icon": "face_smile_2",
+            "title": "Easy after",
+            "text": "<p>Easy, off-duty comfort for the rest of your day.</p>",
+            "hide_mobile": false
+          }
+        }
+      },
+      "block_order": [
+        "ss-2-heading-1",
+        "ss-2-text-2",
+        "ss-2-button-3",
+        "ss-2-feature-4",
+        "ss-2-feature-5",
+        "ss-2-feature-6"
+      ],
+      "custom_css": [
+        "@media(max-width:1023px){[class*=\"section-\"][class*=\"-settings\"]{padding-top:36px;padding-bottom:36px;}}"
+      ],
+      "settings": {
+        "layout": "image_content",
+        "layout_mobile": "image_content",
+        "image_width": 45,
+        "layout_gap": 60,
+        "layout_gap_mobile": 32,
+        "content_vertical_align": "center",
+        "image": "shopify://shop_images/pdp-image-4258af74.png",
+        "image_ratio": "original",
+        "image_ratio_mobile": "original",
+        "image_radius": 0,
+        "image_border_thickness": 0,
+        "features_advanced": false,
+        "features_mt": 30,
+        "features_mt_mobile": 30,
+        "features_horizontal": 0,
+        "features_horizontal_mobile": 0,
+        "features_padding_vertical": 24,
+        "features_padding_vertical_mobile": 18,
+        "features_padding_horizontal": 24,
+        "features_padding_horizontal_mobile": 18,
+        "features_radius": 0,
+        "features_border_thickness": 0,
+        "liquid_glass": false,
+        "feature_advanced": false,
+        "feature_gap": 10,
+        "feature_gap_mobile": 10,
+        "feature_mt": 34,
+        "feature_mt_mobile": 20,
+        "feature_icon_size": 28,
+        "feature_icon_size_mobile": 24,
+        "feature_title_custom": false,
+        "feature_title_font": "josefin_sans_n4",
+        "feature_title_size": 16,
+        "feature_title_size_mobile": 15,
+        "feature_title_height": 130,
+        "feature_text_custom": false,
+        "feature_text_font": "josefin_sans_n4",
+        "feature_text_size": 14,
+        "feature_text_size_mobile": 13,
+        "feature_text_height": 150,
+        "features_background_style": "gradient",
+        "features_bg_color": "#FFF5E9",
+        "features_bg_gradient": "linear-gradient(160deg, #FFFAF4 0%, #F7ECE0 100%)",
+        "features_border_color": "#E0CFC7",
+        "feature_icon_color": "#A3132F",
+        "feature_title_color": "#3A0A14",
+        "feature_text_color": "#3A0A14",
+        "image_border_color": "#E0CFC7",
+        "background_style": "gradient",
+        "background_color": "#F3E8DC",
+        "background_gradient": "linear-gradient(180deg, #F3E8DC 0%, #FFF5E9 100%)",
+        "border_color": "#E0CFC7",
+        "margin_top": 0,
+        "margin_bottom": 0,
+        "margin_horizontal": 0,
+        "margin_horizontal_mobile": 0.0,
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_horizontal": 5,
+        "padding_horizontal_mobile": 1.5,
+        "width": "page",
+        "content_width": 1200,
+        "border_thickness": 0,
+        "section_radius": 0
+      }
+    },
+    "ss-testimonial-8-3": {
+      "type": "ss-testimonial-8",
+      "blocks": {
+        "ss-3-testimonials-1": {
+          "type": "testimonials",
+          "settings": {
+            "stars_count": 5.0,
+            "heading": "Soft enough for all day",
+            "text": "I used to change before leaving the gym. For three months I have been walking out in club pieces and going straight to brunch. The cotton stays comfortable on the tram. Wish the print on my first wash had sat a little flatter, still wearing it weekly.",
+            "author_date": "Monika K."
+          }
+        },
+        "ss-3-testimonials-2": {
+          "type": "testimonials",
+          "settings": {
+            "stars_count": 5.0,
+            "heading": "Graphics that read on the street",
+            "text": "Bought for hip-thrust days, kept it on for errands. Friends clock the club lettering before they clock that I just trained. I had a plain black tee rotation before this. Six weeks in and it is my default after evening sessions.",
+            "author_date": "Nils S."
+          }
+        },
+        "ss-3-testimonials-3": {
+          "type": "testimonials",
+          "settings": {
+            "stars_count": 4.0,
+            "heading": "Works with high-waist kits",
+            "text": "I layer crop lengths over lifting shorts then keep the same top for coffee. Fit took one check of the size chart. I had been buying random gym tanks that looked odd outside. This sits better with everyday trousers. Sleeves run a touch snug on me.",
+            "author_date": "Britta W."
+          }
+        },
+        "ss-3-testimonials-4": {
+          "type": "testimonials",
+          "settings": {
+            "stars_count": 5.0,
+            "heading": "Hoodie after late sessions",
+            "text": "Winter commute used to mean a random zip-up over sweaty kit. Now I throw the hoodie on and go. Had it two months, wear it to the gym and to the office kitchen. Heavy enough to feel finished, not like leftover training gear.",
+            "author_date": "Jörg B."
+          }
+        },
+        "ss-3-testimonials-5": {
+          "type": "testimonials",
+          "settings": {
+            "stars_count": 5.0,
+            "heading": "Club feel without a uniform",
+            "text": "I wanted pieces that look like they belong together without matching sets. Mix crop, longsleeve and joggers through the week. Used to keep gym clothes in a separate drawer. Now they live with the rest of my closet and I still feel like I am in the club.",
+            "author_date": "Maren M."
+          }
+        }
+      },
+      "block_order": [
+        "ss-3-testimonials-1",
+        "ss-3-testimonials-2",
+        "ss-3-testimonials-3",
+        "ss-3-testimonials-4",
+        "ss-3-testimonials-5"
+      ],
+      "custom_css": [
+        "@media(max-width:1023px){[class*=\"section-\"][class*=\"-settings\"]{padding-top:36px;padding-bottom:36px;}}"
+      ],
+      "settings": {
+        "heading": "Straight from the club",
+        "heading_custom": false,
+        "heading_font": "josefin_sans_n4",
+        "heading_size": 24,
+        "heading_size_mobile": 22,
+        "heading_height": 110,
+        "content_align": "center",
+        "rating_text_hide": false,
+        "rating_text": "Praised for comfort and club graphics",
+        "rating_text_custom": false,
+        "rating_text_font": "josefin_sans_n4",
+        "rating_text_size": 14,
+        "rating_text_size_mobile": 13,
+        "rating_text_height": 130,
+        "rating_text_mt": 16,
+        "rating_hide": false,
+        "rating": 4.5,
+        "stars_count": 4.5,
+        "stars_size": 24,
+        "stars_size_mobile": 20,
+        "stars_gap": 5,
+        "text": "<p>Members on comfort, graphics and wearing it out.</p>",
+        "text_right_image": "",
+        "text_custom": false,
+        "text_font": "josefin_sans_n4",
+        "text_size": 14,
+        "text_size_mobile": 13,
+        "text_advanced": false,
+        "text_height": 140,
+        "text_mt": 16,
+        "slider_width": 80,
+        "slider_view": 3,
+        "slider_view_mobile": 1.2,
+        "slider_advanced": false,
+        "slider_gap": 20,
+        "slider_gap_mobile": 20,
+        "slider_mt": 36,
+        "card_advanced": false,
+        "card_padding_vertical": 32,
+        "card_padding_vertical_mobile": 24,
+        "card_padding_horizontal": 40,
+        "card_padding_horizontal_mobile": 24,
+        "card_radius": 0,
+        "card_border_thickness": 1,
+        "card_shadow": true,
+        "card_heading_custom": false,
+        "card_heading_font": "josefin_sans_n4",
+        "card_heading_size": 16,
+        "card_heading_size_mobile": 15,
+        "card_heading_advanced": false,
+        "card_heading_height": 130,
+        "card_heading_mt": 16,
+        "card_text_custom": false,
+        "card_text_font": "josefin_sans_n4",
+        "card_text_size": 14,
+        "card_text_size_mobile": 13,
+        "card_text_advanced": false,
+        "card_text_height": 150,
+        "card_text_mt": 16,
+        "card_text_more": "Read more",
+        "card_text_less": "Read less",
+        "card_count_words": 40,
+        "card_author_date_text_custom": false,
+        "card_author_date_text_font": "josefin_sans_n4",
+        "card_author_date_text_size": 12,
+        "card_author_date_text_size_mobile": 12,
+        "card_author_date_text_advanced": false,
+        "card_author_date_text_height": 130,
+        "card_author_date_text_mt": 16,
+        "arrow_show_desktop": false,
+        "arrow_show_mobile": false,
+        "arrow_size": 40,
+        "arrow_size_mobile": 36,
+        "arrow_icon_size": 20,
+        "arrow_icon_size_mobile": 20,
+        "arrow_border_thickness": 0,
+        "dots_show_desktop": false,
+        "dots_show_mobile": false,
+        "dots_size": 10,
+        "dots_size_mobile": 10,
+        "button": "",
+        "new_tab": false,
+        "button_style": "non_outline",
+        "button_custom": false,
+        "button_font": "josefin_sans_n4",
+        "button_size": 14,
+        "button_size_mobile": 14,
+        "button_advanced": false,
+        "button_height": 100,
+        "button_padding_horizontal": 40,
+        "button_padding_horizontal_mobile": 32,
+        "button_padding_vertical": 20,
+        "button_padding_vertical_mobile": 20,
+        "button_radius": 0,
+        "button_border_thickness": 2,
+        "button_mt": 30,
+        "button_mt_mobile": 24,
+        "button_align": "center",
+        "button_custom_styling": false,
+        "button_full_width_mobile": false,
+        "button_color": "#FFF5E9",
+        "button_hover_color": "#FFF5E9",
+        "button_bg_color": "#A3132F",
+        "button_bg_hover_color": "#6B0F22",
+        "button_border_color": "#A3132F",
+        "button_border_hover_color": "#A3132F",
+        "button_shadow_color": "#FFF5E9",
+        "card_heading_color": "#3A0A14",
+        "card_text_color": "#3A0A14",
+        "card_author_date_text_color": "#3A0A14",
+        "card_bg_color": "#FFF5E9",
+        "card_border_color": "#E0CFC7",
+        "card_shadow_color": "#3A0A14",
+        "arrow_color": "#A3132F",
+        "arrow_hover_color": "#A3132F",
+        "arrow_bg_color": "#FFF5E9",
+        "arrow_bg_hover_color": "#F3E8DC",
+        "arrow_border_color": "#A3132F",
+        "arrow_border_hover_color": "#A3132F",
+        "dots_color": "#A3132F",
+        "stars_color": "#FFFFFF",
+        "stars_bg_color": "#A3132F",
+        "stars_bg_half_color": "#F3E8DC",
+        "heading_color": "#3A0A14",
+        "rating_text_color": "#3A0A14",
+        "text_color": "#3A0A14",
+        "background_style": "solid",
+        "background_color": "#FFF5E9",
+        "background_gradient": "",
+        "border_color": "#E0CFC7",
+        "margin_top": 0,
+        "margin_bottom": 0,
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_horizontal": 5.0,
+        "padding_horizontal_mobile": 1.5,
+        "width": "page",
+        "content_width": 1200,
+        "border_thickness": 0
+      }
+    },
+    "ss-stats-5-4": {
+      "type": "ss-stats-5",
+      "blocks": {
+        "ss-4-heading-1": {
+          "type": "heading",
+          "settings": {
+            "heading": "<h2>THEY COME BACK FOR THE CLUB FEEL</h2>",
+            "heading_custom": false,
+            "heading_font": "josefin_sans_n4",
+            "heading_size": 24,
+            "heading_size_mobile": 22,
+            "heading_advanced": false,
+            "heading_height": 110,
+            "heading_mt": 0,
+            "heading_mt_mobile": 0,
+            "heading_max_width": 900,
+            "heading_color": "#3A0A14",
+            "heading_accent_color_type": "solid",
+            "heading_accent_color": "#A3132F",
+            "heading_accent_gradient": ""
+          }
+        },
+        "ss-4-feature-2": {
+          "type": "feature",
+          "settings": {
+            "percent": 92,
+            "heading": "<h3>WOULD RECOMMEND</h3>",
+            "text": "<p>Members point friends to the same club wardrobe.</p>"
+          }
+        },
+        "ss-4-feature-3": {
+          "type": "feature",
+          "settings": {
+            "percent": 88,
+            "heading": "<h3>WEAR IT OFF DUTY</h3>",
+            "text": "<p>Pieces leave the gym and stay on through the day.</p>"
+          }
+        },
+        "ss-4-feature-4": {
+          "type": "feature",
+          "settings": {
+            "percent": 81,
+            "heading": "<h3>SHOP AGAIN</h3>",
+            "text": "<p>Repeat orders follow new drops and everyday staples.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "ss-4-heading-1",
+        "ss-4-feature-2",
+        "ss-4-feature-3",
+        "ss-4-feature-4"
+      ],
+      "custom_css": [
+        "@media(max-width:1023px){[class*=\"section-\"][class*=\"-settings\"]{padding-top:36px;padding-bottom:36px;}}"
+      ],
+      "settings": {
+        "features_columns": 3,
+        "enable_slider_mobile": true,
+        "features_columns_mobile": "1",
+        "grid_advanced": false,
+        "features_gap": 16,
+        "features_gap_mobile": 16,
+        "features_mt": 36,
+        "features_mt_mobile": 24,
+        "feature_shadow": false,
+        "feature_padding": 24,
+        "feature_padding_mobile": 20,
+        "feature_radius": 0,
+        "feature_border_thickness": 1,
+        "percent_custom": false,
+        "percent_font": "josefin_sans_n4",
+        "percent_size": 48,
+        "percent_size_mobile": 36,
+        "percent_suffix_size": 18,
+        "percent_suffix_size_mobile": 14,
+        "percent_advanced": false,
+        "percent_height": 130,
+        "bar_height": 4,
+        "bar_radius": 0,
+        "bar_advanced": false,
+        "bar_mt": 8,
+        "bar_mt_mobile": 8,
+        "feature_heading_custom": false,
+        "feature_heading_font": "josefin_sans_n4",
+        "feature_heading_size": 14,
+        "feature_heading_size_mobile": 14,
+        "feature_heading_advanced": false,
+        "feature_heading_height": 130,
+        "feature_heading_mt": 12,
+        "feature_heading_mt_mobile": 10,
+        "feature_text_custom": false,
+        "feature_text_font": "josefin_sans_n4",
+        "feature_text_size": 13,
+        "feature_text_size_mobile": 13,
+        "feature_text_advanced": false,
+        "feature_text_height": 150,
+        "feature_text_mt": 8,
+        "feature_text_mt_mobile": 6,
+        "enable_animation": true,
+        "animation_duration": 2,
+        "animation_duration_mobile": 2,
+        "percent_color": "#3A0A14",
+        "percent_suffix_color": "#3A0A14",
+        "bar_color": "#A3132F",
+        "bar_bg_color": "#E0CFC7",
+        "feature_heading_color": "#3A0A14",
+        "feature_text_color": "#3A0A14",
+        "feature_bg_color": "#FFF5E9",
+        "feature_border_color": "#E0CFC7",
+        "dot_color": "#BCADA7",
+        "dot_active_color": "#A3132F",
+        "background_style": "solid",
+        "background_color": "#FFF5E9",
+        "background_gradient": "",
+        "border_color": "#E0CFC7",
+        "margin_top": 0,
+        "margin_bottom": 0,
+        "margin_horizontal": 0.0,
+        "margin_horizontal_mobile": 0.0,
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_horizontal": 5.0,
+        "padding_horizontal_mobile": 1.5,
+        "width": "page",
+        "content_width": 1200,
+        "border_thickness": 0,
+        "section_radius": 0
+      }
+    },
+    "ss-faq-pro-5": {
+      "type": "ss-faq-pro",
+      "blocks": {
+        "ss-5-badge-1": {
+          "type": "badge",
+          "settings": {
+            "badge_text": "Fit and shipping",
+            "badge_custom": false,
+            "badge_font": "josefin_sans_n4",
+            "badge_size": 12,
+            "badge_size_mobile": 12,
+            "badge_advanced": false,
+            "badge_mt": 0,
+            "badge_mt_mobile": 0,
+            "badge_color": "#3A0A14"
+          }
+        },
+        "ss-5-heading-2": {
+          "type": "heading",
+          "settings": {
+            "heading": "<h2>Get the <strong>right fit</strong>\n</h2>",
+            "heading_custom": false,
+            "heading_font": "josefin_sans_n4",
+            "heading_size": 24,
+            "heading_size_mobile": 22,
+            "heading_advanced": false,
+            "heading_height": 110,
+            "heading_mt": 16,
+            "heading_mt_mobile": 12,
+            "heading_color": "#3A0A14",
+            "heading_accent_color_style": "solid",
+            "heading_accent_color": "#A3132F",
+            "heading_accent_gradient": ""
+          }
+        },
+        "ss-5-text-3": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Use Find your fit to pick your size, and we ship internationally, so the club reaches you wherever you train.</p>",
+            "text_custom": false,
+            "text_font": "josefin_sans_n4",
+            "text_size": 14,
+            "text_size_mobile": 13,
+            "text_advanced": false,
+            "text_height": 150,
+            "text_max_width": 480,
+            "text_max_width_mobile": 380,
+            "text_mt": 16,
+            "text_mt_mobile": 12,
+            "text_color": "#3A0A14"
+          }
+        },
+        "ss-5-avatars-4": {
+          "type": "avatars",
+          "settings": {
+            "avatar_1": "shopify://shop_images/section-store-avatar-04.jpg",
+            "avatar_2": "shopify://shop_images/section-store-avatar-05.jpg",
+            "avatar_3": "shopify://shop_images/section-store-avatar-06.jpg"
+          }
+        },
+        "ss-5-button-5": {
+          "type": "button",
+          "settings": {
+            "button": "Find your fit",
+            "open_in_new_tab": false,
+            "button_style": "non_outline",
+            "button_custom": false,
+            "button_font": "josefin_sans_n4",
+            "button_size": 14,
+            "button_size_mobile": 14,
+            "button_advanced": false,
+            "button_height": 100,
+            "button_padding_horizontal": 40,
+            "button_padding_horizontal_mobile": 32,
+            "button_padding_vertical": 20,
+            "button_padding_vertical_mobile": 20,
+            "button_radius": 0,
+            "button_border_thickness": 2,
+            "button_mt": 30,
+            "button_mt_mobile": 24,
+            "button_custom_styling": false,
+            "button_full_width_mobile": false,
+            "button_color": "#FFF5E9",
+            "button_hover_color": "#FFF5E9",
+            "button_bg_color": "#A3132F",
+            "button_bg_hover_color": "#6B0F22",
+            "button_border_color": "#A3132F",
+            "button_border_hover_color": "#A3132F",
+            "button_shadow_color": "#FFF5E9"
+          }
+        },
+        "ss-5-tab-6": {
+          "type": "tab",
+          "settings": {
+            "tab": "FIT"
+          }
+        },
+        "ss-5-faq_item-7": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How do I find my size?",
+            "answer": "<p>Use Find your fit on the product page to pick the size that suits you.</p>"
+          }
+        },
+        "ss-5-faq_item-8": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Do you ship internationally?",
+            "answer": "<p>Yes, we ship internationally. Check your country's options at checkout.</p>"
+          }
+        },
+        "ss-5-faq_item-9": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How should I care for my pieces?",
+            "answer": "<p>Follow the care label on your piece, as with any apparel, to keep it looking good.</p>"
+          }
+        },
+        "ss-5-tab-10": {
+          "type": "tab",
+          "settings": {
+            "tab": "SHIPPING"
+          }
+        },
+        "ss-5-faq_item-11": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Can I wear it outside the gym?",
+            "answer": "<p>Yes. They're made to go from your session to the rest of your day.</p>"
+          }
+        },
+        "ss-5-faq_item-12": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What kinds of pieces do you make?",
+            "answer": "<p>Crop tops, hoodies, joggers, longsleeves, sweaters and pump covers.</p>"
+          }
+        },
+        "ss-5-tab-13": {
+          "type": "tab",
+          "settings": {
+            "tab": "CARE"
+          }
+        },
+        "ss-5-faq_item-14": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Where can I see new drops?",
+            "answer": "<p>Browse the Neu collection for our newest pieces, or explore Pump Covers and Longsleeves.</p>"
+          }
+        },
+        "ss-5-faq_item-15": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What if I need help?",
+            "answer": "<p>Reach the club through our contact page and we'll help you out.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "ss-5-badge-1",
+        "ss-5-heading-2",
+        "ss-5-text-3",
+        "ss-5-avatars-4",
+        "ss-5-button-5",
+        "ss-5-tab-6",
+        "ss-5-faq_item-7",
+        "ss-5-faq_item-8",
+        "ss-5-faq_item-9",
+        "ss-5-tab-10",
+        "ss-5-faq_item-11",
+        "ss-5-faq_item-12",
+        "ss-5-tab-13",
+        "ss-5-faq_item-14",
+        "ss-5-faq_item-15"
+      ],
+      "custom_css": [
+        "@media(max-width:1023px){[class*=\"section-\"][class*=\"-settings\"]{padding-top:36px;padding-bottom:56px;}}"
+      ],
+      "settings": {
+        "layout": "content_tabs",
+        "layout_mobile": "content_tabs",
+        "content_column_width": 38,
+        "layout_gap": 64,
+        "layout_gap_mobile": 40,
+        "toggle_custom": false,
+        "toggle_font": "josefin_sans_n4",
+        "toggle_size": 12,
+        "toggle_size_mobile": 12,
+        "toggle_radius": 0,
+        "toggle_border_thickness": 0,
+        "toggles_gap": 12,
+        "toggles_gap_mobile": 8,
+        "toggle_advanced": false,
+        "toggle_height": 140,
+        "toggle_padding_horizontal": 20,
+        "toggle_padding_horizontal_mobile": 16,
+        "toggle_padding_vertical": 12,
+        "toggle_padding_vertical_mobile": 10,
+        "item_radius": 0,
+        "item_border_thickness": 1,
+        "item_mt": 12,
+        "item_mt_mobile": 12,
+        "item_advanced": false,
+        "tabs_mt": 24,
+        "tabs_mt_mobile": 20,
+        "item_padding_horizontal": 24,
+        "item_padding_horizontal_mobile": 20,
+        "item_padding_vertical": 24,
+        "item_padding_vertical_mobile": 20,
+        "question_custom": false,
+        "question_font": "josefin_sans_n4",
+        "question_size": 16,
+        "question_size_mobile": 15,
+        "question_height": 140,
+        "answer_custom": false,
+        "answer_font": "josefin_sans_n4",
+        "answer_size": 14,
+        "answer_size_mobile": 13,
+        "answer_advanced": false,
+        "answer_height": 150,
+        "answer_padding_top": 12,
+        "answer_image_position": "below",
+        "answer_image_width": 100,
+        "answer_image_radius": 0,
+        "answer_image_mt": 16,
+        "icon_size": 28,
+        "icon_size_mobile": 24,
+        "icon_radius": 0,
+        "icon_border_thickness": 0,
+        "toggle_bg_style": "solid",
+        "toggle_color": "#3A0A14",
+        "toggle_bg_color": "#F3E8DC",
+        "toggle_bg_gradient": "",
+        "toggle_border_color": "#F3E8DC",
+        "toggle_active_color": "#FFF5E9",
+        "toggle_active_bg_color": "#A3132F",
+        "toggle_active_bg_gradient": "",
+        "toggle_active_border_color": "#A3132F",
+        "item_bg_color": "#FFF5E9",
+        "item_border_color": "#E0CFC7",
+        "item_active_bg_color": "#FFF5E9",
+        "item_active_border_color": "#A3132F",
+        "question_color": "#3A0A14",
+        "answer_color": "#3A0A14",
+        "icon_color": "#3A0A14",
+        "icon_bg_color": "#F3E8DC",
+        "icon_border_color": "#E0CFC7",
+        "icon_active_color": "#FFF5E9",
+        "icon_active_bg_color": "#A3132F",
+        "background_style": "solid",
+        "background_color": "#FFF5E9",
+        "background_gradient": "",
+        "border_color": "#E0CFC7",
+        "margin_top": 0,
+        "margin_bottom": 0,
+        "margin_horizontal": 0.0,
+        "margin_horizontal_mobile": 0.0,
+        "padding_top": 64,
+        "padding_bottom": 80,
+        "padding_horizontal": 5.0,
+        "padding_horizontal_mobile": 1.5,
+        "width": "page",
+        "content_width": 1200,
+        "border_thickness": 0,
+        "section_radius": 0
+      }
+    }
+  },
+  "order": [
+    "main",
+    "ss-scrolling-features-1",
+    "ss-feature-54-2",
+    "ss-testimonial-8-3",
+    "ss-stats-5-4",
+    "ss-faq-pro-5"
+  ]
+}

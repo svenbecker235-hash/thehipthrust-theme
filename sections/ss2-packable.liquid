@@ -1,0 +1,82 @@
+{% schema %}
+{
+  "name": "AI packable detail",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "image_picker", "id": "image", "label": "Photo", "info": "The product alone on a plain ground."},
+    {"type": "text", "id": "image_alt", "label": "What the photo shows"},
+    {"type": "text", "id": "tag", "label": "Packed size", "info": "For example 18 × 12 cm."},
+    {"type": "header", "content": "The outline"},
+    {"type": "checkbox", "id": "outline", "label": "Packed size outline", "default": true, "info": "A dashed outline to scale. For a photo of the product alone."},
+        {"type": "range", "id": "box_x", "label": "From the left", "min": 0, "max": 100, "step": 1, "default": 53, "unit": "%"},
+    {"type": "range", "id": "box_y", "label": "From the top", "min": 0, "max": 100, "step": 1, "default": 52, "unit": "%"},
+    {"type": "range", "id": "box_w", "label": "Width", "min": 2, "max": 100, "step": 1, "default": 14, "unit": "%"},
+    {"type": "range", "id": "box_h", "label": "Height", "min": 2, "max": 100, "step": 1, "default": 22, "unit": "%"},
+    {"type": "select", "id": "line", "label": "Line colour", "options": [{"value": "white", "label": "White, for dark products"}, {"value": "ink", "label": "Text colour, for pale products"}], "default": "white"}
+  ],
+  "presets": [{"name": "AI packable detail"}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Packable detail: one photo and one fact. A dashed outline shows the packed size to scale, and shrinks to it once. {%- endcomment -%}
+{%- assign s = section.settings -%}
+
+{%- liquid
+  assign bx = s.box_x | times: 6.4
+  assign by = s.box_y | times: 6.4
+  assign bw = s.box_w | times: 6.4 | at_least: 8
+  assign bh = s.box_h | times: 6.4 | at_least: 8
+  assign tx = bw | divided_by: 2.0 | plus: bx | minus: 320 | times: -1
+  assign ty = bh | divided_by: 2.0 | plus: by | minus: 320 | times: -1
+  assign kx = 560.0 | divided_by: bw
+  assign ky = 560.0 | divided_by: bh
+-%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <div class="ss2-st-split ss2-st-pack ss2-rv">
+      <div class="ss2-st-split__text">{%- render 'ss2-st-head', heading: s.heading, text: s.text -%}</div>
+      <figure class="ss2-shotile ss2-pack__fig ss2-st-pack__fig" data-ss2-pack style="--wide: translate({{ tx }}px, {{ ty }}px) scale({{ kx }}, {{ ky }})">
+        {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-shotile__img', width: 1000 -%}
+        {%- if s.outline -%}
+        <svg class="ss2-pack__lines" viewBox="0 0 640 640" aria-hidden="true"><rect class="ss2-pack__box{% if s.line == 'ink' %} ss2-pack__box--ink{% endif %}" x="{{ bx }}" y="{{ by }}" width="{{ bw }}" height="{{ bh }}" rx="9" vector-effect="non-scaling-stroke"/></svg>
+        {%- if s.tag != blank -%}<figcaption class="ss2-st-tag ss2-st-glass ss2-pack__tag" style="left: {{ s.box_x }}%; top: calc({{ s.box_y }}% - 35px)">{{ s.tag | escape }}</figcaption>{%- endif -%}
+        {%- endif -%}
+      </figure>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    <div class="ss2-pack ss2-rv">
+      <div class="ss2-pack__text">
+        {%- if s.kicker != blank -%}<span class="ss2-kicker">{{ s.kicker | escape }}</span>{%- endif -%}
+        {%- render 'ss2-heading', text: s.heading, tag: 'h2', class: 'ss2-h2' -%}
+        {%- if s.text != blank -%}<p class="ss2-sub">{{ s.text | escape }}</p>{%- endif -%}
+      </div>
+      <figure class="ss2-shotile ss2-pack__fig" data-ss2-pack style="--wide: translate({{ tx }}px, {{ ty }}px) scale({{ kx }}, {{ ky }})">
+        {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-shotile__img', width: 1000 -%}
+        {%- if s.outline -%}
+        <svg class="ss2-pack__lines" viewBox="0 0 640 640" aria-hidden="true"><rect class="ss2-pack__box{% if s.line == 'ink' %} ss2-pack__box--ink{% endif %}" x="{{ bx }}" y="{{ by }}" width="{{ bw }}" height="{{ bh }}" rx="9" vector-effect="non-scaling-stroke"/></svg>
+        {%- if s.tag != blank -%}<figcaption class="ss2-tag ss2-glass ss2-pack__tag" style="left: {{ s.box_x }}%; top: calc({{ s.box_y }}% - 35px)">{{ s.tag | escape }}</figcaption>{%- endif -%}
+        {%- endif -%}
+      </figure>
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

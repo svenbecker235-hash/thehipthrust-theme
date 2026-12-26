@@ -1,0 +1,64 @@
+{% schema %}
+{
+  "name": "AI expert",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker"},
+    {"type": "textarea", "id": "quote", "label": "Quote", "default": "What the expert says about it.", "info": "Put *stars* around one phrase to set it in the gradient."},
+    {"type": "text", "id": "name", "label": "Name", "default": "Name"},
+    {"type": "text", "id": "role", "label": "What they do"},
+    {"type": "text", "id": "note", "label": "Quiet line"},
+    {"type": "image_picker", "id": "image", "label": "Portrait"},
+    {"type": "text", "id": "image_alt", "label": "What the portrait shows"}
+  ],
+  "presets": [{"name": "AI expert"}],
+  "enabled_on": {"templates": ["product", "index", "page"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Expert: one specialist vouches for the product. One phrase of the quote takes the gradient, and a quiet line may follow the name. {%- endcomment -%}
+{%- assign s = section.settings -%}
+
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <figure class="ss2-st-expert ss2-rv{% if s.image == blank %} ss2-st-expert--bare{% endif %}">
+      {%- if s.image != blank -%}
+        <div class="ss2-st-expert__face ss2-st-veil ss2-rv" data-ss2-st-scene>
+          {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-st-shot', width: 800, sizes: '(min-width: 900px) 24vw, 60vw' -%}
+        </div>
+      {%- endif -%}
+      <div class="ss2-st-expert__say">
+        {%- if s.kicker != blank -%}<p class="ss2-st-over">{{ s.kicker | escape }}</p>{%- endif -%}
+        {%- capture line -%}“{{ s.quote }}”{%- endcapture -%}
+        {%- render 'ss2-heading', text: line, tag: 'blockquote', class: 'ss2-st-expert__quote' -%}
+        <figcaption class="ss2-st-expert__who"><span><b>{{ s.name | escape }}</b>{{ s.role | escape }}</span>{% if s.note != blank %}<span class="ss2-st-fine">{{ s.note | escape }}</span>{% endif %}</figcaption>
+      </div>
+    </figure>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    <div class="ss2-ex ss2-rv{% if s.image == blank %} ss2-ex--bare{% endif %}">
+      {%- if s.image != blank -%}<div class="ss2-ex__photo">{%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-ex__img', width: 800 -%}</div>{%- endif -%}
+      <figure class="ss2-ex__say">
+        {%- if s.kicker != blank -%}<span class="ss2-kicker">{{ s.kicker | escape }}</span>{%- endif -%}
+        {%- capture quote -%}{%- render 'ss2-heading', text: s.quote, tag: 'span', class: '' -%}{%- endcapture -%}
+        <blockquote class="ss2-ex__quote"><span class="ss2-ex__open">“</span>{{ quote | strip }}”</blockquote>
+        <figcaption class="ss2-ex__who"><span><b>{{ s.name | escape }}</b>{{ s.role | escape }}</span>{% if s.note != blank %}<span class="ss2-eg">{{ s.note | escape }}</span>{% endif %}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

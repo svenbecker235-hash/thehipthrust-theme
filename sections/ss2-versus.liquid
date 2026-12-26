@@ -1,0 +1,155 @@
+{% schema %}
+{
+  "name": "AI versus",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "header", "content": "Columns"},
+    {"type": "text", "id": "ours_label", "label": "Your product", "default": "Ours"},
+    {"type": "image_picker", "id": "cutout", "label": "Product cut-out", "info": "A photo of the product with no background."},
+    {"type": "text", "id": "theirs_label", "label": "First alternative", "default": "The usual"},
+    {"type": "image_picker", "id": "theirs_cutout", "label": "Its cut-out", "info": "A photo of it with no background. It shows in place of the icon."},
+    {"type": "select", "id": "theirs_icon", "label": "Its icon", "options": [{"value": "none", "label": "None"}, {"value": "glass", "label": "Glass"}, {"value": "bottle", "label": "Bottle"}, {"value": "cup", "label": "Cup"}, {"value": "pill", "label": "Capsule"}, {"value": "bag-plain", "label": "Bag"}, {"value": "box", "label": "Box"}], "default": "glass"},
+    {"type": "text", "id": "other_label", "label": "Second alternative", "info": "Leave empty for two columns."},
+    {"type": "image_picker", "id": "other_cutout", "label": "Its cut-out", "info": "A photo of it with no background. It shows in place of the icon."},
+    {"type": "select", "id": "other_icon", "label": "Its icon", "options": [{"value": "none", "label": "None"}, {"value": "glass", "label": "Glass"}, {"value": "bottle", "label": "Bottle"}, {"value": "cup", "label": "Cup"}, {"value": "pill", "label": "Capsule"}, {"value": "bag-plain", "label": "Bag"}, {"value": "box", "label": "Box"}], "default": "bottle"},
+    {"type": "text", "id": "sum_label", "label": "Count row", "info": "For example In all. Leave empty to hide the count."},
+    {"type": "text", "id": "sum_of", "label": "Word between the counts", "info": "For example of. Empty shows 4/4."},
+    {"type": "text", "id": "note", "label": "Small print under the table"},
+    {"type": "image_picker", "id": "auto_stand", "label": "Standing cut-out", "info": "Set by the page: the product's cut-out, cut to its outline. The studio layout stands it on a wall."},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false}
+  ],
+  "blocks": [
+    {"type": "row", "name": "Row", "settings": [
+      {"type": "text", "id": "label", "label": "What is compared", "default": "A point"},
+      {"type": "text", "id": "ours", "label": "Yours", "default": "yes", "info": "yes, no, or a short value."},
+      {"type": "text", "id": "theirs", "label": "First alternative", "default": "no"},
+      {"type": "text", "id": "other", "label": "Second alternative", "default": "no"}
+    ] }
+  ],
+  "max_blocks": 7,
+  "presets": [{"name": "AI versus", "blocks": [{"type": "row"}, {"type": "row"}, {"type": "row"}, {"type": "row"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%}
+  AI Pages v2. Versus: the product's column is the brand gradient, top to bottom.
+  "yes" draws a tick, "no" a cross, anything else is shown as written. The ticks land row by row.
+  Each alternative shows its cut-out when it has one, else its icon.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- liquid
+  assign three = false
+  if s.other_label == blank
+    assign three = true
+  endif
+  assign total = section.blocks.size
+  assign ours_n = 0
+  assign theirs_n = 0
+  assign other_n = 0
+  for block in section.blocks
+    assign a = block.settings.ours | downcase | strip
+    assign b = block.settings.theirs | downcase | strip
+    assign c = block.settings.other | downcase | strip
+    if a == 'yes'
+      assign ours_n = ours_n | plus: 1
+    endif
+    if b == 'yes'
+      assign theirs_n = theirs_n | plus: 1
+    endif
+    if c == 'yes'
+      assign other_n = other_n | plus: 1
+    endif
+  endfor
+  assign of = s.sum_of | strip
+  if of == blank
+    assign of = '/'
+  else
+    assign of = ' ' | append: of | append: ' '
+  endif
+-%}
+{%- if s.auto_studio -%}
+{%- liquid
+  assign cols = 3
+  if three
+    assign cols = 2
+  endif
+  assign rows = total | plus: 1
+  if s.sum_label != blank and ours_n > 0
+    assign rows = rows | plus: 1
+  endif
+  assign ours_image = s.auto_stand | default: s.cutout
+-%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <div class="ss2-st-board ss2-rv" style="--cols: {{ cols }}; --end: {{ rows | plus: 1 }}; --end-narrow: {{ rows | plus: 2 }}">
+      <span class="ss2-st-board__card ss2-st-board__card--ours"></span><span class="ss2-st-board__card ss2-st-board__card--theirs"></span>{%- unless three -%}<span class="ss2-st-board__card ss2-st-board__card--other"></span>{%- endunless -%}
+      <header class="ss2-st-board__lead">{%- render 'ss2-st-head', kicker: s.kicker, heading: s.heading, text: s.text -%}</header>
+      <span class="ss2-st-board__gap"></span>
+      <div class="ss2-st-board__top ss2-st-board__top--ours">{%- if ours_image != blank -%}{%- render 'ss2-image', image: ours_image, alt: '', class: '', width: 400, sizes: '150px' -%}{%- endif -%}{{ s.ours_label | escape }}</div>
+      <div class="ss2-st-board__top ss2-st-board__top--theirs">{%- if s.theirs_cutout != blank -%}{%- render 'ss2-image', image: s.theirs_cutout, alt: '', class: '', width: 300, sizes: '112px' -%}{%- else -%}{%- render 'ss2-icon', set: iset, name: s.theirs_icon, size: 44 -%}{%- endif -%}{{ s.theirs_label | escape }}</div>
+      {%- unless three -%}<div class="ss2-st-board__top ss2-st-board__top--other">{%- if s.other_cutout != blank -%}{%- render 'ss2-image', image: s.other_cutout, alt: '', class: '', width: 300, sizes: '112px' -%}{%- else -%}{%- render 'ss2-icon', set: iset, name: s.other_icon, size: 44 -%}{%- endif -%}{{ s.other_label | escape }}</div>{%- endunless -%}
+      {%- for block in section.blocks -%}
+        {%- assign row = forloop.index0 -%}
+        <span class="ss2-st-cell ss2-st-cell--label" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</span>
+        <span class="ss2-st-cell ss2-st-cell--ours">{%- render 'ss2-st-mark', value: block.settings.ours, ours: true, row: row -%}</span>
+        <span class="ss2-st-cell">{%- render 'ss2-st-mark', value: block.settings.theirs, row: row -%}</span>
+        {%- unless three -%}<span class="ss2-st-cell">{%- render 'ss2-st-mark', value: block.settings.other, row: row -%}</span>{%- endunless -%}
+      {%- endfor -%}
+      {%- if s.sum_label != blank and ours_n > 0 -%}
+        <span class="ss2-st-cell ss2-st-cell--label ss2-st-cell--sum">{{ s.sum_label | escape }}</span>
+        <span class="ss2-st-cell ss2-st-cell--sum ss2-st-cell--ours">{{ ours_n }}{{ of }}{{ total }}</span>
+        <span class="ss2-st-cell ss2-st-cell--sum">{{ theirs_n }}{{ of }}{{ total }}</span>
+        {%- unless three -%}<span class="ss2-st-cell ss2-st-cell--sum">{{ other_n }}{{ of }}{{ total }}</span>{%- endunless -%}
+      {%- endif -%}
+    </div>
+    {%- if s.note != blank -%}<p class="ss2-st-fine">{{ s.note | escape }}</p>{%- endif -%}
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-vsw">
+    {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text, reveal: true -%}
+    <div>
+      <div class="ss2-vs-scroll">
+        <div class="ss2-vs ss2-rv{% if three %} ss2-vs--3{% endif %}" data-ss2-vs>
+          <span class="ss2-vs__labels"></span><span class="ss2-vs__grad"></span>
+          <div class="ss2-vs__head"></div>
+          <div class="ss2-vs__head ss2-vs__ours">{%- if s.cutout != blank -%}{%- render 'ss2-image', image: s.cutout, alt: '', class: 'ss2-vs__cut', width: 200, sizes: '58px' -%}{%- endif -%}<b>{{ s.ours_label | escape }}</b></div>
+          <div class="ss2-vs__head">{%- if s.theirs_cutout != blank -%}{%- render 'ss2-image', image: s.theirs_cutout, alt: '', class: 'ss2-vs__cut', width: 200, sizes: '58px' -%}{%- else -%}{%- render 'ss2-icon', set: iset, name: s.theirs_icon, size: 34 -%}{%- endif -%}{{ s.theirs_label | escape }}</div>
+          {%- unless three -%}<div class="ss2-vs__head">{%- if s.other_cutout != blank -%}{%- render 'ss2-image', image: s.other_cutout, alt: '', class: 'ss2-vs__cut', width: 200, sizes: '58px' -%}{%- else -%}{%- render 'ss2-icon', set: iset, name: s.other_icon, size: 34 -%}{%- endif -%}{{ s.other_label | escape }}</div>{%- endunless -%}
+          {%- for block in section.blocks -%}
+            {%- assign row = forloop.index0 -%}
+            {%- assign first = '' -%}{%- if forloop.first -%}{%- assign first = ' ss2-first' -%}{%- endif -%}
+            <div class="ss2-vs__cell ss2-vs__cell--label{{ first }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</div>
+            <div class="ss2-vs__cell ss2-vs__ours{{ first }}">{%- render 'ss2-vs-mark', value: block.settings.ours, ours: true, row: row -%}</div>
+            <div class="ss2-vs__cell">{%- render 'ss2-vs-mark', value: block.settings.theirs, row: row -%}</div>
+            {%- unless three -%}<div class="ss2-vs__cell">{%- render 'ss2-vs-mark', value: block.settings.other, row: row -%}</div>{%- endunless -%}
+          {%- endfor -%}
+          {%- if s.sum_label != blank and ours_n > 0 -%}
+            <div class="ss2-vs__cell ss2-vs__cell--label ss2-vs__sum">{{ s.sum_label | escape }}</div>
+            <div class="ss2-vs__cell ss2-vs__sum ss2-vs__ours"><b>{{ ours_n }}{{ of }}{{ total }}</b></div>
+            <div class="ss2-vs__cell ss2-vs__sum"><b>{{ theirs_n }}{{ of }}{{ total }}</b></div>
+            {%- unless three -%}<div class="ss2-vs__cell ss2-vs__sum"><b>{{ other_n }}{{ of }}{{ total }}</b></div>{%- endunless -%}
+          {%- endif -%}
+        </div>
+      </div>
+      {%- if s.note != blank -%}<p class="ss2-fine">{{ s.note | escape }}</p>{%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

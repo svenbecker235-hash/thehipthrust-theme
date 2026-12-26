@@ -1,0 +1,100 @@
+{% schema %}
+{
+  "name": "AI size and fit",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "auto_side", "label": "Photo side", "info": "Set by the page. When two sections with a photo beside their words meet, the photos take turns.", "default": "own", "options": [{"value": "own", "label": "Its own"}, {"value": "left", "label": "Left"}, {"value": "right", "label": "Right"}]},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "image_picker", "id": "image", "label": "Photo"},
+    {"type": "text", "id": "image_alt", "label": "What the photo shows"},
+    {"type": "text", "id": "unit", "label": "Unit", "default": "cm"},
+    {"type": "text", "id": "sizes", "label": "Sizes", "default": "S, M, L", "info": "A comma between each, up to five."},
+    {"type": "text", "id": "note", "label": "How to measure"}
+  ],
+  "blocks": [
+    {"type": "measure", "name": "Measure", "settings": [
+      {"type": "text", "id": "label", "label": "What is measured", "default": "Chest"},
+      {"type": "text", "id": "values", "label": "Values", "default": "0, 0, 0", "info": "One per size, a comma between each."}
+    ] }
+  ],
+  "max_blocks": 8,
+  "presets": [{"name": "AI size and fit", "blocks": [{"type": "measure"}, {"type": "measure"}, {"type": "measure"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Size and fit: a plain size table beside the photo. Its header is a tailor's tape. {%- endcomment -%}
+{%- assign s = section.settings -%}
+
+{%- liquid
+  # Cells part at ", " when the text has it, so a decimal comma such as 86,5 stays in its cell.
+  assign mark = ','
+  if s.sizes contains ', '
+    assign mark = ', '
+  endif
+  assign sizes = s.sizes | split: mark
+  assign n = sizes.size
+-%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <div class="ss2-st-split ss2-st-side--{{ s.auto_side | default: 'own' }} ss2-rv">
+      <figure class="ss2-st-split__media" data-ss2-st-scene>{%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-st-shot', width: 1200 -%}</figure>
+      {%- assign mid = n | minus: 1 | divided_by: 2 -%}
+      <div class="ss2-st-split__text ss2-st-fit" data-ss2-st-panes>
+        {%- render 'ss2-st-head', heading: s.heading, text: s.text -%}
+        <div class="ss2-st-tabs ss2-st-fit__sizes" role="group" aria-label="{{ s.heading | remove: '*' | escape }}">
+          {%- for size in sizes -%}<button type="button" aria-pressed="{% if forloop.index0 == mid %}true{% else %}false{% endif %}" data-ss2-st-go="{{ forloop.index0 }}">{{ size | strip | escape }}</button>{%- endfor -%}
+        </div>
+        <dl class="ss2-st-fit__grid">
+          {%- for block in section.blocks -%}
+            {%- assign values_mark = ',' -%}
+            {%- if block.settings.values contains ', ' -%}{%- assign values_mark = ', ' -%}{%- endif -%}
+            {%- assign values = block.settings.values | split: values_mark -%}
+            <div {{ block.shopify_attributes }}>
+              <dt>{{ block.settings.label | escape }}</dt>
+              <dd>{%- for i in (1..n) -%}{%- assign at = i | minus: 1 -%}<span class="ss2-st-fit__v{% if at == mid %} is-on{% endif %}" data-ss2-st-pane="{{ at }}">{{ values[at] | strip | escape }}</span>{%- endfor -%}<small>{{ s.unit | escape }}</small></dd>
+            </div>
+          {%- endfor -%}
+        </dl>
+        {%- if s.note != blank -%}<p class="ss2-st-fine ss2-st-fit__note">{{ s.note | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-size">
+    <figure class="ss2-shotile ss2-rv">{%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-shotile__img', width: 1000 -%}</figure>
+    <div class="ss2-size__text ss2-rv" style="--d: 90ms">
+      {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text -%}
+      <div>
+        <div class="ss2-chart-scroll">
+          <div class="ss2-chart" role="table" aria-label="{{ s.heading | remove: '*' | escape }}" style="--n: {{ n }}">
+            <div class="ss2-tape" role="row"><span class="ss2-tape__unit" role="columnheader">{{ s.unit | escape }}</span>{%- for size in sizes -%}<span class="ss2-tape__size" role="columnheader">{{ size | strip | escape }}</span>{%- endfor -%}</div>
+            {%- for block in section.blocks -%}
+              {%- assign values_mark = ',' -%}
+              {%- if block.settings.values contains ', ' -%}{%- assign values_mark = ', ' -%}{%- endif -%}
+              {%- assign values = block.settings.values | split: values_mark -%}
+              <div class="ss2-chart__row" role="row" {{ block.shopify_attributes }}><span role="rowheader">{{ block.settings.label | escape }}</span>{%- for i in (1..n) -%}{%- assign at = i | minus: 1 -%}<span role="cell">{{ values[at] | strip | escape }}</span>{%- endfor -%}</div>
+            {%- endfor -%}
+          </div>
+        </div>
+        {%- if s.note != blank -%}<p class="ss2-chart__note">{{ s.note | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

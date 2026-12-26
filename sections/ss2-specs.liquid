@@ -1,0 +1,113 @@
+{% schema %}
+{
+  "name": "AI specs and measures",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "image_picker", "id": "image", "label": "Photo", "info": "The product alone on a plain ground."},
+    {"type": "text", "id": "image_alt", "label": "What the photo shows"},
+    {"type": "text", "id": "note", "label": "Small print under the table"},
+    {"type": "header", "content": "Measure lines"},
+    {"type": "text", "id": "unit", "label": "Unit", "default": "cm"},
+    {"type": "text", "id": "h_value", "label": "Height", "info": "Leave empty to hide the height line."},
+    {"type": "range", "id": "h_x", "label": "Height line across", "min": 0, "max": 100, "step": 1, "default": 93, "unit": "%"},
+    {"type": "range", "id": "h_top", "label": "Product top", "min": 0, "max": 100, "step": 1, "default": 13, "unit": "%"},
+    {"type": "range", "id": "h_bottom", "label": "Product bottom", "min": 0, "max": 100, "step": 1, "default": 92, "unit": "%"},
+    {"type": "text", "id": "w_value", "label": "Width", "info": "Leave empty to hide the width line."},
+    {"type": "range", "id": "w_y", "label": "Width line down", "min": 0, "max": 100, "step": 1, "default": 96, "unit": "%"},
+    {"type": "range", "id": "w_left", "label": "Product left", "min": 0, "max": 100, "step": 1, "default": 16, "unit": "%"},
+    {"type": "range", "id": "w_right", "label": "Product right", "min": 0, "max": 100, "step": 1, "default": 63, "unit": "%"}
+  ],
+  "blocks": [
+    {"type": "row", "name": "Row", "settings": [
+      {"type": "text", "id": "label", "label": "What", "default": "Height"},
+      {"type": "text", "id": "value", "label": "Value", "default": "0"},
+      {"type": "text", "id": "unit", "label": "Unit"}
+    ] }
+  ],
+  "max_blocks": 10,
+  "presets": [{"name": "AI specs and measures", "blocks": [{"type": "row"}, {"type": "row"}, {"type": "row"}, {"type": "row"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Specs and measures: the product on the page, measured by two thin lines that draw themselves once, beside a plain ruled table. {%- endcomment -%}
+{%- assign s = section.settings -%}
+
+{%- liquid
+  assign hx = s.h_x | times: 6.4
+  assign ht = s.h_top | times: 6.4
+  assign hb = s.h_bottom | times: 6.4
+  assign wy = s.w_y | times: 6.4
+  assign wl = s.w_left | times: 6.4
+  assign wr = s.w_right | times: 6.4
+-%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <div class="ss2-st-blue">
+      <figure class="ss2-spec__fig ss2-st-blue__fig ss2-rv">
+        {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-spec__img', width: 1000 -%}
+        <svg class="ss2-dim" viewBox="0 0 640 640" aria-hidden="true">
+          {%- if s.h_value != blank -%}
+            <path class="ss2-dim__ext" d="M{{ hx | minus: 60 }} {{ ht }}H{{ hx | plus: 12 }}M{{ hx | minus: 60 }} {{ hb }}H{{ hx | plus: 12 }}"/>
+            <path class="ss2-dim__line" pathLength="1" d="M{{ hx }} {{ hb }}V{{ ht }}M{{ hx | minus: 6 }} {{ hb | plus: 6 }}l12-12M{{ hx | minus: 6 }} {{ ht | plus: 6 }}l12-12"/>
+          {%- endif -%}
+          {%- if s.w_value != blank -%}
+            <path class="ss2-dim__ext" d="M{{ wl }} {{ wy | minus: 60 }}V{{ wy | plus: 12 }}M{{ wr }} {{ wy | minus: 60 }}V{{ wy | plus: 12 }}"/>
+            <path class="ss2-dim__line" pathLength="1" d="M{{ wl }} {{ wy }}H{{ wr }}M{{ wl | minus: 6 }} {{ wy | plus: 6 }}l12-12M{{ wr | minus: 6 }} {{ wy | plus: 6 }}l12-12"/>
+          {%- endif -%}
+        </svg>
+        {%- if s.h_value != blank -%}<span class="ss2-dim__val ss2-dim__val--h" style="left: {{ s.h_x }}%; top: {{ s.h_top | plus: s.h_bottom | divided_by: 2.0 }}%" aria-hidden="true">{{ s.h_value | escape }}<small>{{ s.unit | escape }}</small></span>{%- endif -%}
+        {%- if s.w_value != blank -%}<span class="ss2-dim__val ss2-dim__val--w" style="left: {{ s.w_left | plus: s.w_right | divided_by: 2.0 }}%; top: {{ s.w_y }}%" aria-hidden="true">{{ s.w_value | escape }}<small>{{ s.unit | escape }}</small></span>{%- endif -%}
+      </figure>
+      <div class="ss2-st-blue__text ss2-rv" style="--d: 90ms">
+        {%- render 'ss2-st-head', heading: s.heading, text: s.text -%}
+        <dl class="ss2-st-blue__grid">
+          {%- for block in section.blocks -%}<div style="--row: {{ forloop.index0 }}" {{ block.shopify_attributes }}><dt>{{ block.settings.label | escape }}</dt><dd{% if block.settings.value.size > 12 %} class="is-long"{% endif %}>{{ block.settings.value | escape }}{% if block.settings.unit != blank %}<small>{{ block.settings.unit | escape }}</small>{% endif %}</dd></div>{%- endfor -%}
+        </dl>
+        {%- if s.note != blank -%}<p class="ss2-st-fine ss2-st-blue__note">{{ s.note | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-spec">
+    <figure class="ss2-spec__fig ss2-rv">
+      {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-spec__img', width: 1000 -%}
+      <svg class="ss2-dim" viewBox="0 0 640 640" aria-hidden="true">
+        {%- if s.h_value != blank -%}
+          <path class="ss2-dim__ext" d="M{{ hx | minus: 60 }} {{ ht }}H{{ hx | plus: 12 }}M{{ hx | minus: 60 }} {{ hb }}H{{ hx | plus: 12 }}"/>
+          <path class="ss2-dim__line" pathLength="1" d="M{{ hx }} {{ hb }}V{{ ht }}M{{ hx | minus: 6 }} {{ hb | plus: 6 }}l12-12M{{ hx | minus: 6 }} {{ ht | plus: 6 }}l12-12"/>
+        {%- endif -%}
+        {%- if s.w_value != blank -%}
+          <path class="ss2-dim__ext" d="M{{ wl }} {{ wy | minus: 60 }}V{{ wy | plus: 12 }}M{{ wr }} {{ wy | minus: 60 }}V{{ wy | plus: 12 }}"/>
+          <path class="ss2-dim__line" pathLength="1" d="M{{ wl }} {{ wy }}H{{ wr }}M{{ wl | minus: 6 }} {{ wy | plus: 6 }}l12-12M{{ wr | minus: 6 }} {{ wy | plus: 6 }}l12-12"/>
+        {%- endif -%}
+      </svg>
+      {%- if s.h_value != blank -%}<span class="ss2-dim__val ss2-dim__val--h" style="left: {{ s.h_x }}%; top: {{ s.h_top | plus: s.h_bottom | divided_by: 2.0 }}%" aria-hidden="true">{{ s.h_value | escape }}<small>{{ s.unit | escape }}</small></span>{%- endif -%}
+      {%- if s.w_value != blank -%}<span class="ss2-dim__val ss2-dim__val--w" style="left: {{ s.w_left | plus: s.w_right | divided_by: 2.0 }}%; top: {{ s.w_y }}%" aria-hidden="true">{{ s.w_value | escape }}<small>{{ s.unit | escape }}</small></span>{%- endif -%}
+    </figure>
+    <div class="ss2-rv" style="--d: 90ms">
+      {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text -%}
+      <dl class="ss2-spec__rows">
+        {%- for block in section.blocks -%}<div {{ block.shopify_attributes }}><dt>{{ block.settings.label | escape }}</dt><dd>{{ block.settings.value | escape }}{% if block.settings.unit != blank %}<small>{{ block.settings.unit | escape }}</small>{% endif %}</dd></div>{%- endfor -%}
+      </dl>
+      {%- if s.note != blank -%}<p class="ss2-spec__note">{{ s.note | escape }}</p>{%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

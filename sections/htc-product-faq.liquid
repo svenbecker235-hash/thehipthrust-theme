@@ -1,0 +1,82 @@
+{% liquid
+  assign de = false
+  if request.locale.iso_code == 'de'
+    assign de = true
+  endif
+  assign us = false
+  if localization.country.iso_code == 'US'
+    assign us = true
+  endif
+  assign key = request.locale.iso_code
+  assign data = product.metafields.nachtform.specs.value
+  assign spec = data[key] | default: data.en | default: data.de
+  assign shrink = data.de.design | join: "," | downcase
+  assign name = product.title | split: ' – ' | first
+  assign chart = product.metafields.nachtform.size_chart.value
+  assign offered = product.variants | map: 'option2' | uniq
+  assign description = product.description | split: '</p>' | first | strip_html | strip
+  for entry in section.blocks
+    if entry.settings.product.id == product.id
+      assign print_info = entry
+      break
+    endif
+  endfor
+  assign fit = spec.fit | split: ',' | first
+%}
+{% if spec != blank %}
+<div class="club-questions" aria-labelledby="ClubFAQ-{{ section.id }}" role="region">
+  <div>
+    <h2 id="ClubFAQ-{{ section.id }}">{% if de %}Noch <em>Fragen?</em>{% else %}Any <em>questions?</em>{% endif %}</h2>
+    <p>{{ product.title | escape }}</p>
+  </div>
+  <div>
+    {% if de and print_info.settings.detail != blank %}
+      <details {{ print_info.shopify_attributes }}>
+        <summary>Wie sieht der Print aus?</summary>
+        <p>{{ print_info.settings.detail | escape }}</p>
+      </details>
+    {% endif %}
+    <details>
+      <summary>{% if de %}Wie fällt der Schnitt aus?{% else %}How does it fit?{% endif %}</summary>
+      <p>{{ spec.fit | escape }}. {% if de %}{% if fit contains 'Cropped' %}Der Saum endet hoch. Vergleiche die Länge mit einem Baby Tee, dessen Saum dir gefällt.{% elsif fit contains 'Oversized' or fit contains 'Boxy' %}Wenn du es weit magst, bleib bei deiner üblichen Größe. Für einen schmaleren Sitz vergleiche die Brustbreite mit der nächstkleineren Größe.{% elsif fit contains 'Loose' %}Der lockere Schnitt lässt Platz für ein Shirt darunter. Vergleiche auch die Ärmellänge mit deinem Lieblingspullover.{% else %}Der Schnitt fällt am Oberkörper gerade. Wenn du ein Top darunter tragen möchtest, vergleiche die Brustbreite beider Größen.{% endif %}{% else %}Compare the flat measurements of a similar piece using the size guide.{% endif %}</p>
+    </details>
+    <details>
+      <summary>{% if de %}Was kostet der Versand?{% else %}How much is delivery?{% endif %}</summary>
+      <p>{% if us and de == false %}Shipping to the US costs $4.96 and is free on orders over $100. Your order is ready within 1–2 business days, then delivery takes 7–12 business days. See all details under{% elsif de %}Nach Deutschland kostet der Versand 3,99 €. Ab 60 € Warenwert nach Abzug der Rabatte ist er kostenlos. Alle Lieferzeiten und weiteren Tarife findest du unter{% else %}Shipping to Germany costs €3.99 and is free from €60 after discounts. See all rates and delivery times under{% endif %} <a href="{{ shop.shipping_policy.url }}">{{ 'commerce.product.shipping_costs' | t }}</a>.</p>
+    </details>
+    {%- unless us and de == false -%}
+    <details>
+      <summary>{% if de %}Wann kommt meine Bestellung an?{% else %}When will my order arrive?{% endif %}</summary>
+      <p>{% if localization.country.iso_code == 'DE' %}{{ 'commerce.product.delivery_de' | t }}{% elsif us %}{{ 'commerce.product.delivery_us' | t }}{% else %}{{ 'commerce.product.delivery_abroad' | t }}{% endif %} {{ 'commerce.product.production_note' | t }}</p>
+    </details>
+    {%- endunless -%}
+    {%- if shrink contains 'vorgeschrumpft' -%}
+    <details>
+      <summary>{% if de %}Läuft der Stoff beim Waschen ein?{% else %}Will it shrink in the wash?{% endif %}</summary>
+      <p>{% if de %}Der Stoff ist vorgeschrumpft. Wasch ihn trotzdem kalt, so behält er am besten seine Form.{% else %}The fabric is pre-shrunk. Still wash it cold, that keeps its shape best.{% endif %}</p>
+    </details>
+    {%- endif -%}
+    {%- if spec.care != blank -%}
+    <details>
+      <summary>{% if de %}Wie wasche ich es richtig?{% else %}How do I wash it?{% endif %}</summary>
+      <p>{{ spec.care | escape }}</p>
+    </details>
+    {%- endif -%}
+    {%- unless us -%}
+    <details>
+      <summary>{% if de %}Kann ich es zurückgeben oder die Größe tauschen?{% else %}Can I return it or swap the size?{% endif %}</summary>
+      <p>{{ 'commerce.product.returns_line' | t }} {% if de %}Für einen Größentausch schreib uns bitte, bevor du etwas zurückschickst.{% else %}To swap a size, please message us before you send anything back.{% endif %} <a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a></p>
+    </details>
+    {%- endunless -%}
+    {%- if us and de == false -%}
+    <details>
+      <summary>Can I return my order?</summary>
+      <p>We don’t take returns on US orders. Got a wrong, damaged or misprinted item? Email us a photo within 30 days of delivery and we’ll refund it. No need to send it back. See our <a href="{{ shop.refund_policy.url }}">refund policy</a>.</p>
+    </details>
+    {%- endif -%}
+  </div>
+</div>
+{% endif %}
+{% schema %}
+{"name":"Club Produkt-FAQ","tag":"section","settings":[],"blocks":[{"type":"print","name":"Printdetails","settings":[{"type":"product","id":"product","label":"Produkt"},{"type":"textarea","id":"detail","label":"Antwort zum Print"}]}]}
+{% endschema %}

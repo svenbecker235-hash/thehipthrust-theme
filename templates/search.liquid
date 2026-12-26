@@ -1,0 +1,33 @@
+<section class="route-page collection-page" aria-labelledby="SearchTitle">
+  <header class="route-head">
+    <h1 class="section-title" id="SearchTitle">{{ 'general.search.title' | t }}</h1>
+  </header>
+  <form class="search-form lux-search" method="get" action="{{ routes.search_url }}" role="search">
+    <label class="visually-hidden" for="SearchTerms">{{ 'general.search.label' | t }}</label>
+    <input id="SearchTerms" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'general.search.label' | t | escape }}" required>
+    <button class="button button--primary" type="submit">{{ 'general.search.submit' | t }}</button>
+  </form>
+  {% if search.performed %}
+    {% if search.results_count > 0 %}
+      {% paginate search.results by 24 %}
+        <div class="product-grid">
+          {% for item in search.results %}
+            {% if item.object_type == 'product' %}
+              {% render 'nachtform-product-card', card_product: item %}
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% for item in search.results %}
+          {% if item.object_type != 'product' %}
+            <a class="collect-link" href="{{ item.url }}">{{ item.title | escape }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if paginate.pages > 1 %}
+          <nav class="lux-pages" aria-label="{{ 'general.search.title' | t | escape }}">{{ paginate | default_pagination }}</nav>
+        {% endif %}
+      {% endpaginate %}
+    {% else %}
+      <p class="muted">{{ 'general.search.no_results' | t }}</p>
+    {% endif %}
+  {% endif %}
+</section>

@@ -1,0 +1,31 @@
+{%- comment -%}
+  Who rates it, in one line: buyers' faces, the page's words, then the rating and its stars.
+  Up to five faces: the buy box's face blocks first, then the photos beside its quotes. Three show at a time,
+  and with more than three they take turns (ss2.js faces).
+  The store's own rating and count take the place of the written ones (ss2-review-line).
+  Accepts: text, faces (the buy box's face blocks), quotes (its quote blocks), rating (as the page wrote it), product.
+{%- endcomment -%}
+{%- if text != blank -%}
+  {%- liquid
+    assign store_rating = nil
+    assign stored = product.metafields.reviews.rating.value
+    if stored.rating != blank
+      assign scale = stored.scale_max | default: 5
+      assign store_rating = stored.rating | times: 5.0 | divided_by: scale | round: 1
+      if rating != blank
+        assign rating = store_rating
+      endif
+    endif
+    assign count = product.metafields.reviews.rating_count.value | plus: 0
+  -%}
+  {%- assign shown = 0 -%}
+  {%- capture avatars -%}
+    {%- for block in faces -%}{%- if block.settings.image != blank and shown < 5 -%}{%- assign shown = shown | plus: 1 -%}{%- render 'ss2-image', image: block.settings.image, alt: '', class: 'ss2-avatar', width: 80, sizes: '28px' -%}{%- endif -%}{%- endfor -%}
+    {%- for block in quotes -%}{%- if block.settings.image != blank and shown < 5 -%}{%- assign shown = shown | plus: 1 -%}{%- render 'ss2-image', image: block.settings.image, alt: '', class: 'ss2-avatar', width: 80, sizes: '28px' -%}{%- endif -%}{%- endfor -%}
+  {%- endcapture -%}
+  <p class="ss2-bx-proof{% if shown == 0 %} ss2-bx-proof--bare{% endif %}">
+    {%- if shown > 0 -%}<span class="ss2-avatars"{% if shown > 3 %} data-ss2-faces{% endif %}>{{ avatars | strip }}</span>{%- endif -%}
+    <span class="ss2-bx-proof__body"><span class="ss2-bx-proof__text">{%- render 'ss2-review-line', text: text, rating: store_rating, count: count -%}</span>
+    {%- if rating != blank %} <span class="ss2-bx-proof__score"><b>{{ rating | escape }}</b>{%- render 'ss2-stars', rating: rating, size: 12 -%}</span>{%- endif -%}</span>
+  </p>
+{%- endif -%}

@@ -1,0 +1,58 @@
+{%- comment -%}
+  Leitet beim ersten Besuch einmal auf die passende Sprache:
+  Deutsch bei deutscher Browsersprache oder Besuch aus DE/AT/CH, sonst Englisch.
+  Keine Weiterleitung für Bots oder wenn der Besucher selbst eine Sprache gewählt hat.
+{%- endcomment -%}
+{%- if localization.available_languages.size > 1 -%}
+{%- liquid
+  assign current_root = request.locale.root_url
+  assign path = request.path
+  if current_root != '/'
+    assign path = request.path | remove_first: current_root
+  endif
+  if path == blank
+    assign path = '/'
+  endif
+-%}
+<script>
+  (function () {
+    try {
+      var urls = {
+        {%- for language in localization.available_languages -%}
+          {%- liquid
+            assign lang_root = language.root_url | default: '/'
+            if lang_root == '/'
+              assign lang_url = path
+            elsif path == '/'
+              assign lang_url = lang_root
+            else
+              assign lang_url = lang_root | append: path
+            endif
+          -%}
+          {{ language.iso_code | json }}: {{ lang_url | json }}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      };
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-nf-lang]');
+        if (a) localStorage.setItem('nf_lang', a.getAttribute('data-nf-lang'));
+      });
+      if (/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent) || navigator.webdriver) return;
+      var current = {{ request.locale.iso_code | json }};
+      var chosen = localStorage.getItem('nf_lang');
+      var target;
+      if (chosen) {
+        target = chosen;
+      } else {
+        if (sessionStorage.getItem('nf_lang_checked')) return;
+        sessionStorage.setItem('nf_lang_checked', '1');
+        var first = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+        var country = {{ localization.country.iso_code | json }};
+        target = (first.indexOf('de') === 0 || ['DE', 'AT', 'CH', 'LI'].indexOf(country) > -1) ? 'de' : 'en';
+      }
+      if (target !== current && urls[target]) {
+        window.location.replace(urls[target] + window.location.search + window.location.hash);
+      }
+    } catch (err) {}
+  })();
+</script>
+{%- endif -%}

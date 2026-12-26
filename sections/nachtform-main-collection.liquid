@@ -1,0 +1,90 @@
+{%- liquid
+  assign is_new = false
+  if collection.handle == 'neu'
+    assign is_new = true
+  endif
+  assign heading = collection.title
+  if collection.handle == 'all'
+    assign heading = 'commerce.collection.all_title' | t
+  endif
+  assign now_ts = 'now' | date: '%s' | plus: 0
+  assign max_age = section.settings.new_days | default: 30 | times: 86400
+-%}
+
+<section class="route-page collection-page" aria-labelledby="CollectionTitle-{{ section.id }}" data-collection="{{ collection.handle }}">
+  {%- paginate collection.products by 48 -%}
+    {%- liquid
+      assign shown = 0
+      if is_new
+        for item in collection.products
+          assign item_age = item.created_at | date: '%s' | plus: 0 | minus: now_ts | times: -1
+          if item_age <= max_age
+            assign shown = shown | plus: 1
+          endif
+        endfor
+      else
+        assign shown = collection.all_products_count
+      endif
+    -%}
+    <header class="route-head">
+      <h1 class="section-title" id="CollectionTitle-{{ section.id }}">{{ heading | escape }}</h1>
+      {%- if collection.description != blank -%}
+        <div class="muted">{{ collection.description }}</div>
+      {%- endif -%}
+      <p class="muted collection-count">{{ 'commerce.collection.count' | t: count: shown }}</p>
+    </header>
+
+    {%- if shown > 0 and collection.products.size > 0 -%}
+      <div class="product-grid">
+        {%- for item in collection.products -%}
+          {%- if is_new -%}
+            {%- assign item_age = item.created_at | date: '%s' | plus: 0 | minus: now_ts | times: -1 -%}
+            {%- if item_age > max_age -%}{%- continue -%}{%- endif -%}
+          {%- endif -%}
+          {% render 'nachtform-product-card', card_product: item %}
+        {%- endfor -%}
+      </div>
+      {%- if paginate.pages > 1 -%}
+        <nav class="nachtform-pagination" aria-label="{{ 'commerce.collection.pagination' | t | escape }}">
+          {{ paginate | default_pagination }}
+        </nav>
+      {%- endif -%}
+    {%- else -%}
+      <div class="cart-empty">
+        <p>{%- if is_new -%}{{ 'commerce.collection.new_empty' | t }}{%- else -%}{{ 'commerce.collection.empty' | t }}{%- endif -%}</p>
+        {%- if is_new -%}<a class="button button--primary" href="{{ routes.all_products_collection_url }}">{{ 'general.navigation.products' | t }}</a>{%- endif -%}
+      </div>
+    {%- endif -%}
+  {%- endpaginate -%}
+</section>
+
+{% stylesheet %}
+  .collection-count { margin: 8px 0 0; font-size: .875rem; }
+
+  .nachtform-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  .nachtform-pagination a {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    text-decoration: underline;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "NACHTFORM Kollektion",
+  "tag": "div",
+  "settings": [
+    {"type": "range", "id": "new_days", "label": "Neu-Seite: Produkte der letzten Tage", "min": 7, "max": 90, "step": 1, "default": 30}
+  ]
+}
+{% endschema %}

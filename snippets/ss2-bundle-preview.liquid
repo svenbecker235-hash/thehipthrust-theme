@@ -1,0 +1,14 @@
+{%- comment -%}
+  The editor's stand-in for a Section Store bundle: its deals as rows, where the Bundles app
+  embed draws the real bundle on the store. Never on a store. Accepts: bundle (AiPagesV2::BundleOffer).
+{%- endcomment -%}
+<div class="ss2-bundle" data-ss2-bundle-preview>
+  <p class="ss2-bundle__note">{{ bundle.note | escape }}</p>
+  {%- for row in bundle.rows -%}
+    <div class="ss2-plan ss2-plan--deal" aria-checked="{% if row.selected %}true{% else %}false{% endif %}">
+      <span class="ss2-plan__radio"></span>
+      <span><span class="ss2-plan__name">{{ row.title | escape }}</span>{% if row.subtitle != blank %}<span class="ss2-plan__sub">{{ row.subtitle | escape }}</span>{% endif %}</span>
+      <span class="ss2-plan__price">{% if row.price %}{{ row.price | money }}{% if row.was %}<s>{{ row.was | money }}</s>{% endif %}{% endif %}</span>
+    </div>
+  {%- endfor -%}
+</div>

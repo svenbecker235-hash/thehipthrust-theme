@@ -1,0 +1,459 @@
+{%- comment -%}
+  FIND YOUR FIT V2: produktspezifische Größenhilfe als Dialog.
+  Größentabelle aus dem Produkt-Metafeld nachtform.size_chart (JSON): {"sizes":["S","M"],"rows":[{"key":"length","cm":[70,72]},{"key":"chest","cm":[...]},{"key":"shoulder","cm":[...]},{"key":"sleeve","cm":[...]}]}
+  Parameter: product, section_id, fit_text, cat (pump|tee|sweat|hoodie|long|generic), fit_level (signature oder leer)
+  Die Schnitt-Auswahl (Relaxed / Signature / Extra) erscheint nur für Pump Covers mit belegtem Signature-Schnitt. Alle anderen Produktarten bekommen nur den Maßvergleich.
+  Die Skizzen sind schematisch und keine Körpermaße.
+{%- endcomment -%}
+{%- assign chart = product.metafields.nachtform.jogger_chart.value | default: product.metafields.nachtform.size_chart.value -%}
+{%- if product.type == 'Joggers' and chart.sizes.size > 0 and chart.rows.first.key == 'waist' -%}
+  {%- assign german = false -%}
+  {%- if request.locale.iso_code == 'de' -%}{%- assign german = true -%}{%- endif -%}
+  <dialog id="SizeDialog-{{ section_id }}" class="nf-sizedialog" aria-labelledby="SizeDialogTitle-{{ section_id }}">
+    <div class="nf-fyf__head">
+      <div>
+        <h2 id="SizeDialogTitle-{{ section_id }}">{{ 'commerce.fit.title' | t }}</h2>
+        <p class="nf-fyf__product">{{ product.title | escape }}</p>
+      </div>
+      <button type="button" class="nf-sizedialog__close" data-nf-close-size aria-label="{{ 'commerce.size_chart.close' | t | escape }}">&times;</button>
+    </div>
+    <div class="nf-fyf__body">
+      <p class="nf-fyf__lead">{% if german %}Lege eine gut sitzende Hose flach hin. Miss den Bund ungedehnt von Kante zu Kante, die Hüfte an der breitesten Stelle und die Außenlänge vom oberen Bund bis zum Saum.{% else %}Lay a pair of joggers you like flat. Measure across the relaxed waistband, across the widest part of the hips and down the outside from the top of the waistband to the hem.{% endif %}</p>
+      <table class="nf-fav__table">
+        <caption>{% if german %}Maße der Hose in cm{% else %}Flat garment measurements in cm{% endif %}</caption>
+        <thead><tr><th scope="col">{{ 'commerce.size_chart.size' | t }}</th>
+          {%- for size in chart.sizes -%}<th scope="col">{{ size | escape }}</th>{%- endfor -%}
+        </tr></thead>
+        <tbody>
+          {%- for row in chart.rows -%}
+            <tr><th scope="row">
+              {%- case row.key -%}
+                {%- when 'waist' -%}{% if german %}Bundweite{% else %}Waist width{% endif %}
+                {%- when 'hip' -%}{% if german %}Hüftweite{% else %}Hip width{% endif %}
+                {%- when 'outseam' -%}{% if german %}Außenlänge{% else %}Outseam{% endif %}
+              {%- endcase -%}
+            </th>{%- for measure in row.cm -%}<td>{{ measure | escape }}</td>{%- endfor -%}</tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+      <p class="nf-fyf__disclaimer">{% if german %}Die Weiten sind flach gemessen. Der Hersteller gibt eine Toleranz von bis zu {{ chart.tolerance_cm | replace: '.', ',' }} cm an.{% else %}Widths are measured flat. Measurements can vary by up to {{ chart.tolerance_cm }} cm according to the manufacturer.{% endif %}</p>
+    </div>
+  </dialog>
+{%- elsif chart.sizes.size > 0 -%}
+  {%- liquid
+    assign decimal_separator = 'commerce.size_chart.decimal_separator' | t
+    assign size_idx = 0
+    assign color_idx = 0
+    for opt in product.options_with_values
+      assign opt_name = opt.name | downcase
+      if opt_name == 'size' or opt_name == 'größe'
+        assign size_idx = forloop.index
+      elsif opt_name == 'color' or opt_name == 'farbe' or opt_name == 'colour'
+        assign color_idx = forloop.index
+      endif
+    endfor
+    assign size_i = size_idx | minus: 1
+    assign color_i = color_idx | minus: 1
+    assign has_chest = false
+    assign has_length = false
+    assign has_shoulder = false
+    assign has_sleeve = false
+    assign sleeve_long = false
+    for row in chart.rows
+      case row.key
+        when 'chest'
+          assign has_chest = true
+        when 'length'
+          assign has_length = true
+        when 'shoulder'
+          assign has_shoulder = true
+        when 'sleeve'
+          assign has_sleeve = true
+          if row.cm[0] > 40
+            assign sleeve_long = true
+          endif
+      endcase
+    endfor
+    assign offered = '|'
+    if size_i >= 0
+      for v in product.variants
+        assign v_size = v.options[size_i] | upcase
+        assign offered = offered | append: v_size | append: '|'
+      endfor
+    endif
+    assign show_fit = false
+    if cat == 'pump' and fit_level == 'signature' and has_chest and has_length
+      assign show_fit = true
+    endif
+  -%}
+  {%- capture variants_json -%}[{%- for v in product.variants -%}{"c":{% if color_i >= 0 %}{{ v.options[color_i] | downcase | json }}{% else %}""{% endif %},"s":{% if size_i >= 0 %}{{ v.options[size_i] | upcase | json }}{% else %}""{% endif %},"a":{% if v.available %}true{% else %}false{% endif %}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]{%- endcapture -%}
+  {%- capture i18n_json -%}{
+    "unavail":{{ 'commerce.fit.v2_unavailable' | t | json }},
+    "none":{{ 'commerce.fit.v2_none' | t | json }},
+    "resultFor":{{ 'commerce.fit.v2_result_for' | t | json }},
+    "vs":{{ 'commerce.fit.v2_vs' | t | json }},
+    "chest":{{ 'commerce.fit.v2_chest_flat' | t | json }},
+    "length":{{ 'commerce.fit.v2_length' | t | json }},
+    "closest":{{ 'commerce.fit.v2_closest' | t | json }},
+    "tagUnavail":{{ 'commerce.fit.v2_tag_unavail' | t | json }},
+    "relaxed":{{ 'commerce.fit.v2_fit_relaxed' | t | json }},
+    "signature":{{ 'commerce.fit.v2_fit_signature' | t | json }},
+    "extra":{{ 'commerce.fit.v2_fit_extra' | t | json }},
+    "sizeOf":{{ 'commerce.fit.v2_size_of' | t | json }}
+  }{%- endcapture -%}
+  <dialog id="SizeDialog-{{ section_id }}" class="nf-sizedialog" aria-labelledby="SizeDialogTitle-{{ section_id }}">
+    <div class="nf-fyf" data-nf-fyf data-chart="{{ chart | json | escape }}" data-variants="{{ variants_json | strip_newlines | escape }}" data-i18n="{{ i18n_json | strip_newlines | escape }}" data-dsep="{{ decimal_separator }}" data-show-fit="{{ show_fit }}" data-apply-label="{{ 'commerce.fit.v2_apply' | t | escape }}" data-fav-note="{{ 'commerce.fit.v2_diff_note' | t | escape }}">
+      <div class="nf-fyf__head">
+        <div>
+          <h2 id="SizeDialogTitle-{{ section_id }}">{{ 'commerce.fit.title' | t }}</h2>
+          <p class="nf-fyf__product">{{ product.title | escape }}{% if fit_text != blank %} · {{ fit_text | escape }}{% endif %}</p>
+        </div>
+        <button type="button" class="nf-sizedialog__close" data-nf-close-size aria-label="{{ 'commerce.size_chart.close' | t | escape }}">&times;</button>
+      </div>
+      <div class="nf-fyf__body">
+        <p class="nf-fyf__lead">{{ 'commerce.fit.blurb_' | append: cat | t }}</p>
+
+        {%- if show_fit -%}
+          <section class="nf-fyf__sec" aria-labelledby="FyfFit-{{ section_id }}">
+            <h3 id="FyfFit-{{ section_id }}">{{ 'commerce.fit.v2_step_fit' | t }}</h3>
+            <div class="nf-fitpick" role="radiogroup" aria-labelledby="FyfFit-{{ section_id }}">
+              <button type="button" class="nf-fitpick__opt" role="radio" aria-checked="false" data-nf-fit="relaxed">
+                <svg viewBox="-8 0 136 120" aria-hidden="true"><path class="nf-fitpick__shape" d="M46 14h28l26 10 12 24-14 6-6-8v58H28V46l-6 8-14-6 12-24z"/><path class="nf-fitpick__neck" d="M48 14q12 12 24 0"/></svg>
+                <span class="nf-fitpick__name">{{ 'commerce.fit.v2_fit_relaxed' | t }}</span>
+                <span class="nf-fitpick__desc">{{ 'commerce.fit.v2_fit_relaxed_d' | t }}</span>
+              </button>
+              <button type="button" class="nf-fitpick__opt" role="radio" aria-checked="true" data-nf-fit="signature">
+                <svg viewBox="-8 0 136 120" aria-hidden="true"><path class="nf-fitpick__shape" d="M46 12h28l32 10 12 26-14 8-8-10v62H24V46l-8 10-14-8 12-26z"/><path class="nf-fitpick__neck" d="M48 12q12 12 24 0"/></svg>
+                <span class="nf-fitpick__name">{{ 'commerce.fit.v2_fit_signature' | t }}</span>
+                <span class="nf-fitpick__desc">{{ 'commerce.fit.v2_fit_signature_d' | t }}</span>
+              </button>
+              <button type="button" class="nf-fitpick__opt" role="radio" aria-checked="false" data-nf-fit="extra">
+                <svg viewBox="-8 0 136 120" aria-hidden="true"><path class="nf-fitpick__shape" d="M46 10h28l38 10 14 30-16 10-8-12v66H20V48l-8 12L-4 50 8 20z"/><path class="nf-fitpick__neck" d="M48 10q12 12 24 0"/></svg>
+                <span class="nf-fitpick__name">{{ 'commerce.fit.v2_fit_extra' | t }}</span>
+                <span class="nf-fitpick__desc">{{ 'commerce.fit.v2_fit_extra_d' | t }}</span>
+              </button>
+            </div>
+
+            <h4>{{ 'commerce.fit.v2_known_heading' | t }}</h4>
+            <p class="nf-fyf__small">{{ 'commerce.fit.v2_known_sub' | t }}</p>
+            <div class="nf-chips" role="group" aria-label="{{ 'commerce.fit.v2_ref_label' | t | escape }}" data-nf-ref></div>
+            <div class="nf-result" data-nf-result hidden aria-live="polite"></div>
+            <p class="nf-fyf__small nf-fyf__disclaimer">{{ 'commerce.fit.v2_disclaimer' | t }}</p>
+          </section>
+        {%- endif -%}
+
+        <section class="nf-fyf__sec">
+          <h3>{{ 'commerce.fit.v2_new_heading' | t }}</h3>
+          <p class="nf-fyf__small">{{ 'commerce.fit.v2_new_sub' | t }}</p>
+          <div class="nf-fav">
+            {%- if has_chest -%}
+              <label>{{ 'commerce.fit.v2_chest_flat' | t }} <span class="nf-fav__unit" data-nf-unit-label>cm</span>
+                <input type="number" inputmode="decimal" step="0.1" min="0" data-nf-fav="chest" autocomplete="off">
+              </label>
+            {%- endif -%}
+            {%- if has_length -%}
+              <label>{{ 'commerce.fit.v2_length' | t }} <span class="nf-fav__unit" data-nf-unit-label>cm</span>
+                <input type="number" inputmode="decimal" step="0.1" min="0" data-nf-fav="length" autocomplete="off">
+              </label>
+            {%- endif -%}
+          </div>
+          <div class="nf-fav__out" data-nf-fav-out hidden></div>
+          <details class="nf-fyf__how">
+            <summary>{{ 'commerce.fit.measure_heading' | t }}</summary>
+            <ol>
+              <li>{{ 'commerce.fit.step1' | t }}</li>
+              <li>{{ 'commerce.fit.step2' | t }}</li>
+              <li>{{ 'commerce.fit.step3' | t }}</li>
+            </ol>
+            <p>{{ 'commerce.fit.focus_' | append: cat | t }}</p>
+          </details>
+        </section>
+
+        <section class="nf-fyf__sec nf-sizebox">
+          <div class="nf-fyf__rowhead">
+            <h3>{{ 'commerce.fit.table_heading' | t }}</h3>
+            <div class="nf-size__units" role="group" aria-label="cm / inch">
+              <button type="button" data-nf-unit="cm" aria-pressed="true">cm</button>
+              <button type="button" data-nf-unit="in" aria-pressed="false">inch</button>
+            </div>
+          </div>
+          <div class="nf-size__scroll">
+            <table class="size-chart">
+              <caption class="visually-hidden">{{ product.title | escape }}: {{ 'commerce.size_chart.caption' | t }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'commerce.size_chart.size' | t }}</th>
+                  {%- for row in chart.rows -%}
+                    <th scope="col">{{ 'commerce.size_chart.' | append: row.key | t }}</th>
+                  {%- endfor -%}
+                </tr>
+              </thead>
+              <tbody>
+                {%- for size in chart.sizes -%}
+                  {%- assign i = forloop.index0 -%}
+                  {%- assign probe = size | upcase | prepend: '|' | append: '|' -%}
+                  {%- if size_i >= 0 -%}{%- unless offered contains probe -%}{%- continue -%}{%- endunless -%}{%- endif -%}
+                  <tr data-nf-row="{{ row_n | default: 0 }}">{%- assign row_n = row_n | default: 0 | plus: 1 -%}
+                    <th scope="row">{{ size | escape }}</th>
+                    {%- for row in chart.rows -%}
+                      {%- liquid
+                        assign cm = row.cm[i]
+                        assign inch = cm | divided_by: 2.54 | round: 1
+                        assign cm_text = cm | append: '' | replace: '.', decimal_separator
+                        assign in_text = inch | append: '' | replace: '.', decimal_separator
+                      -%}
+                      <td data-cm="{{ cm_text }}" data-in="{{ in_text }}">{{ cm_text }}</td>
+                    {%- endfor -%}
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+          </div>
+          <p class="nf-fyf__small">{{ 'commerce.fit.v2_flat_note' | t }} {{ 'commerce.size_chart.tolerance' | t }}</p>
+        </section>
+
+        <section class="nf-fyf__sec nf-diagram">
+          <h3>{{ 'commerce.fit.v2_diagram_heading' | t }}</h3>
+          <div class="nf-chips" role="group" aria-label="{{ 'commerce.size_chart.size' | t | escape }}" data-nf-dsizes></div>
+          <div class="nf-diagram__grid">
+            <svg class="nf-diagram__svg" viewBox="0 0 320 290" role="img" aria-label="{{ 'commerce.fit.v2_diagram_heading' | t | escape }}">
+              <defs>
+                <marker id="nfArr-{{ section_id }}" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l8 4-8 4z" fill="#A3132F"/></marker>
+              </defs>
+              {%- if sleeve_long -%}
+                <path class="nf-diagram__garment" d="M126 34h68l22 10 30 150-26 8-22-100v140H96V102L74 202l-26-8 30-150z"/>
+                <path class="nf-diagram__rib" d="M130 34q30 22 60 0"/>
+              {%- else -%}
+                <path class="nf-diagram__garment" d="M126 34h68l44 14 38 52-30 20-22-26v156H96V94l-22 26-30-20 38-52z"/>
+                <path class="nf-diagram__rib" d="M130 34q30 22 60 0"/>
+              {%- endif -%}
+              {%- if has_chest -%}
+                <g class="nf-diagram__m"><line x1="96" y1="126" x2="224" y2="126" marker-start="url(#nfArr-{{ section_id }})" marker-end="url(#nfArr-{{ section_id }})"/><circle cx="160" cy="126" r="11"/><text x="160" y="130">A</text></g>
+              {%- endif -%}
+              {%- if has_length -%}
+                <g class="nf-diagram__m"><line x1="22" y1="34" x2="22" y2="262" marker-start="url(#nfArr-{{ section_id }})" marker-end="url(#nfArr-{{ section_id }})"/><line class="nf-diagram__ext" x1="22" y1="34" x2="126" y2="34"/><line class="nf-diagram__ext" x1="22" y1="262" x2="96" y2="262"/><circle cx="22" cy="150" r="11"/><text x="22" y="154">B</text></g>
+              {%- endif -%}
+              {%- if has_shoulder -%}
+                <g class="nf-diagram__m"><line x1="76" y1="22" x2="244" y2="22" marker-start="url(#nfArr-{{ section_id }})" marker-end="url(#nfArr-{{ section_id }})"/><circle cx="160" cy="12" r="11"/><text x="160" y="16">C</text></g>
+              {%- endif -%}
+              {%- if has_sleeve -%}
+                {%- if sleeve_long -%}
+                  <g class="nf-diagram__m"><line x1="216" y1="44" x2="246" y2="194" marker-start="url(#nfArr-{{ section_id }})" marker-end="url(#nfArr-{{ section_id }})" transform="translate(12 0)"/><circle cx="244" cy="108" r="11"/><text x="244" y="112">D</text></g>
+                {%- else -%}
+                  <g class="nf-diagram__m"><line x1="246" y1="38" x2="282" y2="88" marker-start="url(#nfArr-{{ section_id }})" marker-end="url(#nfArr-{{ section_id }})"/><circle cx="264" cy="63" r="11"/><text x="264" y="67">D</text></g>
+                {%- endif -%}
+              {%- endif -%}
+            </svg>
+            <dl class="nf-diagram__legend">
+              {%- if has_chest -%}<div><dt>A</dt><dd><span>{{ 'commerce.fit.v2_m_chest' | t }}</span><strong data-nf-dval="chest">–</strong></dd></div>{%- endif -%}
+              {%- if has_length -%}<div><dt>B</dt><dd><span>{{ 'commerce.fit.v2_m_length' | t }}</span><strong data-nf-dval="length">–</strong></dd></div>{%- endif -%}
+              {%- if has_shoulder -%}<div><dt>C</dt><dd><span>{{ 'commerce.fit.v2_m_shoulder' | t }}</span><strong data-nf-dval="shoulder">–</strong></dd></div>{%- endif -%}
+              {%- if has_sleeve -%}<div><dt>D</dt><dd><span>{{ 'commerce.fit.v2_m_sleeve' | t }}</span><strong data-nf-dval="sleeve">–</strong></dd></div>{%- endif -%}
+            </dl>
+          </div>
+          <p class="nf-fyf__small">{{ 'commerce.fit.v2_diagram_note' | t }}</p>
+        </section>
+
+        <p class="nf-fyf__ai">{{ 'commerce.fit.ai_note' | t }}</p>
+      </div>
+    </div>
+  </dialog>
+  <script>
+    (function () {
+      if (window.nfFyf2) return;
+      window.nfFyf2 = true;
+
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+      function init(root) {
+        if (root.dataset.ready) return;
+        var chart, variants, t;
+        try { chart = JSON.parse(root.dataset.chart); variants = JSON.parse(root.dataset.variants); t = JSON.parse(root.dataset.i18n); } catch (err) { return; }
+        if (!chart || !chart.sizes || !chart.sizes.length) return;
+        root.dataset.ready = '1';
+        var keep = [];
+        chart.sizes.forEach(function (s, i) { if (!variants.some(function (v) { return v.s; }) || variants.some(function (v) { return v.s === String(s).toUpperCase(); })) keep.push(i); });
+        if (!keep.length) return;
+        var pick = function (list) { return keep.map(function (i) { return list[i]; }); };
+        var sizes = pick(chart.sizes);
+        var dsep = root.dataset.dsep || ',';
+        var showFit = root.dataset.showFit === 'true';
+        var unit = 'cm';
+        var state = { fit: 'signature', ref: -1, sug: -1, d: Math.max(0, sizes.indexOf('M')) };
+        var rows = {};
+        chart.rows.forEach(function (r) { rows[r.key] = pick(r.cm).map(parseFloat); });
+
+        function num(v) { var s = (Math.round(v * 10) / 10).toFixed(1).replace('.', dsep); return s; }
+        function conv(cm) { return unit === 'in' ? cm / 2.54 : cm; }
+        function signed(v) { var s = num(v); return (v > 0.04 ? '+' : (v < -0.04 ? '−' : '±')) + s.replace('-', ''); }
+        function fill(str, map) { return str.replace(/\[(\w+)\]/g, function (m, k) { return map[k] !== undefined ? map[k] : m; }); }
+
+        function color() {
+          var p = root.closest('[data-nf-product]');
+          var c = p && p.querySelector('[data-nf-option-group="1"] input:checked');
+          if (c) return c.value.toLowerCase();
+          return (p && p.dataset.nfModelColor) || '';
+        }
+        function exists(size) { return variants.some(function (v) { return v.s === String(size).toUpperCase(); }); }
+        function avail(size) {
+          var c = color();
+          var hasColor = variants.some(function (v) { return v.c; });
+          return variants.some(function (v) { return v.s === String(size).toUpperCase() && v.a && (!hasColor || !c || v.c === c); });
+        }
+
+        function chips(host, current, onPick, disableMissing) {
+          host.innerHTML = '';
+          sizes.forEach(function (s, i) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.textContent = s;
+            b.setAttribute('aria-pressed', i === current ? 'true' : 'false');
+            if (disableMissing && !exists(s)) { b.disabled = true; }
+            b.addEventListener('click', function () { onPick(i); });
+            host.appendChild(b);
+          });
+        }
+
+        function renderTable() {
+          root.querySelectorAll('tbody tr').forEach(function (tr) {
+            var on = state.sug === parseInt(tr.dataset.nfRow, 10);
+            tr.classList.toggle('is-suggested', on);
+            if (on) tr.setAttribute('aria-current', 'true'); else tr.removeAttribute('aria-current');
+          });
+          root.querySelectorAll('td[data-cm]').forEach(function (td) { td.textContent = td.getAttribute(unit === 'in' ? 'data-in' : 'data-cm'); });
+          root.querySelectorAll('[data-nf-unit-label]').forEach(function (el) { el.textContent = unit === 'in' ? 'inch' : 'cm'; });
+        }
+
+        function renderDiagram() {
+          chips(root.querySelector('[data-nf-dsizes]'), state.d, function (i) { state.d = i; renderDiagram(); }, false);
+          root.querySelectorAll('[data-nf-dval]').forEach(function (el) {
+            var r = rows[el.dataset.nfDval];
+            el.textContent = r && !isNaN(r[state.d]) ? num(conv(r[state.d])) + ' ' + unit : '–';
+          });
+        }
+
+        function renderRef() {
+          if (!showFit) return;
+          var host = root.querySelector('[data-nf-ref]');
+          chips(host, state.ref, function (i) { state.ref = i; renderFit(); }, false);
+          var out = root.querySelector('[data-nf-result]');
+          root.querySelectorAll('[data-nf-fit]').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.nfFit === state.fit ? 'true' : 'false'); });
+          if (state.ref < 0) { out.hidden = true; out.innerHTML = ''; state.sug = -1; return; }
+          var step = state.fit === 'relaxed' ? -1 : (state.fit === 'extra' ? 1 : 0);
+          var idx = state.ref + step;
+          var size = sizes[idx];
+          var label = t[state.fit];
+          var html;
+          out.hidden = false;
+          if (!size || !exists(size)) {
+            state.sug = -1;
+            html = '<p class="nf-result__msg">' + esc(t.none) + '</p>';
+          } else if (!avail(size)) {
+            state.sug = -1;
+            html = '<p class="nf-result__msg">' + esc(fill(t.unavail, { size: size })) + '</p>';
+          } else {
+            state.sug = idx; state.d = idx;
+            var parts = [];
+            ['chest', 'length'].forEach(function (k) {
+              if (!rows[k]) return;
+              var d = rows[k][idx] - rows[k][state.ref];
+              parts.push(esc(t[k]) + ' ' + num(conv(rows[k][idx])) + ' ' + unit + (idx === state.ref ? '' : ' (' + signed(conv(d)) + ' ' + esc(t.vs) + ' ' + esc(sizes[state.ref]) + ')'));
+            });
+            html = '<p class="nf-result__label">' + esc(fill(t.resultFor, { fit: label })) + '</p>' +
+              '<p class="nf-result__size">' + esc(size) + '</p>' +
+              '<p class="nf-result__diff">' + parts.join(' · ') + '</p>' +
+              '<button type="button" class="nf-result__apply" data-nf-apply="' + esc(size) + '">' + esc(root.dataset.applyLabel || '') + '</button>';
+          }
+          out.innerHTML = html;
+          var ap = out.querySelector('[data-nf-apply]');
+          if (ap) {
+            var p = root.closest('[data-nf-product]');
+            var radio = p && p.querySelector('[data-nf-option-group="2"] input[value="' + ap.dataset.nfApply + '"]');
+            if (!radio || radio.disabled) { ap.remove(); }
+            else { ap.textContent = out.dataset.apply || ap.textContent; }
+          }
+        }
+
+        function renderFav() {
+          var out = root.querySelector('[data-nf-fav-out]');
+          var want = {};
+          var any = false;
+          root.querySelectorAll('[data-nf-fav]').forEach(function (inp) {
+            var v = parseFloat(String(inp.value).replace(',', '.'));
+            if (!isNaN(v) && v > 0) { want[inp.dataset.nfFav] = unit === 'in' ? v * 2.54 : v; any = true; }
+          });
+          if (!any) { out.hidden = true; out.innerHTML = ''; return false; }
+          var best = -1, bestScore = 1e9;
+          var list = sizes.map(function (s, i) {
+            var score = 0, cells = '';
+            ['chest', 'length'].forEach(function (k) {
+              if (!rows[k]) return;
+              if (want[k] === undefined) { cells += '<td>–</td>'; return; }
+              var d = rows[k][i] - want[k];
+              score += Math.abs(d);
+              cells += '<td>' + signed(conv(d)) + '</td>';
+            });
+            var ok = exists(s) && avail(s);
+            if (ok && score < bestScore) { bestScore = score; best = i; }
+            return { s: s, i: i, cells: cells, ok: ok };
+          });
+          var head = '<tr><th scope="col">' + esc(t.sizeOf) + '</th>' + (rows.chest ? '<th scope="col">Δ ' + esc(t.chest) + '</th>' : '') + (rows.length ? '<th scope="col">Δ ' + esc(t.length) + '</th>' : '') + '</tr>';
+          var body = list.map(function (r) {
+            var cls = (r.i === best ? 'is-best' : '') + (r.ok ? '' : ' is-off');
+            var tag = r.i === best ? ' <em>' + esc(t.closest) + '</em>' : (r.ok ? '' : ' <em>' + esc(t.tagUnavail) + '</em>');
+            return '<tr class="' + cls.trim() + '"><th scope="row">' + esc(r.s) + tag + '</th>' + r.cells + '</tr>';
+          }).join('');
+          out.innerHTML = '<table class="size-chart nf-fav__table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table><p class="nf-fyf__small">' + esc(root.dataset.favNote || '') + '</p>';
+          out.hidden = false;
+          if (best >= 0) { state.sug = best; state.d = best; }
+          return true;
+        }
+
+        function renderFit() { renderRef(); renderTable(); renderDiagram(); }
+        function renderAll() { renderFit(); if (!showFit || state.ref < 0) renderFav(); renderTable(); }
+
+        root.addEventListener('click', function (e) {
+          var f = e.target.closest('[data-nf-fit]');
+          if (f) { state.fit = f.dataset.nfFit; renderFit(); return; }
+          var u = e.target.closest('[data-nf-unit]');
+          if (u) {
+            var next = u.dataset.nfUnit;
+            if (next !== unit) {
+              root.querySelectorAll('[data-nf-fav]').forEach(function (inp) {
+                var v = parseFloat(String(inp.value).replace(',', '.'));
+                if (!isNaN(v)) inp.value = String(Math.round((next === 'in' ? v / 2.54 : v * 2.54) * 10) / 10);
+              });
+            }
+            unit = next;
+            root.querySelectorAll('[data-nf-unit]').forEach(function (x) { x.setAttribute('aria-pressed', x === u ? 'true' : 'false'); });
+            renderFit(); renderFav(); renderTable();
+            return;
+          }
+          var a = e.target.closest('[data-nf-apply]');
+          if (a) {
+            var p = root.closest('[data-nf-product]');
+            var radio = p && p.querySelector('[data-nf-option-group="2"] input[value="' + a.dataset.nfApply + '"]');
+            if (radio && !radio.disabled) {
+              radio.checked = true;
+              radio.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            var dlg = root.closest('dialog'); if (dlg) dlg.close();
+          }
+        });
+        root.addEventListener('input', function (e) {
+          if (!e.target.closest('[data-nf-fav]')) return;
+          state.ref = -1;
+          renderRef();
+          if (!renderFav()) state.sug = -1;
+          renderTable(); renderDiagram();
+        });
+        document.addEventListener('click', function (e) {
+          if (e.target.closest('[data-nf-open-size]')) { setTimeout(function () { renderFit(); if (state.ref < 0) renderFav(); renderTable(); }, 30); }
+        });
+        renderAll();
+      }
+      function boot() { document.querySelectorAll('[data-nf-fyf]').forEach(init); }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+      document.addEventListener('shopify:section:load', boot);
+    })();
+  </script>
+{%- endif -%}

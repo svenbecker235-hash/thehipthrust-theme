@@ -1,0 +1,14 @@
+{%- comment -%}
+  The delivery line above the button: the day an order placed now ships, and one note about delivery.
+  The day comes from the store's own days to ship. ss2.js counts them from today, skips Saturday and
+  Sunday, and writes the date the page's way. With no script the date stays out and the note stands alone.
+  Accepts: days (working days to ship, blank for no date), label (the words before the date), note.
+{%- endcomment -%}
+{%- assign has_days = false -%}
+{%- if days != blank and label != blank -%}{%- assign has_days = true -%}{%- endif -%}
+{%- if has_days or note != blank -%}
+  <p class="ss2-bx-ship{% unless has_days %} ss2-bx-ship--note{% endunless %}{% if has_days and note == blank %} ss2-bx-ship--date{% endif %}"{% if has_days %} data-ss2-ship="{{ days | plus: 0 }}"{% endif %}{% if has_days and note == blank %} hidden{% endif %}>
+    {%- if has_days -%}<span class="ss2-bx-ship__when" hidden><i class="ss2-bx-ship__dot" aria-hidden="true"></i><span>{{ label | escape }} <b data-ss2-ship-date></b></span></span>{%- endif -%}
+    {%- if note != blank -%}<span class="ss2-bx-ship__note">{%- render 'ss2-icon', set: iset, name: 'truck', size: 15 -%}<span>{{ note | escape }}</span></span>{%- endif -%}
+  </p>
+{%- endif -%}

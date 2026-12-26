@@ -1,0 +1,110 @@
+{% doc %}
+  Shared title, canonical, social tags and structured data.
+  @param {product} [product] - Product page
+  @param {collection} [collection] - Collection page
+{% enddoc %}
+{%- liquid
+  assign og_title = page_title | default: shop.name
+  if og_title.size < 40
+    unless og_title contains shop.name
+      assign og_title = og_title | append: ' | ' | append: shop.name
+    endunless
+  endif
+  assign og_description = page_description | strip_html | strip_newlines | strip
+  assign og_type = 'website'
+  assign social_image = page_image
+  if request.page_type == 'product'
+    assign og_type = 'product'
+    assign selected = product.selected_or_first_available_variant
+    assign social_image = selected.featured_image | default: product.featured_image
+    if og_description == blank
+      assign og_description = product.description | strip_html | strip_newlines | truncate: 155
+    endif
+  elsif request.page_type == 'collection'
+    assign social_image = collection.image | default: collection.products.first.featured_image | default: page_image
+  elsif request.page_type == 'index'
+    assign social_image = page_image | default: collections['pump-covers'].products.first.featured_image
+  endif
+  if request.locale.iso_code == 'de'
+    case request.page_type
+      when 'index'
+        assign og_title = 'Gymwear für Damen – Baby Tees und Oversized Pump Covers'
+        assign og_description = 'Entdecke kurze Baby Tees, lockere Pump Covers und Gymwear für Damen mit eigenen Club-Prints.'
+      when 'product'
+        case product.handle
+          when 'the-hip-thrust-club-leo-crop-top'
+            assign og_title = 'Baby Tee fürs Gym – Crop Top Damen mit Schleifenprint'
+            assign og_description = 'Körpernahes Baby Tee aus 100 % Baumwolle fürs Gym. Das kurze Crop Top für Damen mit Club-Schriftzug und Schleife gibt es in vier Farben und S bis 2XL.'
+          when 'caffeine-curves-crop-top'
+            assign og_title = 'Crop Top Damen fürs Gym – Baby Tee mit Kaffee-Print'
+            assign og_description = 'Caffeine & Curves als kurzes Baby Tee fürs Gym. Das körpernahe Crop Top für Damen aus 100 % Baumwolle gibt es in Rosa und Creme in den Größen S bis 2XL.'
+        endcase
+      when 'collection'
+        case collection.handle
+          when 'all'
+            assign og_title = 'Gymwear für Damen – alle Styles | The Hip Thrust Club'
+            assign og_description = 'Finde dein Gym-Outfit von Baby Tee und Crop Top bis zum Oversized Pump Cover. Vergleiche Farben und Schnitte und wähle deine Größe in der Maßtabelle.'
+          when 'neu'
+            assign og_title = 'Neue Gymwear für Damen – Prints | The Hip Thrust Club'
+            assign og_description = 'Entdecke die neuesten Prints von The Hip Thrust Club. Schau dir die Farben und Schnitte der neuen Gymwear für Damen an und vergleiche die Maße.'
+          when 'crop-tops'
+            assign og_title = 'Baby Tees & Crop Tops für Damen | The Hip Thrust Club'
+            assign og_description = 'Entdecke kurze Baby Tees fürs Gym aus 100 % Baumwolle. Vergleiche körpernahe Crop Tops mit Club- und Kaffee-Print und finde deine Größe per Flachmaß.'
+          when 'pump-covers'
+            assign og_title = 'Oversized Pump Covers fürs Gym | The Hip Thrust Club'
+            assign og_description = 'Vergleiche lockere Gym-Shirts für Damen mit Oversized und Boxy Fit. Entdecke Pump Covers mit Club-Prints und finde deine Größe mit der Maßtabelle.'
+          else
+            if og_description == blank
+              assign og_description = collection.title | append: ' von The Hip Thrust Club. Entdecke die Prints und Farben der Kollektion und vergleiche die Schnitte mit deinem Lieblingsshirt.'
+            endif
+        endcase
+    endcase
+  endif
+  if current_page > 1
+    assign og_title = og_title | append: ' · ' | append: current_page
+  endif
+  assign og_description = og_description | default: shop.description | default: og_title
+-%}
+<title>{{ og_title | escape }}</title>
+<meta name="description" content="{{ og_description | escape }}">
+<link rel="canonical" href="{{ canonical_url | escape }}">
+<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:url" content="{{ canonical_url | escape }}">
+<meta property="og:title" content="{{ og_title | escape }}">
+<meta property="og:type" content="{{ og_type }}">
+<meta property="og:description" content="{{ og_description | escape }}">
+<meta property="og:locale" content="{{ request.locale.iso_code | split: '-' | first }}_{{ localization.country.iso_code }}">
+{% if social_image %}
+  {% assign social_url = social_image | image_url: width: 1200 | prepend: 'https:' %}
+  <meta property="og:image" content="{{ social_url | escape }}">
+  <meta property="og:image:secure_url" content="{{ social_url | escape }}">
+  <meta property="og:image:alt" content="{{ social_image.alt | default: og_title | escape }}">
+  <meta name="twitter:image" content="{{ social_url | escape }}">
+{% endif %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ og_title | escape }}">
+<meta name="twitter:description" content="{{ og_description | escape }}">
+{%- if request.page_type == 'product' -%}
+  <meta property="og:price:amount" content="{{ selected.price | divided_by: 100.0 }}">
+  <meta property="og:price:currency" content="{{ cart.currency.iso_code }}">
+  {% render 'htc-product-jsonld', product: product, description: og_description %}
+{%- elsif request.page_type == 'index' -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": {{ shop.name | json }},
+      "url": {{ request.origin | append: routes.root_url | json }},
+      "logo": {{ 'htc-favicon-180.png' | file_url | prepend: 'https:' | json }},
+      "email": {{ shop.email | json }}
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | json }},
+      "url": {{ request.origin | append: routes.root_url | json }}
+    }
+  </script>
+{%- endif -%}

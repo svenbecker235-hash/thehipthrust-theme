@@ -1,0 +1,149 @@
+/* The Hip Thrust Club: ruhiger Activewear-Look (Dez 2026). Eine Schrift, viel Weißraum, Fotos randlos. */
+:root {
+  --font-display: var(--font-body);
+  --font-mono: var(--font-body);
+  --iron: #F5E6E4;
+  --chalk: #77636A;
+  --ink-soft: #77636A;
+  --ink-plum: #2A1217;
+  --wine: #2A1217;
+  --night-line: #E8DDDA;
+  --paper-line: #E8DDDA;
+  --radius-card: 0px;
+  --campaign-black: #2A1217;
+  --lux-pad: clamp(16px, 3.4vw, 56px);
+}
+body { font-weight: 400; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+
+/* Kopf */
+.nf-topbar { background: var(--iron); border: 0; }
+.nf-announce p { color: var(--cream); font: 500 .8rem/1.4 var(--font-body); letter-spacing: .01em; text-transform: none; }
+.nf-lang a { color: var(--cream); font-weight: 500; }
+.nf-lang a[aria-current="true"] { background: #fff; }
+.site-header { border-bottom: 1px solid transparent; }
+.site-nav a, .header-cart__label { font: 400 .96rem/1.2 var(--font-body); letter-spacing: 0; text-transform: none; }
+.site-nav a[aria-current="page"] { color: var(--cream); text-decoration-thickness: 1px; }
+.htc-wordmark { font-family: "HTC Varsity", Georgia, serif; font-size: 1.12rem; color: var(--cream); }
+.htc-wordmark__s { color: var(--cherry); }
+.cart-count { background: var(--cream); }
+
+/* Knöpfe */
+.button { border-radius: 999px; border-width: 1px; font: 500 .98rem/1 var(--font-body); letter-spacing: .005em; text-transform: none; min-height: 50px; padding-inline: 30px; }
+.button--primary, .htc-news__form .button--primary { background: var(--cream); border-color: var(--cream); color: #fff; }
+.button--primary:hover { background: var(--cherry); border-color: var(--cherry); }
+.button--secondary { color: var(--cream); border-color: var(--cream); }
+
+/* Überschriften */
+.section-title, .nf-recs__title, .htc-display, .lux-title { font-family: var(--font-body); font-weight: 500; font-size: clamp(1.55rem, 2.3vw, 2.15rem); line-height: 1.14; letter-spacing: -.012em; text-transform: none; color: var(--cream); text-wrap: balance; margin: 0; }
+
+/* Produktkarten */
+.product-card .packshot { aspect-ratio: 4 / 5; border-radius: 0; background: #F4EDEA; }
+.product-card__media { border-radius: 0; }
+.nf-cardgal__slide { overflow: hidden; }
+.nf-cardgal__slide img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.nf-cardgal__slide:not(.nf-cardgal__slide--soft) img { transform: scale(1.38); transform-origin: 50% 16%; }
+.product-card:hover .nf-cardgal__slide:not(.nf-cardgal__slide--soft) img { transform: scale(1.4); }
+.nf-cardgal__dots { display: none; }
+.product-card__body h2, .product-card__body h3 { font: 500 .96rem/1.35 var(--font-body); letter-spacing: 0; color: var(--cream); }
+.product-card__body p.muted { font-size: .86rem; }
+.product-card__price { font: 400 .95rem/1.3 var(--font-body); color: var(--cream); }
+.htc-badge { top: 12px; left: 12px; border-radius: 999px; background: #fff; color: var(--cream); padding: 7px 12px; font: 500 .74rem/1 var(--font-body); letter-spacing: 0; text-transform: none; }
+.htc-sw__count { display: none; }
+.htc-sw__dot { width: 16px; height: 16px; }
+.htc-sw .htc-sw__dot.is-active, .htc-sw .htc-sw__dot:hover { outline-color: transparent; }
+.collection-page .product-grid { gap: clamp(28px, 3vw, 48px) 8px; }
+.route-page.collection-page { max-width: none; padding: clamp(28px, 3.4vw, 52px) var(--lux-pad) clamp(64px, 7vw, 110px); }
+.collection-page .route-head { max-width: 640px; margin-bottom: clamp(22px, 2.6vw, 36px); }
+.collection-page .route-head .section-title { font-size: clamp(1.9rem, 3vw, 2.8rem); }
+.collection-page .route-head .muted { font-size: 1rem; line-height: 1.55; }
+
+/* Startseite: Hero */
+.lux-hero { position: relative; }
+.lux-hero picture { display: block; }
+.lux-hero img { display: block; width: 100%; height: clamp(520px, 50vw, 860px); object-fit: cover; object-position: 100% 40%; }
+.lux-hero__copy { position: absolute; left: var(--lux-pad); bottom: clamp(28px, 5vw, 84px); max-width: min(400px, 25vw); min-width: 250px; color: var(--cream); }
+.lux-hero__title { margin: 0; white-space: nowrap; font: 500 clamp(2.1rem, 3.7vw, 3.9rem)/1.03 var(--font-body); letter-spacing: -.025em; color: inherit; }
+.lux-hero__text { margin: 14px 0 24px; font-size: 1.08rem; line-height: 1.5; }
+
+/* Startseite: Reihen */
+.lux-sec { padding: clamp(48px, 5.6vw, 88px) 0 0; }
+.lux-sec__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; padding-inline: var(--lux-pad); margin-bottom: 20px; }
+.lux-sec__sub { margin: 6px 0 0; color: var(--chalk); font-size: 1rem; }
+.lux-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--cream); font-size: .98rem; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.lux-link:hover { color: var(--cherry); }
+.lux-rail { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 8px) / 4.15); gap: 8px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; padding: 0 var(--lux-pad) 8px; scroll-padding-inline: var(--lux-pad); scrollbar-width: none; }
+.lux-rail > * { scroll-snap-align: start; min-width: 0; }
+.lux-tiles { list-style: none; margin: 0; padding: 0 var(--lux-pad); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lux-tile { position: relative; display: block; overflow: hidden; color: var(--cream); }
+.lux-tile img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.lux-tile:hover img { transform: scale(1.025); }
+.lux-tile span { position: absolute; left: 0; bottom: 0; padding: 13px 18px 12px 16px; background: var(--night); font-size: 1.02rem; line-height: 1.2; }
+.lux-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; margin-top: clamp(56px, 6.6vw, 104px); background: #F6EDEA; }
+.lux-split__img { display: block; width: 100%; height: 100%; min-height: clamp(420px, 44vw, 760px); object-fit: cover; object-position: 50% 22%; }
+.lux-split__copy { align-self: center; padding: clamp(32px, 6vw, 110px); max-width: 640px; }
+.lux-split--right .lux-split__media { order: 2; }
+.lux-split--right .lux-split__copy { justify-self: end; }
+.lux-split--wide { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); background: transparent; }
+.lux-split--wide .lux-split__copy { padding: clamp(28px, 4vw, 72px); }
+.lux-split__copy .lux-title { font-size: clamp(1.7rem, 2.7vw, 2.6rem); }
+.lux-split__text { margin: 16px 0 24px; max-width: 44ch; font-size: 1.05rem; line-height: 1.62; color: #5B454B; }
+
+/* Vorteile, Newsletter, Fuß */
+.htc-usp-wrap { padding-block: clamp(40px, 5vw, 72px) clamp(28px, 4vw, 56px); }
+.htc-usp { border: 0; }
+.htc-usp svg { width: 26px; height: 26px; }
+.htc-usp .f, .htc-usp .c, .htc-usp .s { fill: none; stroke: var(--cream); stroke-width: 2; }
+.htc-usp .l { stroke: var(--cream); }
+.htc-usp b { font-weight: 500; }
+.htc-news { background: #F6EDEA; }
+.htc-news .htc-script { display: none; }
+.htc-news h2 { font-size: clamp(1.7rem, 2.7vw, 2.6rem); line-height: 1.12; }
+.htc-news__form input[type="email"] { border: 1px solid #CDB9B5; border-radius: 999px; background: #fff; }
+.site-footer.htc-footer { background: var(--night); color: var(--cream); border-top: 1px solid var(--night-line); }
+.site-footer.htc-footer a, .site-footer.htc-footer p { color: var(--cream); }
+.htc-footer .htc-wordmark { font-family: "HTC Varsity", Georgia, serif; }
+.htc-footer .htc-wordmark__s { color: var(--cherry); }
+.footer-nav a, .htc-footer__social { font: 400 .98rem/1.3 var(--font-body); letter-spacing: 0; text-transform: none; }
+.htc-footer__ai { margin: 0; font-size: .84rem; opacity: .72; }
+
+@media (max-width: 989px) {
+  .lux-rail { grid-auto-columns: calc((100% - 8px) / 2.3); }
+}
+@media (max-width: 759px) {
+  .lux-hero img { height: auto; aspect-ratio: 3 / 4; object-position: 50% 100%; }
+  .lux-hero__copy { top: 20px; bottom: 18px; right: 16px; min-width: 0; max-width: none; display: flex; flex-direction: column; align-items: flex-start; }
+  .lux-hero__copy .button { margin-top: auto; }
+  .lux-hero__title { font-size: clamp(2.1rem, 10vw, 2.8rem); }
+  .lux-hero__text { margin: 6px 0 0; max-width: 34ch; font-size: .97rem; line-height: 1.4; }
+  .lux-rail { grid-auto-columns: 66%; }
+  .lux-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .lux-tile span { font-size: .95rem; padding: 10px 14px 9px 12px; }
+  .lux-split, .lux-split--wide { grid-template-columns: minmax(0, 1fr); }
+  .lux-split--right .lux-split__media { order: 0; }
+  .lux-split__img { min-height: 0; height: auto; aspect-ratio: 4 / 5; }
+  .lux-split--wide .lux-split__img { aspect-ratio: 4 / 3; }
+  .lux-split__copy, .lux-split--wide .lux-split__copy { padding: 26px 16px 34px; }
+  .collection-page .product-grid { gap: 26px 6px; }
+  .htc-wordmark { font-size: .98rem; }
+}
+@media (prefers-reduced-motion: reduce) { .lux-tile img { transition: none; } }
+.site-header .site-header__inner { padding-inline: var(--lux-pad); max-width: none; width: 100%; }
+.lux-rail .htc-badge { display: none; }
+.htc-sw:not(:has(li:nth-child(2))) { display: none; }
+.htc-sw__dot.is-active { box-shadow: 0 0 0 2px var(--night), 0 0 0 3px var(--cream); }
+.lux-rail::-webkit-scrollbar { display: none; }
+.lux-sec__nav { display: flex; align-items: center; gap: 8px; }
+.lux-sec__nav .lux-link { margin-right: 12px; }
+.lux-arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #DCCDC9; border-radius: 50%; background: transparent; color: var(--cream); cursor: pointer; }
+.lux-arrow:hover { border-color: var(--cream); }
+.lux-arrow:disabled { opacity: .35; cursor: default; }
+.lux-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.shopify-section:has(> .lux-split--wide) + .shopify-section { margin-top: 8px; }
+@media (max-width: 759px) { .lux-arrow { display: none; } .lux-sec__nav .lux-link { margin-right: 0; } }
+
+/* Suche */
+.lux-search { display: flex; gap: 8px; align-items: center; max-width: 620px; margin: 0 0 36px; }
+.search-form.lux-search input { flex: 1; width: auto; min-width: 0; margin: 0; min-height: 50px; border-radius: 999px; padding-inline: 22px; }
+.lux-search .button { flex: none; width: auto; margin: 0; }
+.lux-pages { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 40px; }
+.lux-pages > *, .lux-pages a { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }

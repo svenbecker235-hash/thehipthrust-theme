@@ -1,0 +1,45 @@
+{% liquid
+  assign collection_url = routes.all_products_collection_url
+  if settings.featured_collection != blank
+    assign collection_url = settings.featured_collection.url
+  endif
+  assign button_url = section.settings.button_link | default: collection_url
+  assign image_alt = section.settings.image.alt | default: section.settings.image_alt
+%}
+<section class="campaign" aria-labelledby="CampaignTitle-{{ section.id }}">
+  {% if section.settings.image != blank %}
+    {{ section.settings.image | image_url: width: 2200 | image_tag: class: 'campaign__image', widths: '640, 960, 1280, 1800, 2200', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: image_alt }}
+  {% else %}
+    <img class="campaign__image" src="{{ 'campaign.webp' | asset_url }}" alt="{{ image_alt | escape }}" width="1800" height="1014" fetchpriority="high">
+  {% endif %}
+  <div class="campaign__inner">
+    <div class="campaign__copy">
+      {% if section.settings.eyebrow != blank %}
+        <p class="eyebrow campaign__eyebrow"><span aria-hidden="true"></span> {{ section.settings.eyebrow | escape }}</p>
+      {% endif %}
+      <h1 id="CampaignTitle-{{ section.id }}">{{ section.settings.heading | escape | newline_to_br }}</h1>
+      {% if section.settings.description != blank %}
+        <p class="campaign__description">{{ section.settings.description | escape }}</p>
+      {% endif %}
+      {% if section.settings.button_label != blank %}
+        <a class="button button--primary" href="{{ button_url }}">{{ section.settings.button_label | escape }} <span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name":"Nachtschicht-Kampagne",
+  "limit":1,
+  "settings":[
+    {"type":"image_picker","id":"image","label":"Kampagnenbild"},
+    {"type":"text","id":"image_alt","label":"Bildbeschreibung","default":"Schwarzes Oversized-Shirt mit pflaumenfarbenem Nachtschicht-Rückenprint im Kraftraum"},
+    {"type":"text","id":"eyebrow","label":"Kollektion","default":"Nachtschicht-Kollektion"},
+    {"type":"textarea","id":"heading","label":"Überschrift","default":"BIS ZUM\nLETZTEN SATZ."},
+    {"type":"text","id":"description","label":"Kurzbeschreibung","default":"Gothic Darkcore Pump Covers. Oversized fürs Gym."},
+    {"type":"text","id":"button_label","label":"Schaltflächentext","default":"Pump Covers entdecken"},
+    {"type":"url","id":"button_link","label":"Schaltflächenlink"}
+  ],
+  "presets":[{"name":"Nachtschicht-Kampagne"}]
+}
+{% endschema %}

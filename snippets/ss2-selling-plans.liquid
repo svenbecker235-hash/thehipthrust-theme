@@ -1,0 +1,28 @@
+{%- comment -%}
+  The product's own purchase options: buying once, and each selling plan by the name and price
+  Shopify gives it. The buy box form sends the chosen one as selling_plan. Nothing here is made up.
+  Accepts: product, variant, one_time (the words for buying once), first_plan (the plan chosen at the start, or blank for buying once).
+{%- endcomment -%}
+<div class="ss2-plans" role="radiogroup" aria-label="{{ product.selling_plan_groups.first.name | default: one_time | escape }}" data-ss2-plans>
+  {%- unless product.requires_selling_plan -%}
+    <button class="ss2-plan" type="button" role="radio" aria-checked="true" data-plan="">
+      <span class="ss2-plan__radio"></span>
+      <span class="ss2-plan__name">{{ one_time | escape }}</span>
+      <span class="ss2-plan__price" data-ss2-plan-price>{{ variant.price | money }}</span>
+    </button>
+  {%- endunless -%}
+  {%- for group in product.selling_plan_groups -%}
+    {%- if group.name != blank -%}<div class="ss2-plans__head">{{ group.name | escape }}</div>{%- endif -%}
+    {%- for plan in group.selling_plans -%}
+      {%- assign price = blank -%}
+      {%- for allocation in variant.selling_plan_allocations -%}
+        {%- if allocation.selling_plan.id == plan.id -%}{%- assign price = allocation.price -%}{%- endif -%}
+      {%- endfor -%}
+      <button class="ss2-plan" type="button" role="radio" aria-checked="{% if plan.id == first_plan %}true{% else %}false{% endif %}" data-plan="{{ plan.id }}"{% if price == blank %} hidden{% endif %}>
+        <span class="ss2-plan__radio"></span>
+        <span class="ss2-plan__name">{{ plan.name | escape }}</span>
+        <span class="ss2-plan__price"><span data-ss2-plan-price>{% if price != blank %}{{ price | money }}{% endif %}</span><s data-ss2-plan-was{% unless price != blank and price < variant.price %} hidden{% endunless %}>{{ variant.price | money }}</s></span>
+      </button>
+    {%- endfor -%}
+  {%- endfor -%}
+</div>

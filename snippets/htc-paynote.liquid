@@ -1,0 +1,16 @@
+{%- doc -%}
+  Zahlungslogos unter dem Warenkorb-Button: die gängigen Zahlarten, nur wenn im Shop aktiv. Darunter optional ein Hinweistext.
+  @param {string} text - Hinweistext aus den Section-Einstellungen
+{%- enddoc -%}
+{%- assign wanted = 'paypal,klarna,visa,master,apple_pay,google_pay,american_express' | split: ',' -%}
+{%- capture icons -%}
+  {%- for w in wanted -%}
+    {%- if shop.enabled_payment_types contains w -%}{{ w | payment_type_svg_tag }}{%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if icons != blank -%}
+  <div class="nf-paynote">
+    <span class="nf-paynote__icons">{{ icons }}</span>
+    {%- if text != blank -%}<p>{{ text | escape }}</p>{%- endif -%}
+  </div>
+{%- endif -%}

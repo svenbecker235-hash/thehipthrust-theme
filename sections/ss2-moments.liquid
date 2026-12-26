@@ -1,0 +1,78 @@
+{% schema %}
+{
+  "name": "AI moments",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"}
+  ],
+  "blocks": [
+    {"type": "moment", "name": "Moment", "limit": 4, "settings": [
+      {"type": "image_picker", "id": "image", "label": "Photo"},
+      {"type": "text", "id": "alt", "label": "What the photo shows"},
+      {"type": "text", "id": "tag", "label": "Place", "default": "At home"},
+      {"type": "text", "id": "title", "label": "Title", "default": "A moment"},
+      {"type": "text", "id": "text", "label": "Text"}
+    ] }
+  ],
+  "max_blocks": 4,
+  "presets": [{"name": "AI moments", "blocks": [{"type": "moment"}, {"type": "moment"}, {"type": "moment"}]}],
+  "enabled_on": {"templates": ["product", "index", "page"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Moments: the places the product is used, each a tall photo with a glass tag. Four cards fill the row, and on a phone they swipe. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <div class="ss2-st-top ss2-rv">
+      <div>{%- render 'ss2-st-head', heading: s.heading -%}</div>
+      {%- if s.text != blank -%}<p class="ss2-st-top__side">{{ s.text | escape }}</p>{%- endif -%}
+    </div>
+    {%- assign leaves = section.blocks.size | at_most: 4 -%}
+    <div class="ss2-st-fan ss2-rv" style="--d: 90ms; --n: {{ leaves }}" data-ss2-st-fan>
+      {%- for block in section.blocks limit: 4 -%}
+        <figure class="ss2-st-fan__leaf{% if forloop.first %} is-on{% endif %}" {{ block.shopify_attributes }}>
+          {%- render 'ss2-image', image: block.settings.image, alt: block.settings.alt, class: 'ss2-st-fan__img', width: 1100, sizes: '(min-width: 900px) 55vw, 100vw' -%}
+          <button class="ss2-st-fan__open" type="button" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ block.settings.title | escape }}"></button>
+          <span class="ss2-st-fan__name ss2-st-glass" aria-hidden="true">{{ block.settings.title | escape }}</span>
+          <figcaption class="ss2-st-fan__cap ss2-st-glass">
+            {%- if block.settings.tag != blank -%}<small>{{ block.settings.tag | escape }}</small>{%- endif -%}
+            <b>{{ block.settings.title | escape }}</b>
+            <span>{{ block.settings.text | escape }}</span>
+          </figcaption>
+        </figure>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text, reveal: true -%}
+    <div class="ss2-when{% if section.blocks.size > 3 %} ss2-when--4{% endif %}">
+      {%- for block in section.blocks limit: 4 -%}
+        <figure class="ss2-when__card ss2-rv" style="--d: {{ forloop.index0 | times: 90 }}ms" {{ block.shopify_attributes }}>
+          <div class="ss2-when__photo">
+            {%- render 'ss2-image', image: block.settings.image, alt: block.settings.alt, class: 'ss2-when__img', width: 800, sizes: '(min-width: 900px) 25vw, 75vw' -%}
+            {%- if block.settings.tag != blank -%}<span class="ss2-tag ss2-glass">{{ block.settings.tag | escape }}</span>{%- endif -%}
+          </div>
+          <figcaption><b>{{ block.settings.title | escape }}</b>{{ block.settings.text | escape }}</figcaption>
+        </figure>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

@@ -1,0 +1,25 @@
+<section class="htc-news" aria-labelledby="NewsTitle-{{ section.id }}">
+  <div class="shell">
+    <p class="htc-script">{{ 'htc.news.script' | t }}</p>
+    <h2 class="htc-display" id="NewsTitle-{{ section.id }}">{{ 'htc.news.heading' | t }}</h2>
+    <p>{{ 'htc.news.text' | t }}</p>
+    {%- form 'customer', id: 'HtcNewsletter', class: 'htc-news__form' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      {%- if form.posted_successfully? -%}
+        <p class="htc-news__ok" role="status">{{ 'htc.news.success' | t }}</p>
+      {%- else -%}
+        <label class="visually-hidden" for="HtcNewsEmail">{{ 'htc.news.label' | t }}</label>
+        <input id="HtcNewsEmail" type="email" name="contact[email]" required autocomplete="email" placeholder="{{ 'htc.news.placeholder' | t }}">
+        <button class="button button--primary" type="submit">{{ 'htc.news.submit' | t }}</button>
+        {%- if form.errors -%}<p class="htc-news__err" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "HTC Newsletter",
+  "settings": [],
+  "presets": [{"name": "HTC Newsletter"}]
+}
+{% endschema %}

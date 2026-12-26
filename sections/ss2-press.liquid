@@ -1,0 +1,65 @@
+{% schema %}
+{
+  "name": "AI press row",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "quote", "label": "Quote", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "kicker", "label": "Label", "default": "Featured in"}
+  ],
+  "blocks": [
+    {"type": "outlet", "name": "Outlet", "settings": [
+      {"type": "text", "id": "name", "label": "Name", "default": "Outlet"},
+      {"type": "select", "id": "style", "label": "Lettering", "options": [{"value": "a", "label": "Serif capitals"}, {"value": "b", "label": "Narrow bold"}, {"value": "c", "label": "Tight grotesk"}, {"value": "d", "label": "Serif italic"}, {"value": "e", "label": "Boxed capitals"}], "default": "a"}
+    ] }
+  ],
+  "max_blocks": 6,
+  "presets": [{"name": "AI press row", "blocks": [{"type": "outlet"}, {"type": "outlet"}, {"type": "outlet"}, {"type": "outlet"}]}],
+  "enabled_on": {"templates": ["product", "index", "page"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Press: one quote, then a quiet row of outlets, each in its own type. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    {%- if s.quote != blank -%}
+      <figure class="ss2-st-press ss2-rv">
+        <span class="ss2-st-press__mark" aria-hidden="true">“</span>
+        {%- render 'ss2-heading', text: s.quote, tag: 'blockquote', class: 'ss2-st-press__line ss2-st-h' -%}
+      </figure>
+    {%- endif -%}
+    <div class="ss2-st-outlets ss2-rv{% if s.quote == blank %} ss2-st-outlets--bare{% endif %}" style="--d: 120ms">
+      {%- if s.kicker != blank -%}<span class="ss2-st-outlets__lead">{{ s.kicker | escape }}</span>{%- endif -%}
+      <div class="ss2-st-outlets__window">
+        <div class="ss2-st-outlets__run">
+          <ul>{%- for block in section.blocks -%}<li class="ss2-pm ss2-pm--{{ block.settings.style }}" {{ block.shopify_attributes }}>{{ block.settings.name | escape }}</li>{%- endfor -%}</ul>
+          <ul aria-hidden="true">{%- for block in section.blocks -%}<li class="ss2-pm ss2-pm--{{ block.settings.style }}">{{ block.settings.name | escape }}</li>{%- endfor -%}</ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-press{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-rv">
+    {%- if s.quote != blank -%}{%- render 'ss2-heading', text: s.quote, tag: 'p', class: 'ss2-press__quote' -%}{%- endif -%}
+    <div class="ss2-press__row{% if s.quote == blank %} ss2-press__row--bare{% endif %}">
+      {%- if s.kicker != blank -%}<span class="ss2-kicker">{{ s.kicker | escape }}</span>{%- endif -%}
+      {%- for block in section.blocks -%}
+        <span class="ss2-pm ss2-pm--{{ block.settings.style }}" {{ block.shopify_attributes }}>{{ block.settings.name | escape }}</span>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

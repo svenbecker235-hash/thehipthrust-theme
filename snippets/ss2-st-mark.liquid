@@ -1,0 +1,12 @@
+{%- comment -%}
+  One cell of the versus board in the studio look. "yes" draws a tick, "no" a cross, anything else is shown as written.
+  Accepts: value, ours (true in the product's own column), row (its place, so the ticks land in turn).
+{%- endcomment -%}
+{%- assign word = value | downcase | strip -%}
+{%- if word == 'yes' -%}
+  <span class="ss2-st-mk {% if ours %}ss2-st-mk--yes{% else %}ss2-st-mk--has{% endif %}" style="--row: {{ row }}" role="img" aria-label="✓">{%- render 'ss2-icon', set: 'studio', name: 'check', size: 10 -%}</span>
+{%- elsif word == 'no' -%}
+  <span class="ss2-st-mk ss2-st-mk--no" role="img" aria-label="✕">{%- render 'ss2-icon', set: 'studio', name: 'x', size: 8 -%}</span>
+{%- else -%}
+  {{ value | escape }}
+{%- endif -%}

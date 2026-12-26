@@ -1,0 +1,52 @@
+{% liquid
+  assign collection_url = routes.all_products_collection_url
+  if settings.featured_collection != blank
+    assign collection_url = settings.featured_collection.url
+  endif
+  assign brand_name = settings.brand_name | default: shop.name
+%}
+<footer class="site-footer htc-footer">
+  <div class="shell htc-footer__inner">
+    <div class="htc-footer__brand">
+      <a class="htc-wordmark htc-wordmark--light" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }} – {{ 'general.navigation.home' | t }}">
+        <span class="htc-wordmark__v">The Hip Thrust</span><span class="htc-wordmark__s">Club</span>
+      </a>
+      <p>{{ 'htc.footer.tagline' | t }}</p>
+      {%- if section.settings.instagram != blank -%}
+        <a class="htc-footer__social" href="{{ section.settings.instagram }}" rel="noopener" target="_blank">Instagram</a>
+      {%- endif -%}
+      {%- if section.settings.tiktok != blank -%}
+        <a class="htc-footer__social" href="{{ section.settings.tiktok }}" rel="noopener" target="_blank">TikTok</a>
+      {%- endif -%}
+    </div>
+    <nav class="footer-nav" aria-label="{{ 'general.navigation.footer' | t }}">
+      <a href="{{ collection_url }}">{{ 'general.navigation.products' | t }}</a>
+      {% for link in section.settings.menu.links %}
+        {% unless link.url == collection_url %}
+          <a href="{{ link.url }}">{{ link.title | escape }}</a>
+        {% endunless %}
+      {% endfor %}
+    </nav>
+    {% if shop.policies.size > 0 %}
+      <nav class="policy-nav" aria-label="{{ 'general.navigation.policies' | t }}">
+        {% for policy in shop.policies %}
+          {% if policy.body != blank %}
+            <a href="{{ policy.url }}">{{ policy.title | escape }}</a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+    {% endif %}
+    <p class="htc-footer__ai">{{ 'htc.lux.ai_footer' | t }}</p>
+    <p class="htc-footer__legal">© {{ 'now' | date: '%Y' }} {{ brand_name | escape }}{% unless request.page_type == 'product' %} · {{ 'commerce.cart.tax_note' | t }}{% endunless %}</p>
+  </div>
+</footer>
+{% schema %}
+{
+  "name":"Fußzeile",
+  "settings":[
+    {"type":"link_list","id":"menu","label":"Zusätzliche Links","default":"footer"},
+    {"type":"url","id":"instagram","label":"Instagram-Link"},
+    {"type":"url","id":"tiktok","label":"TikTok-Link"}
+  ]
+}
+{% endschema %}

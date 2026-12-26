@@ -1,0 +1,67 @@
+{%- liquid
+  assign story = product.metafields.htc.story.value
+  if request.locale.iso_code != 'de'
+    assign story = product.metafields.htc.story_en.value
+  endif
+  assign d = story.detail
+  assign center = nil
+  if d.image != blank
+    assign center = images[d.image]
+  endif
+  if center == blank
+    assign center = product.featured_image
+  endif
+  assign bg = nil
+  if d.background != blank
+    assign bg = images[d.background]
+  endif
+  if bg == blank
+    assign bg = section.settings.background
+  endif
+  assign specs = product.metafields.nachtform.specs.value.de
+  assign heading = section.settings.heading_soft
+  if specs.gsm >= section.settings.heavy_from
+    assign heading = section.settings.heading_heavy
+  endif
+-%}
+{%- if product and d.spots.size > 0 -%}
+<section class="htc-story htc-story-detail" aria-labelledby="StoryDetail-{{ section.id }}">
+  <div class="htc-story__wrap">
+    <div class="htc-story-detail__stage" data-htc-reveal data-htc-draw>
+      {%- if bg != blank -%}
+        <div class="htc-story-detail__bg" aria-hidden="true">{{ bg | image_url: width: 1800 | image_tag: loading: 'lazy', widths: '700,1100,1500,1800', sizes: '100vw', alt: '' }}</div>
+      {%- endif -%}
+      <h2 class="htc-story__title htc-story__title--light htc-story-detail__title" id="StoryDetail-{{ section.id }}">{% render 'htc-story-accent', text: heading %}</h2>
+      <div class="htc-story-detail__center">
+        <svg class="htc-story-detail__ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98"/></svg>
+        <div class="htc-story-detail__product">{{ center | image_url: width: 900 | image_tag: loading: 'lazy', widths: '400,600,900', sizes: '(max-width: 749px) 70vw, 34vw', alt: product.title }}</div>
+      </div>
+      <ul class="htc-story-detail__spots">
+        {%- for spot in d.spots limit: 4 -%}
+          <li class="htc-story-detail__spot htc-story-detail__spot--{{ forloop.index }}" style="--d: {{ forloop.index0 | times: 140 | plus: 350 }}ms">
+            <span class="htc-story-detail__line" aria-hidden="true"></span>
+            <h3>{{ spot.label | escape }}</h3>
+            <p>{{ spot.text | escape }}</p>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Story: Details",
+  "tag": "div",
+  "class": "htc-story-host",
+  "settings": [
+    {"type": "paragraph", "content": "Produktbild, Hintergrund und die vier Hinweise kommen aus dem Metafeld „Produktseite: Story“."},
+    {"type": "text", "id": "heading_heavy", "label": "Überschrift für schwere Stoffe", "default": "Spürbar *schwer*"},
+    {"type": "text", "id": "heading_soft", "label": "Überschrift für leichtere Stoffe", "default": "Spürbar *weich*"},
+    {"type": "range", "id": "heavy_from", "label": "Schwer ab", "min": 150, "max": 450, "step": 10, "unit": "g", "default": 260},
+    {"type": "image_picker", "id": "background", "label": "Hintergrund, wenn das Produkt keinen eigenen hat"}
+  ],
+  "enabled_on": {"groups": ["custom.story"]}
+}
+{% endschema %}

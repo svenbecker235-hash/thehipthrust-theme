@@ -1,0 +1,39 @@
+{% schema %}
+{
+  "name": "AI sticky bar",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "button_label", "label": "Button", "default": "Add to cart"},
+    {"type": "text", "id": "change_label", "label": "Link back to the options", "info": "Sits beside the chosen option and scrolls up to the picker. Empty hides it."},
+    {"type": "image_picker", "id": "cutout", "label": "Product cut-out", "info": "A photo of the product with no background."},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false}
+  ],
+  "presets": [{"name": "AI sticky bar"}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%} AI Pages v2. Sticky bar: frosted glass. It comes up from the bottom once the buy button has scrolled out of sight. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign variant = product.selected_or_first_available_variant -%}
+<div class="ss2 ss2-sticky{% if s.auto_studio %} ss2-st-bar{% endif %}" data-ss2-sticky>
+  <div class="ss2-sticky__in{% if s.auto_studio %} ss2-st-glass ss2-st-glass--pale{% endif %}">
+    {%- if s.cutout != blank -%}{%- render 'ss2-image', image: s.cutout, alt: '', class: 'ss2-sticky__img', width: 120, sizes: '46px' -%}{%- endif -%}
+    <div class="ss2-sticky__t"><b>{{ product.title | escape }}</b>{% unless product.has_only_default_variant %}<span><span data-ss2-sticky-name>{{ variant.title | escape }}</span>{% if s.change_label != blank %}<button class="ss2-sticky__swap" type="button" data-ss2-sticky-swap>{{ s.change_label | escape }}</button>{% endif %}</span>{% endunless %}</div>
+    {%- comment -%} Not a cart form: the button adds through the buy box, the page's one cart form, so whatever a store's apps put there goes with it. {%- endcomment -%}
+    <div class="ss2-sticky__form">
+      <button class="ss2-cta" type="button" data-ss2-relay data-variant="{{ variant.id }}"{%- if product.requires_selling_plan %} data-plan="{{ product.selling_plan_groups.first.selling_plans.first.id }}"{%- endif -%}{% unless variant.available %} disabled{% endunless %}><span class="ss2-cta__in">{%- render 'ss2-icon', set: iset, name: 'bag', size: 17 -%}<span data-ss2-relay-label>{{ s.button_label | escape }}</span><i></i><span data-ss2-price>{{ variant.price | money }}</span></span></button>
+    </div>
+  </div>
+</div>{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

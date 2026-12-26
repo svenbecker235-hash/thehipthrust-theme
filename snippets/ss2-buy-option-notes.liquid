@@ -1,0 +1,18 @@
+{%- comment -%}
+  One line about the option value the shopper picked, drawn inside that option's own group. Each note names
+  the value it belongs to, and ss2.js shows the one that matches as the pick changes.
+  Accepts: notes (the buy box's option_note blocks), variant (the chosen one), option (the group these notes
+  are drawn in: only notes on its values draw. Without it every note draws).
+{%- endcomment -%}
+{%- assign names = nil -%}
+{%- if option -%}{%- assign names = option.values | map: 'name' -%}{%- endif -%}
+{%- capture items -%}
+  {%- for block in notes -%}
+    {%- if block.settings.text == blank or block.settings.value == blank -%}{%- continue -%}{%- endif -%}
+    {%- if option -%}{%- unless names contains block.settings.value -%}{%- continue -%}{%- endunless -%}{%- endif -%}
+    <span data-value="{{ block.settings.value | escape }}"{% unless variant.options contains block.settings.value %} hidden{% endunless %} {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</span>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if items != blank -%}
+  <p class="ss2-bx-note" data-ss2-option-notes>{{ items }}</p>
+{%- endif -%}

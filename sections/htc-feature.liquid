@@ -1,0 +1,50 @@
+{% liquid
+  assign kicker = 'htc.feature.kicker' | t
+  if section.settings.kicker != blank
+    assign kicker = section.settings.kicker
+  endif
+  assign heading = 'htc.feature.heading' | t
+  if section.settings.heading != blank
+    assign heading = section.settings.heading
+  endif
+  assign text = 'htc.feature.text' | t
+  if section.settings.text != blank
+    assign text = section.settings.text
+  endif
+  assign cta = 'htc.feature.cta' | t
+  assign p = section.settings.product
+  assign link = section.settings.button_link | default: p.url | default: routes.all_products_collection_url
+%}
+<section class="htc-sec" aria-labelledby="FeatTitle-{{ section.id }}">
+  <div class="shell">
+    <div class="htc-feature">
+      <div class="htc-feature__copy">
+        <p class="htc-script">{{ kicker | escape }}</p>
+        <h2 class="htc-display" id="FeatTitle-{{ section.id }}">{{ heading | escape | newline_to_br }}</h2>
+        <p>{{ text | escape }}</p>
+        <a class="button button--primary" href="{{ link }}">{{ cta | escape }}</a>
+      </div>
+      <a class="htc-feature__media" href="{{ link }}" tabindex="-1">
+        {%- if section.settings.image != blank -%}
+          {{ section.settings.image | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(max-width: 759px) 90vw, 45vw', loading: 'lazy', alt: section.settings.image.alt }}
+        {%- elsif p != blank and p.featured_image -%}
+          {{ p.featured_image | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(max-width: 759px) 90vw, 45vw', loading: 'lazy', alt: p.featured_image.alt | default: p.title }}
+        {%- endif -%}
+      </a>
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "HTC Kollektion im Fokus",
+  "settings": [
+    {"type": "text", "id": "kicker", "label": "Kleine Zeile (leer = Standard)"},
+    {"type": "textarea", "id": "heading", "label": "Überschrift (leer = Standard)"},
+    {"type": "textarea", "id": "text", "label": "Text (leer = Standard)"},
+    {"type": "product", "id": "product", "label": "Produkt"},
+    {"type": "image_picker", "id": "image", "label": "Eigenes Bild"},
+    {"type": "url", "id": "button_link", "label": "Button-Link"}
+  ],
+  "presets": [{"name": "HTC Kollektion im Fokus"}]
+}
+{% endschema %}

@@ -1,0 +1,72 @@
+{% liquid
+  assign kicker = 'htc.hero.kicker' | t
+  if section.settings.kicker != blank
+    assign kicker = section.settings.kicker
+  endif
+  assign heading = 'htc.hero.heading' | t
+  if section.settings.heading != blank
+    assign heading = section.settings.heading
+  endif
+  assign text = 'htc.hero.text' | t
+  if section.settings.text != blank
+    assign text = section.settings.text
+  endif
+  assign cta = 'htc.hero.cta' | t
+  if section.settings.button_label != blank
+    assign cta = section.settings.button_label
+  endif
+  assign cta2 = 'htc.hero.cta2' | t
+  if section.settings.button2_label != blank
+    assign cta2 = section.settings.button2_label
+  endif
+  assign shop_url = section.settings.button_link | default: routes.all_products_collection_url
+  assign hero_product = section.settings.product
+%}
+<section class="htc-hero" aria-labelledby="HeroTitle-{{ section.id }}">
+  <div class="shell htc-hero__inner">
+    <div class="htc-hero__copy">
+      <p class="htc-script htc-hero__kicker">{{ kicker | escape }}</p>
+      <h1 class="htc-display htc-hero__title" id="HeroTitle-{{ section.id }}">{{ heading | escape | newline_to_br }}</h1>
+      <p class="htc-hero__text">{{ text | escape }}</p>
+      <div class="htc-btns">
+        <a class="button button--primary" href="{{ shop_url }}">{{ cta | escape }}</a>
+        {%- if cta2 != blank -%}<a class="button button--secondary" href="{{ section.settings.button2_link | default: '#neu' }}">{{ cta2 | escape }}</a>{%- endif -%}
+      </div>
+    </div>
+    <div class="htc-hero__stage">
+      <span class="htc-hero__blob" aria-hidden="true"></span>
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image | image_url: width: 1400 | image_tag: class: 'htc-hero__img', widths: '480, 720, 960, 1200, 1400', sizes: '(max-width: 759px) 90vw, 46vw', loading: 'eager', fetchpriority: 'high', alt: section.settings.image.alt }}
+      {%- elsif hero_product != blank and hero_product.featured_image -%}
+        <a class="htc-hero__card" href="{{ hero_product.url }}">
+          {{ hero_product.featured_image | image_url: width: 1200 | image_tag: class: 'htc-hero__img', widths: '480, 720, 960, 1200', sizes: '(max-width: 759px) 80vw, 40vw', loading: 'eager', fetchpriority: 'high', alt: hero_product.featured_image.alt | default: hero_product.title }}
+          <span class="htc-hero__tag">{{ hero_product.title | split: ' - ' | first | split: ' – ' | first | escape }} · {{ hero_product.price | money }}</span>
+        </a>
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'htc-hero__img' }}
+      {%- endif -%}
+      <svg class="htc-spark htc-spark--a" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10Q2-2 10 0Q2 2 0 10Q-2 2-10 0Q-2-2 0-10Z"/></svg>
+      <svg class="htc-spark htc-spark--b" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10Q2-2 10 0Q2 2 0 10Q-2 2-10 0Q-2-2 0-10Z"/></svg>
+      <svg class="htc-heart" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 470C120 372 44 284 44 196C44 128 94 84 158 84C204 84 238 110 256 148C274 110 308 84 354 84C418 84 468 128 468 196C468 284 392 372 256 470Z"/></svg>
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "HTC Hero",
+  "limit": 1,
+  "settings": [
+    {"type": "paragraph", "content": "Leere Textfelder zeigen den Standardtext in Deutsch und Englisch."},
+    {"type": "text", "id": "kicker", "label": "Schreibschrift-Zeile"},
+    {"type": "textarea", "id": "heading", "label": "Überschrift"},
+    {"type": "textarea", "id": "text", "label": "Text"},
+    {"type": "text", "id": "button_label", "label": "Button 1 Text"},
+    {"type": "url", "id": "button_link", "label": "Button 1 Link"},
+    {"type": "text", "id": "button2_label", "label": "Button 2 Text"},
+    {"type": "url", "id": "button2_link", "label": "Button 2 Link"},
+    {"type": "product", "id": "product", "label": "Hero-Produkt"},
+    {"type": "image_picker", "id": "image", "label": "Eigenes Hero-Foto (ersetzt das Produktbild)"}
+  ],
+  "presets": [{"name": "HTC Hero"}]
+}
+{% endschema %}

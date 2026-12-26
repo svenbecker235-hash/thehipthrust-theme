@@ -1,0 +1,31 @@
+{%- comment -%}
+  Produktdetails (Material, Stoffgewicht, Passform, Design, Größen, Pflege), direkt sichtbar.
+  Quelle: Metafeld nachtform.specs (pro Sprache) oder, ohne Metafeld, die Herstellerangaben aus der Produktbeschreibung.
+  Parameter: section_id, material_text, gsm_num, fit_text, design_items, care_text, chart
+{%- endcomment -%}
+{%- assign care_first = care_text | split: '. ' | first -%}
+{%- if material_text != blank or fit_text != blank -%}
+  <section class="htc-specs" aria-label="{{ 'commerce.spec.heading' | t | escape }}">
+    <dl>
+      {%- if material_text != blank -%}
+        <div><dt>{{ 'commerce.spec.material' | t }}</dt><dd>{{ material_text | escape }}</dd></div>
+      {%- endif -%}
+      <div><dt>{{ 'commerce.spec.origin' | t }}</dt><dd>{{ 'commerce.spec.imported' | t }}</dd></div>
+      {%- if gsm_num > 0 -%}
+        <div><dt>{{ 'commerce.spec.weight' | t }}</dt><dd>{{ gsm_num }} g/m²</dd></div>
+      {%- endif -%}
+      {%- if fit_text != blank -%}
+        <div><dt>{{ 'commerce.spec.fit' | t }}</dt><dd>{{ fit_text | escape }}</dd></div>
+      {%- endif -%}
+      {%- if design_items.size > 0 -%}
+        <div><dt>{{ 'commerce.spec.design' | t }}</dt><dd>{%- for item in design_items limit: 3 -%}<span>{{ item | escape }}</span>{%- endfor -%}</dd></div>
+      {%- endif -%}
+      {%- if chart.sizes.size > 0 -%}
+        <div><dt>{{ 'commerce.spec.sizing' | t }}</dt><dd>{% if chart.rows.first.key == 'waist' %}{{ chart.sizes | join: ', ' | escape }}{% else %}{{ 'commerce.spec.sizes_range' | t: first: chart.sizes.first, last: chart.sizes.last }}{% endif %} · <a href="#SizeDialog-{{ section_id }}" data-nf-open-size aria-haspopup="dialog">{{ 'commerce.product.find_size' | t }}</a></dd></div>
+      {%- endif -%}
+      {%- if care_first != blank -%}
+        <div><dt>{{ 'commerce.spec.care' | t }}</dt><dd>{{ care_first | escape }}.</dd></div>
+      {%- endif -%}
+    </dl>
+  </section>
+{%- endif -%}

@@ -1,0 +1,33 @@
+{% liquid
+  assign collection_url = routes.all_products_collection_url
+  if settings.featured_collection != blank
+    assign collection_url = settings.featured_collection.url
+  endif
+%}
+<section class="route-page story-page" id="unsere-story" aria-labelledby="StoryTitle-{{ section.id }}">
+  <div class="story-layout">
+    <header class="story-heading">
+      <img src="{{ 'htc-favicon.svg' | asset_url }}" width="36" height="36" alt="" loading="lazy">
+      {% if request.page_type == 'index' %}
+        <h2 class="section-title" id="StoryTitle-{{ section.id }}">{{ section.settings.heading | escape | newline_to_br }}</h2>
+      {% else %}
+        <h1 class="section-title" id="StoryTitle-{{ section.id }}">{{ section.settings.heading | escape | newline_to_br }}</h1>
+      {% endif %}
+    </header>
+    <div class="story-copy">
+      {{ section.settings.story }}
+      <a class="button button--primary" href="{{ collection_url }}">{{ 'general.navigation.discover_products' | t }} <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name":"Unsere Story",
+  "limit":1,
+  "settings":[
+    {"type":"textarea","id":"heading","label":"Überschrift","default":"WARUM\nDER CLUB."},
+    {"type":"richtext","id":"story","label":"Gründungsgeschichte","default":"<p>Ich bin Sven. Ich habe The Hip Thrust Club gegründet, weil ich lange nach Pump Covers gesucht habe, die beim Training so sitzen, wie ich es mir vorstelle.</p><p>Irgendwann war ich es leid, bei Temu oder ähnlichen Shops zu bestellen, ewig aufs Paket zu warten und dann wieder einen Schnitt zu bekommen, der nicht passt.</p><p>Also entwerfe ich die Teile jetzt selbst: oversized, mit Platz an den Schultern, mit Schleifen, Herzen und Varsity-Schrift. Für alle, die im Gym schwer heben und dabei süß aussehen wollen. Cute face, heavy plates.</p>"}
+  ],
+  "presets":[{"name":"Unsere Story"}]
+}
+{% endschema %}

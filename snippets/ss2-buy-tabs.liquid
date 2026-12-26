@@ -1,0 +1,75 @@
+{%- comment -%}
+  Tabs for the longer words: an expert's review first, then the store's product description, then the
+  page's own tabs. One panel shows at a time (ss2.js). With no script every panel shows, one under the other.
+  Accepts: id (the section's), tabs (tab blocks), expert (the expert block, or nil), expert_title, expert_badge,
+  description_title, description.
+{%- endcomment -%}
+{%- liquid
+  assign show_expert = false
+  if expert and expert_title != blank and expert.settings.text != blank and expert.settings.name != blank
+    assign show_expert = true
+  endif
+  assign show_description = false
+  if description_title != blank and description != blank
+    assign show_description = true
+  endif
+  assign total = 0
+  if show_expert
+    assign total = total | plus: 1
+  endif
+  for block in tabs limit: 4
+    if block.settings.title != blank and block.settings.text != blank
+      assign total = total | plus: 1
+    endif
+  endfor
+  if show_description
+    assign total = total | plus: 1
+  endif
+  assign at = 0
+-%}
+{%- if total > 0 -%}
+  <div class="ss2-bx-tabs{% if total == 1 %} ss2-bx-tabs--one{% endif %}" data-ss2-tabs>
+    <div class="ss2-bx-tabs__nav" role="tablist">
+      {%- if show_expert -%}
+        <button class="ss2-bx-tabs__tab" type="button" role="tab" id="ss2-tab-{{ id }}-{{ at }}" aria-controls="ss2-panel-{{ id }}-{{ at }}" aria-selected="true" data-ss2-tab>{{ expert_title | escape }}</button>
+        {%- assign at = at | plus: 1 -%}
+      {%- endif -%}
+      {%- if show_description -%}
+        <button class="ss2-bx-tabs__tab" type="button" role="tab" id="ss2-tab-{{ id }}-{{ at }}" aria-controls="ss2-panel-{{ id }}-{{ at }}" aria-selected="{% if at == 0 %}true{% else %}false{% endif %}"{% if at > 0 %} tabindex="-1"{% endif %} data-ss2-tab>{{ description_title | escape }}</button>
+        {%- assign at = at | plus: 1 -%}
+      {%- endif -%}
+      {%- for block in tabs limit: 4 -%}
+        {%- if block.settings.title == blank or block.settings.text == blank -%}{%- continue -%}{%- endif -%}
+        <button class="ss2-bx-tabs__tab" type="button" role="tab" id="ss2-tab-{{ id }}-{{ at }}" aria-controls="ss2-panel-{{ id }}-{{ at }}" aria-selected="{% if at == 0 %}true{% else %}false{% endif %}"{% if at > 0 %} tabindex="-1"{% endif %} data-ss2-tab {{ block.shopify_attributes }}>{{ block.settings.title | escape }}</button>
+        {%- assign at = at | plus: 1 -%}
+      {%- endfor -%}
+    </div>
+    {%- assign at = 0 -%}
+    {%- if show_expert -%}
+      {%- assign e = expert.settings -%}
+      <div class="ss2-bx-tabs__panel ss2-bx-expert is-on" role="tabpanel" id="ss2-panel-{{ id }}-{{ at }}" aria-labelledby="ss2-tab-{{ id }}-{{ at }}" data-ss2-panel {{ expert.shopify_attributes }}>
+        <span class="ss2-bx-expert__stars">{%- render 'ss2-stars', rating: 5, size: 13 -%}</span>
+        <blockquote>“{{ e.text | escape }}”</blockquote>
+        <div class="ss2-bx-expert__who">
+          {%- if e.image != blank -%}
+            {%- render 'ss2-image', image: e.image, alt: '', class: 'ss2-bx-expert__face', width: 120, sizes: '48px' -%}
+          {%- else -%}
+            {%- assign names = e.name | split: ' ' -%}
+            <span class="ss2-bx-expert__face ss2-bx-expert__face--letters" aria-hidden="true">{%- assign given = names.first -%}{%- if names.size > 2 -%}{%- assign at = names.size | minus: 2 -%}{%- assign given = names[at] -%}{%- endif -%}{{ given | slice: 0 | upcase | escape }}{% if names.size > 1 %}{{ names.last | slice: 0 | upcase | escape }}{% endif %}</span>
+          {%- endif -%}
+          <p><span class="ss2-bx-expert__name"><b>{{ e.name | escape }}</b>{%- if expert_badge != blank -%}<span class="ss2-bx-expert__badge">{%- render 'ss2-icon', set: iset, name: 'seal-on', size: 13 -%}{{ expert_badge | escape }}</span>{%- endif -%}</span>{%- if e.role != blank -%}<span class="ss2-bx-expert__role">{{ e.role | escape }}</span>{%- endif -%}</p>
+        </div>
+      </div>
+      {%- assign at = at | plus: 1 -%}
+    {%- endif -%}
+    {%- if show_description -%}
+      <div class="ss2-bx-tabs__panel{% if at == 0 %} is-on{% endif %}" role="tabpanel" id="ss2-panel-{{ id }}-{{ at }}" aria-labelledby="ss2-tab-{{ id }}-{{ at }}" data-ss2-panel><div class="ss2-fold__text ss2-bx-tabs__text">{{ description }}</div></div>
+      {%- assign at = at | plus: 1 -%}
+    {%- endif -%}
+    {%- for block in tabs limit: 4 -%}
+      {%- if block.settings.title == blank or block.settings.text == blank -%}{%- continue -%}{%- endif -%}
+      <div class="ss2-bx-tabs__panel{% if at == 0 %} is-on{% endif %}" role="tabpanel" id="ss2-panel-{{ id }}-{{ at }}" aria-labelledby="ss2-tab-{{ id }}-{{ at }}" data-ss2-panel><div class="ss2-fold__text ss2-bx-tabs__text">{{ block.settings.text }}</div></div>
+      {%- assign at = at | plus: 1 -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}

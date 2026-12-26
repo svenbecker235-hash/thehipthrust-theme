@@ -1,0 +1,96 @@
+{% schema %}
+{
+  "name": "AI in the box",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "auto_side", "label": "Photo side", "info": "Set by the page. When two sections with a photo beside their words meet, the photos take turns.", "default": "own", "options": [{"value": "own", "label": "Its own"}, {"value": "left", "label": "Left"}, {"value": "right", "label": "Right"}]},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "image_picker", "id": "image", "label": "Photo", "info": "The product alone on a plain ground."},
+    {"type": "text", "id": "image_alt", "label": "What the photo shows"},
+    {"type": "header", "content": "The slip"},
+    {"type": "text", "id": "slip_title", "label": "Title", "default": "Packing slip"},
+    {"type": "text", "id": "slip_count", "label": "Count", "info": "For example 5 parts."},
+    {"type": "text", "id": "col_qty", "label": "First column", "default": "Qty"},
+    {"type": "text", "id": "col_item", "label": "Second column", "default": "Item"},
+    {"type": "text", "id": "col_packed", "label": "Third column", "default": "Packed"},
+    {"type": "text", "id": "missing_label", "label": "Not included label", "default": "Not included:"},
+    {"type": "text", "id": "missing", "label": "What is not included"}
+  ],
+  "blocks": [
+    {"type": "item", "name": "Item", "settings": [
+      {"type": "text", "id": "qty", "label": "Quantity", "default": "1"},
+      {"type": "text", "id": "name", "label": "Name", "default": "Item"},
+      {"type": "text", "id": "detail", "label": "Detail"}
+    ] }
+  ],
+  "max_blocks": 8,
+  "presets": [{"name": "AI in the box", "blocks": [{"type": "item"}, {"type": "item"}, {"type": "item"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%} AI Pages v2. In the box: one flat grey panel with the product and the packing slip from its box. The ticks land one by one. {%- endcomment -%}
+{%- assign s = section.settings -%}
+
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <div class="ss2-st-split ss2-st-side--{{ s.auto_side | default: 'own' }} ss2-st-unbox ss2-rv">
+      <figure class="ss2-st-split__media" data-ss2-st-scene>
+        {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-st-shot', width: 1200 -%}
+        {%- if s.slip_count != blank -%}<span class="ss2-st-tag ss2-st-glass">{{ s.slip_count | escape }}</span>{%- endif -%}
+      </figure>
+      <div class="ss2-st-split__text">
+        {%- render 'ss2-st-head', heading: s.heading, text: s.text -%}
+        <div class="ss2-st-unbox__lead"><b>{{ s.slip_title | escape }}</b><span>{{ product.title | escape }}</span></div>
+        <ul class="ss2-st-unbox__items">
+          {%- for block in section.blocks -%}
+            <li style="--row: {{ forloop.index0 }}" {{ block.shopify_attributes }}>
+              <span class="ss2-st-unbox__qty">{{ block.settings.qty | escape }}</span>
+              <span class="ss2-st-unbox__name"><b>{{ block.settings.name | escape }}</b>{% if block.settings.detail != blank %}<small>{{ block.settings.detail | escape }}</small>{% endif %}</span>
+              <span class="ss2-st-dot ss2-st-unbox__ok" role="img" aria-label="✓">{%- render 'ss2-icon', set: iset, name: 'check', size: 9 -%}</span>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- if s.missing != blank -%}<p class="ss2-st-fine ss2-st-unbox__note">{% if s.missing_label != blank %}<b>{{ s.missing_label | escape }}</b> {% endif %}{{ s.missing | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    <div class="ss2-box ss2-rv">
+      <figure>{%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-box__img', width: 1000 -%}</figure>
+      <div class="ss2-box__text">
+        {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text -%}
+        <div class="ss2-slip">
+          <h3>{{ s.slip_title | escape }}</h3>
+          <div class="ss2-slip__meta"><span>{{ product.title | escape }}</span><span>{{ s.slip_count | escape }}</span></div>
+          <div class="ss2-slip__cols"><span>{{ s.col_qty | escape }}</span><span>{{ s.col_item | escape }}</span><span>{{ s.col_packed | escape }}</span></div>
+          <ul>
+            {%- for block in section.blocks -%}
+              <li {{ block.shopify_attributes }}><span>{{ block.settings.qty | escape }}</span><span><b>{{ block.settings.name | escape }}</b>{% if block.settings.detail != blank %} <span>{{ block.settings.detail | escape }}</span>{% endif %}</span><span class="ss2-slip__ok" style="--row: {{ forloop.index0 }}" role="img" aria-label="✓">{%- render 'ss2-icon', set: iset, name: 'check', size: 14 -%}</span></li>
+            {%- endfor -%}
+          </ul>
+          {%- if s.missing != blank -%}<p class="ss2-slip__note">{% if s.missing_label != blank %}<b>{{ s.missing_label | escape }}</b> {% endif %}{{ s.missing | escape }}</p>{%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

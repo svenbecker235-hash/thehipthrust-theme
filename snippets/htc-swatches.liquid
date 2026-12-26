@@ -1,0 +1,52 @@
+{% doc %}
+  Color swatches under a product card. Hovering a swatch shows that color's
+  variant image in the card; clicking opens the product in that color.
+
+  @param {product} card_product - Product to show swatches for.
+  @param {number} [max] - Swatches shown before "+N". Default 6.
+{% enddoc %}
+{%- liquid
+  assign max_sw = max | default: 6
+  assign color_option = nil
+  for opt in card_product.options_with_values
+    assign opt_name = opt.name | downcase
+    if opt_name == 'color' or opt_name == 'colour' or opt_name == 'farbe'
+      assign color_option = opt
+      break
+    endif
+  endfor
+-%}
+{%- if color_option != nil and color_option.values.size > 0 -%}
+  {%- assign sw_total = color_option.values.size -%}
+  {%- assign sw_rest = sw_total | minus: max_sw -%}
+  <div class="htc-sw">
+    <ul class="htc-sw__list" role="list">
+      {%- for value in color_option.values limit: max_sw -%}
+        {%- liquid
+          assign sw_name = value.name | default: value
+          capture sw_hex
+            render 'htc-color-hex', name: sw_name
+          endcapture
+          if value.swatch.color != blank
+            assign sw_hex = value.swatch.color
+          endif
+          assign sw_variant = value.variant
+          assign sw_url = card_product.url
+          assign sw_img = nil
+          if sw_variant != blank
+            assign sw_url = sw_variant.url
+            assign sw_img = sw_variant.featured_image
+          endif
+        -%}
+        <li>
+          <a class="htc-sw__dot{% if forloop.first %} is-active{% endif %}" href="{{ sw_url }}" style="--sw: {{ sw_hex | strip }}" title="{{ sw_name | escape }}" aria-label="{{ card_product.title | escape }}: {{ sw_name | escape }}"
+            {%- if sw_img != blank %} data-src="{{ sw_img | image_url: width: 720 }}" data-srcset="{{ sw_img | image_url: width: 360 }} 360w, {{ sw_img | image_url: width: 720 }} 720w, {{ sw_img | image_url: width: 1200 }} 1200w"{% endif %}></a>
+        </li>
+      {%- endfor -%}
+    </ul>
+    {%- if sw_rest > 0 -%}
+      <span class="htc-sw__more">+{{ sw_rest }}</span>
+    {%- endif -%}
+    <span class="htc-sw__count">{{ 'htc.card.colors' | t: count: sw_total }}</span>
+  </div>
+{%- endif -%}

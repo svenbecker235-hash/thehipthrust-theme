@@ -1,0 +1,8 @@
+{%- comment -%} Glasleiste wird dichter, sobald das Vollbild verlassen ist. {%- endcomment -%}
+<script>
+  (function () {
+    var hero = document.querySelector('.camp--full'), bar = document.querySelector('.site-header');
+    if (!hero || !bar || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (e) { bar.classList.toggle('is-past', !e[e.length - 1].isIntersecting); }, { rootMargin: '-90px 0px 0px 0px' }).observe(hero);
+  })();
+</script>

@@ -1,0 +1,90 @@
+{% schema %}
+{
+  "name": "AI hotspots",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "auto_side", "label": "Photo side", "info": "Set by the page. When two sections with a photo beside their words meet, the photos take turns.", "default": "own", "options": [{"value": "own", "label": "Its own"}, {"value": "left", "label": "Left"}, {"value": "right", "label": "Right"}]},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "image_picker", "id": "image", "label": "Photo", "info": "The product on a plain ground works best."},
+    {"type": "text", "id": "image_alt", "label": "What the photo shows"},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"}
+  ],
+  "blocks": [
+    {"type": "point", "name": "Point", "settings": [
+      {"type": "text", "id": "title", "label": "Part", "default": "A part"},
+      {"type": "text", "id": "text", "label": "Text", "default": "What it does."},
+      {"type": "range", "id": "x", "label": "Across", "min": 0, "max": 100, "step": 1, "default": 50, "unit": "%"},
+      {"type": "range", "id": "y", "label": "Down", "min": 0, "max": 100, "step": 1, "default": 50, "unit": "%"}
+    ] }
+  ],
+  "max_blocks": 5,
+  "presets": [{"name": "AI hotspots", "blocks": [{"type": "point"}, {"type": "point"}, {"type": "point"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Hotspots: one photo with glass markers and plain rows beside it. One pair is lit at a time, and it walks through them on its own until touched. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <div class="ss2-st-tour ss2-st-side--{{ s.auto_side | default: 'own' }} ss2-rv" data-ss2-st-panes data-ss2-st-auto>
+      <figure class="ss2-st-tour__photo">
+        <div class="ss2-st-tour__zoom">
+          {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-st-tour__img', width: 1400 -%}
+          {%- for block in section.blocks -%}
+            <button class="ss2-st-tour__pt ss2-st-glass" type="button" style="--x: {{ block.settings.x }}%; --y: {{ block.settings.y }}%" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ block.settings.title | escape }}" data-ss2-st-go="{{ forloop.index0 }}" data-x="{{ block.settings.x }}" data-y="{{ block.settings.y }}">{{ forloop.index }}</button>
+          {%- endfor -%}
+        </div>
+      </figure>
+      <div class="ss2-st-tour__text">
+        <div>{%- render 'ss2-st-head', heading: s.heading, text: s.text -%}</div>
+        <div class="ss2-st-tour__panes">
+          {%- for block in section.blocks -%}
+            <div class="ss2-st-tour__pane{% if forloop.first %} is-on{% endif %}" data-ss2-st-pane="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+              <span class="ss2-st-tour__no" aria-hidden="true">{{ forloop.index }}<em>/{{ forloop.length }}</em></span>
+              <b>{{ block.settings.title | escape }}</b>
+              <p>{{ block.settings.text | escape }}</p>
+            </div>
+          {%- endfor -%}
+        </div>
+        {%- if section.blocks.size > 1 -%}
+          <div class="ss2-st-tabs ss2-st-tour__nav" role="group" aria-label="{{ s.heading | remove: '*' | escape }}">
+            {%- for block in section.blocks -%}<button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ block.settings.title | escape }}" data-ss2-st-go="{{ forloop.index0 }}">{{ forloop.index }}</button>{%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-hot" data-ss2-hot>
+    <figure class="ss2-hot__photo ss2-rv">
+      {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-hot__img', width: 1200 -%}
+      {%- for block in section.blocks -%}
+        <button class="ss2-hot__pt ss2-glass" type="button" style="--x: {{ block.settings.x }}%; --y: {{ block.settings.y }}%" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ block.settings.title | escape }}" data-ss2-pt></button>
+      {%- endfor -%}
+    </figure>
+    <div class="ss2-rv" style="--d: 90ms">
+      {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text -%}
+      <ul class="ss2-hot__rows">
+        {%- for block in section.blocks -%}
+          <li class="ss2-hot__row{% if forloop.first %} is-on{% endif %}" data-ss2-row {{ block.shopify_attributes }}><b>{{ block.settings.title | escape }}</b><span>{{ block.settings.text | escape }}</span></li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

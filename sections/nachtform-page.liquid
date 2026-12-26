@@ -1,0 +1,9 @@
+<section class="route-page" aria-labelledby="PageTitle-{{ section.id }}">
+  <div class="content-page">
+    <h1 class="section-title" id="PageTitle-{{ section.id }}">{{ page.title | escape }}</h1>
+    <div class="rte">{{ page.content }}</div>
+  </div>
+</section>
+{% schema %}
+{"name":"Seiteninhalt","settings":[]}
+{% endschema %}

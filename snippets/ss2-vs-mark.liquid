@@ -1,0 +1,12 @@
+{%- comment -%}
+  One cell of the versus table. "yes" draws a tick, "no" a cross, anything else is shown as written.
+  Accepts: value, ours (true in the product's own column), row (its place, so the ticks land in turn).
+{%- endcomment -%}
+{%- assign word = value | downcase | strip -%}
+{%- if word == 'yes' -%}
+  <span class="{% if ours %}ss2-yes{% else %}ss2-ok{% endif %}" style="--row: {{ row }}" role="img" aria-label="✓">{%- render 'ss2-icon', name: 'check', size: 12 -%}</span>
+{%- elsif word == 'no' -%}
+  <span class="ss2-no" style="--row: {{ row }}" role="img" aria-label="✕">{%- render 'ss2-icon', name: 'x', size: 12 -%}</span>
+{%- else -%}
+  {{ value | escape }}
+{%- endif -%}

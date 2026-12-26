@@ -1,0 +1,244 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "htc-lux-product",
+      "settings": {}
+    },
+    "recommendations": {
+      "type": "nachtform-product-recommendations",
+      "settings": {
+        "heading": "More from the club",
+        "collection": "",
+        "limit": 4
+      }
+    },
+    "1796748291792a67cf": {
+      "type": "apps",
+      "disabled": true,
+      "settings": {}
+    },
+    "faq": {
+      "type": "htc-product-faq",
+      "blocks": {
+        "print_11137096057165": {
+          "type": "print",
+          "settings": {
+            "product": "talk-less-thrust-more-oversized-hoodie",
+            "detail": "Die Hantel auf dem Rücken verrät schon in der Umkleide, was heute ansteht."
+          }
+        },
+        "print_11137168376141": {
+          "type": "print",
+          "settings": {
+            "product": "need-carbs-for-shelf-oversized-pump-cover",
+            "detail": "Der pinke Schriftzug füllt fast den ganzen Rücken. Vorn bleibt das Shirt schlicht."
+          }
+        },
+        "print_15550445650253": {
+          "type": "print",
+          "settings": {
+            "product": "winter-arc-oversized-pump-cover",
+            "detail": "Der geschwungene Schriftzug in Blau und Flieder hebt sich auf dem Rücken ab."
+          }
+        },
+        "print_15550527701325": {
+          "type": "print",
+          "settings": {
+            "product": "varsity-glute-team-washed-pump-cover",
+            "detail": "Die große Rückennummer und der verwaschene Stoff erinnern an ein eingetragenes College-Trikot."
+          }
+        },
+        "print_15550536089933": {
+          "type": "print",
+          "settings": {
+            "product": "sweetheart-oversized-pump-cover",
+            "detail": "Das kleine Motiv vorn passt zum großen Weightlifting-Herz mit Schleifen auf dem Rücken."
+          }
+        },
+        "print_15550697963853": {
+          "type": "print",
+          "settings": {
+            "product": "the-hip-thrust-club-oversized-pump-cover",
+            "detail": "Auf dem Rücken treffen kräftige Blockbuchstaben auf das geschwungene Club-Logo."
+          }
+        },
+        "print_15550709137741": {
+          "type": "print",
+          "settings": {
+            "product": "the-hip-thrust-club-longsleeve",
+            "detail": "Der rote Schriftzug läuft über den Rücken. Auf der Brust sitzt die kleine Version."
+          }
+        },
+        "print_15550730568013": {
+          "type": "print",
+          "settings": {
+            "product": "the-hip-thrust-club-blue-edition-longsleeve",
+            "detail": "Der große, blassblaue Print hat auf weißer Baumwolle einen sanften Kontrast."
+          }
+        },
+        "print_15550739120461": {
+          "type": "print",
+          "settings": {
+            "product": "the-hip-thrust-club-butterlemon-longsleeve",
+            "detail": "Helle College-Lettern leuchten auf dem dunklen Longsleeve. Die Vorderseite bleibt dezent."
+          }
+        },
+        "print_15550760288589": {
+          "type": "print",
+          "settings": {
+            "product": "cute-face-heavy-plates-oversized-pump-cover",
+            "detail": "Der Rückenprint kombiniert verspielte Schrift mit einer beladenen Hantel. Vorn sitzt das kleine Club-Motiv."
+          }
+        },
+        "print_15550814749005": {
+          "type": "print",
+          "settings": {
+            "product": "off-duty-butterlemon-oversized-pump-cover",
+            "detail": "Der geschwungene Print zieht sich in hellem Gelb quer über den Rücken."
+          }
+        },
+        "print_15550822580557": {
+          "type": "print",
+          "settings": {
+            "product": "girls-who-lift-boxy-pump-cover",
+            "detail": "Der breite Rückenprint folgt der geraden Form des Boxy Shirts."
+          }
+        },
+        "print_15552033227085": {
+          "type": "print",
+          "settings": {
+            "product": "in-my-strong-girl-era-longsleeve",
+            "detail": "Auf dem Rücken liegt die feine Club-Schrift über den großen roten Buchstaben."
+          }
+        },
+        "print_15552063045965": {
+          "type": "print",
+          "settings": {
+            "product": "in-my-strong-girl-era-navy-longsleeve",
+            "detail": "Der rosafarbene Rückenprint setzt einen hellen Kontrast zum tiefen Blau der langen Ärmel."
+          }
+        },
+        "print_15552086212941": {
+          "type": "print",
+          "settings": {
+            "product": "in-my-strong-girl-era-navy-edition-longsleeve",
+            "detail": "Die dunklen Buchstaben auf dem weißen Rücken sind schon von der anderen Seite des Studios zu lesen."
+          }
+        },
+        "print_15552273809741": {
+          "type": "print",
+          "settings": {
+            "product": "the-club-salbei-oversized-pump-cover",
+            "detail": "Vorne bleibt der Club-Schriftzug klein. Hinten steht „In My Strong Girl Era“ in gedecktem Grün."
+          }
+        },
+        "print_15552314835277": {
+          "type": "print",
+          "settings": {
+            "product": "the-hip-thrust-club-leo-crop-top",
+            "detail": "Unter der feinen Schrift auf der Brust sitzt eine kleine Schleife. Der Rücken bleibt frei von Prints."
+          }
+        },
+        "print_15552840040781": {
+          "type": "print",
+          "settings": {
+            "product": "caffeine-curves-crop-top",
+            "detail": "Der braune Frontprint sitzt mittig auf der Brust. So bleibt er auch unter einer offenen Trainingsjacke sichtbar."
+          }
+        },
+        "print_15552888766797": {
+          "type": "print",
+          "settings": {
+            "product": "the-espresso-club-heavy-sweater",
+            "detail": "Die kleine Schrift vorn und das große Motiv hinten greifen den Look einer klassischen Kaffeebar auf."
+          }
+        },
+        "print_15552893944141": {
+          "type": "print",
+          "settings": {
+            "product": "espresso-club-heavy-pump-cover",
+            "detail": "Der helle Schriftzug auf dem Rücken kombiniert geschwungene Buchstaben mit der klaren Zeile „Heavy Weights“."
+          }
+        },
+        "print_15553837826381": {
+          "type": "print",
+          "settings": {
+            "product": "soft-girl-heavy-weights-butterlemon-pump-cover",
+            "detail": "Der hellgelbe Schriftzug hebt sich besonders auf dunkler Baumwolle ab."
+          }
+        },
+        "print_15553840611661": {
+          "type": "print",
+          "settings": {
+            "product": "soft-girl-heavy-weights-baby-blue-pump-cover",
+            "detail": "Der hellblaue Print liegt Ton in Ton mit den kühlen Farben deines Looks. Vorn bleibt das Motiv klein."
+          }
+        },
+        "print_15553842905421": {
+          "type": "print",
+          "settings": {
+            "product": "soft-girl-heavy-weights-blush-pink-pump-cover",
+            "detail": "Kleine Schrift auf der Brust, drei große Zeilen in Rosa auf dem Rücken."
+          }
+        },
+        "print_15555763306829": {
+          "type": "print",
+          "settings": {
+            "product": "classic-athletic-department-oversized-pump-cover",
+            "detail": "Das Monogramm auf der Brust und der gebogene Schriftzug hinten erinnern an ein altes Teamshirt."
+          }
+        },
+        "print_15555765207373": {
+          "type": "print",
+          "settings": {
+            "product": "coffee-club-athletic-department-oversized-pump-cover",
+            "detail": "Vorn ein kleines Monogramm, hinten treffen breite College-Buchstaben auf feine Schreibschrift."
+          }
+        }
+      },
+      "block_order": [
+        "print_11137096057165",
+        "print_11137168376141",
+        "print_15550445650253",
+        "print_15550527701325",
+        "print_15550536089933",
+        "print_15550697963853",
+        "print_15550709137741",
+        "print_15550730568013",
+        "print_15550739120461",
+        "print_15550760288589",
+        "print_15550814749005",
+        "print_15550822580557",
+        "print_15552033227085",
+        "print_15552063045965",
+        "print_15552086212941",
+        "print_15552273809741",
+        "print_15552314835277",
+        "print_15552840040781",
+        "print_15552888766797",
+        "print_15552893944141",
+        "print_15553837826381",
+        "print_15553840611661",
+        "print_15553842905421",
+        "print_15555763306829",
+        "print_15555765207373"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "recommendations",
+    "1796748291792a67cf",
+    "faq"
+  ]
+}

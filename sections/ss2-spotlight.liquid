@@ -1,0 +1,121 @@
+{% schema %}
+{
+  "name": "AI spotlight",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "image_picker", "id": "image", "label": "Photo"},
+    {"type": "text", "id": "image_alt", "label": "What the photo shows"},
+    {"type": "text", "id": "tag", "label": "Tag on the photo"},
+    {"type": "select", "id": "image_side", "label": "Photo", "options": [{"value": "left", "label": "On the left"}, {"value": "right", "label": "On the right"}], "default": "left"},
+    {"type": "text", "id": "note", "label": "Small print under the tiles"},
+    {"type": "image_picker", "id": "auto_stand", "label": "Standing cut-out", "info": "Set by the page: the product's cut-out, cut to its outline. The studio layout stands it on a wall."},
+    {"type": "select", "id": "auto_side", "label": "Photo side", "info": "Set by the page. When two sections with a photo beside their words meet, the photos take turns.", "default": "own", "options": [{"value": "own", "label": "Its own"}, {"value": "left", "label": "Left"}, {"value": "right", "label": "Right"}]},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false}
+  ],
+  "blocks": [
+    {"type": "item", "name": "Tile", "settings": [
+      {"type": "text", "id": "symbol", "label": "Symbol", "info": "One to three letters in a square, such as Na. Leave empty for none."},
+      {"type": "text", "id": "amount", "label": "Amount", "info": "A number, such as 500."},
+      {"type": "text", "id": "unit", "label": "Unit", "info": "Such as mg."},
+      {"type": "text", "id": "title", "label": "Name", "default": "Ingredient"},
+      {"type": "text", "id": "text", "label": "Text"}
+    ] }
+  ],
+  "max_blocks": 6,
+  "presets": [{"name": "AI spotlight", "blocks": [{"type": "item"}, {"type": "item"}, {"type": "item"}, {"type": "item"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Spotlight: one photo beside one card of tiles ruled inside, read as one label. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- liquid
+  assign n = section.blocks.size
+  assign three = false
+  assign left = n | modulo: 3
+  if n > 4 and left == 0
+    assign three = true
+  endif
+-%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <div class="ss2-st-split ss2-st-side--{{ s.auto_side | default: 'own' }}{% if s.image_side == 'right' %} ss2-st-split--flip{% endif %}" data-ss2-st-scene>
+      {%- comment -%} The product stands on the wall once its cut-out is made. Until then, and without one, the photo shows. {%- endcomment -%}
+      {%- if s.auto_stand != blank -%}
+        <div class="ss2-st-split__media ss2-st-set ss2-rv">
+          {%- render 'ss2-st-obj', image: s.auto_stand, alt: product.title -%}
+        </div>
+      {%- else -%}
+        <figure class="ss2-st-split__media ss2-st-veil ss2-rv">
+          {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-st-shot', width: 1200 -%}
+          {%- if s.tag != blank -%}<figcaption class="ss2-st-tag ss2-st-glass">{{ s.tag | escape }}</figcaption>{%- endif -%}
+        </figure>
+      {%- endif -%}
+      <div class="ss2-st-split__text ss2-rv">
+        {%- render 'ss2-st-head', heading: s.heading, text: s.text -%}
+        {%- if section.blocks.size > 0 -%}
+          {%- comment -%} The amount leads each row, set as a figure. A row with no amount leads with its symbol. {%- endcomment -%}
+          <ul class="ss2-st-spec" data-ss2-st-measure>
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign b = block.settings
+                assign lead = b.amount | strip
+                assign unit = b.unit | strip
+                if lead == blank
+                  assign lead = b.symbol | strip
+                  assign unit = ''
+                endif
+              -%}
+              <li{% if lead == blank %} class="is-bare"{% endif %} {{ block.shopify_attributes }}>
+                {%- if lead != blank -%}<b{% if b.amount != blank %} data-ss2-st-num{% endif %}>{{ lead | escape }}{% if unit != blank %}<small>{{ unit | escape }}</small>{% endif %}</b>{%- endif -%}
+                <strong>{{ b.title | escape }}</strong>
+                {%- if b.text != blank -%}<span>{{ b.text | escape }}</span>{%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {%- if s.note != blank -%}<p class="ss2-st-fine">{{ s.note | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-spot{% if s.image_side == 'right' %} ss2-spot--flip{% endif %}">
+    <figure class="ss2-spot__media ss2-rv">
+      {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-spot__img', width: 1000 -%}
+      {%- if s.tag != blank -%}<figcaption class="ss2-tag ss2-glass">{{ s.tag | escape }}</figcaption>{%- endif -%}
+    </figure>
+    <div>
+      {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text, flush: true -%}
+      <div class="ss2-grid4 ss2-rv{% if three %} ss2-grid4--3{% endif %}">
+        {%- for block in section.blocks -%}
+          {%- assign b = block.settings -%}
+          <div class="ss2-tile{% if b.symbol == blank %} ss2-tile--bare{% endif %}" {{ block.shopify_attributes }}>
+            {%- if b.symbol != blank -%}<span class="ss2-el">{{ b.symbol | escape }}</span>{%- endif -%}
+            <div>
+              {%- if b.amount != blank -%}<span class="ss2-tile__dose">{{ b.amount | escape }}{% if b.unit != blank %}<small>{{ b.unit | escape }}</small>{% endif %}</span>{%- endif -%}
+              <span class="ss2-tile__name">{{ b.title | escape }}</span>
+              {%- if b.text != blank -%}<p>{{ b.text | escape }}</p>{%- endif -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+      {%- if s.note != blank -%}<p class="ss2-fine">{{ s.note | escape }}</p>{%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

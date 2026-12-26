@@ -1,0 +1,17 @@
+<section class="route-page collection-page" aria-labelledby="CollectionIndexTitle">
+  <header class="route-head">
+    <h1 class="section-title" id="CollectionIndexTitle">{{ 'general.navigation.all_collections' | t }}</h1>
+  </header>
+  {% if collections.size > 0 %}
+    {% paginate collections by 24 %}
+      {% for list_collection in collections %}
+        <a class="collect-link" href="{{ list_collection.url }}">{{ list_collection.title | escape }} <span aria-hidden="true">↗</span></a>
+      {% endfor %}
+      {% if paginate.pages > 1 %}
+        <nav class="route-breadcrumb" aria-label="{{ 'general.navigation.all_collections' | t }}">{{ paginate | default_pagination }}</nav>
+      {% endif %}
+    {% endpaginate %}
+  {% else %}
+    <p class="muted">{{ 'general.empty.no_collections' | t }}</p>
+  {% endif %}
+</section>

@@ -1,0 +1,23 @@
+<section class="route-page" aria-labelledby="ContactTitle-{{ section.id }}">
+  <div class="content-page">
+    <h1 class="section-title" id="ContactTitle-{{ section.id }}">{{ page.title | escape }}</h1>
+    <div class="rte">{{ page.content }}</div>
+    <p class="contact-intro">{{ 'general.contact.intro' | t }} <a href="mailto:{{ shop.email }}">{{ shop.email }}</a>.</p>
+    {% form 'contact', class: 'contact-form' %}
+      {% if form.posted_successfully? %}
+        <p role="status">{{ 'general.contact.success' | t }}</p>
+      {% endif %}
+      {{ form.errors | default_errors }}
+      <label for="ContactName-{{ section.id }}">{{ 'general.contact.name' | t }}</label>
+      <input id="ContactName-{{ section.id }}" type="text" name="contact[name]" value="{{ form.name | escape }}" autocomplete="name">
+      <label for="ContactEmail-{{ section.id }}">{{ 'general.contact.email' | t }}</label>
+      <input id="ContactEmail-{{ section.id }}" type="email" name="contact[email]" value="{{ form.email | escape }}" autocomplete="email" required>
+      <label for="ContactMessage-{{ section.id }}">{{ 'general.contact.message' | t }}</label>
+      <textarea id="ContactMessage-{{ section.id }}" name="contact[body]" rows="6" required>{{ form.body | escape }}</textarea>
+      <button class="button button--primary" type="submit">{{ 'general.contact.submit' | t }} <span aria-hidden="true">↗</span></button>
+    {% endform %}
+  </div>
+</section>
+{% schema %}
+{"name":"Kontakt","settings":[]}
+{% endschema %}

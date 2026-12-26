@@ -1,0 +1,370 @@
+{%- comment -%}
+  Produktseite (ruhiger Activewear-Aufbau): Fotomosaik links, schmale Kaufspalte rechts.
+  Lifestyle-Fotos: Dateien „<handle>_soft_a.jpg“ und „<handle>_soft_b.jpg“ in der ersten Farbe des Produkts.
+  Mengenangebot: App-Block der Section Store App (wird vor den Warenkorb-Knopf gesetzt, assets/htc-lux-pdp.js gestaltet ihn).
+{%- endcomment -%}
+{%- liquid
+  assign cv = product.selected_or_first_available_variant | default: product.variants.first
+  assign loc = request.locale.iso_code
+  assign form_id = 'ProductForm-' | append: section.id
+  assign add_label = 'commerce.product.add_to_cart' | t
+  assign sold_label = 'commerce.product.sold_out' | t
+  assign clean_title = product.title | replace: ' — ', ' – '
+  assign t_parts = clean_title | split: ' – '
+  assign p_name = t_parts.first
+  assign p_kind = product.type
+  if t_parts.size > 1
+    assign p_kind = t_parts | slice: 1, 9 | join: ' – '
+  endif
+
+  assign color_pos = 0
+  assign size_pos = 0
+  assign first_color = ''
+  for opt in product.options_with_values
+    assign o_name = opt.name | downcase
+    if o_name == 'color' or o_name == 'colour' or o_name == 'farbe'
+      assign color_pos = opt.position
+      assign first_color = opt.values.first.name | default: opt.values.first
+    elsif o_name == 'size' or o_name == 'größe'
+      assign size_pos = opt.position
+    endif
+  endfor
+  assign color_now = ''
+  if color_pos > 0
+    assign color_i = color_pos | minus: 1
+    assign color_now = cv.options[color_i] | downcase
+  endif
+  assign first_color = first_color | downcase
+
+  assign sp_all = product.metafields.nachtform.specs.value
+  assign sp = sp_all[loc] | default: sp_all.en
+  assign gsm = sp.gsm | plus: 0
+  assign chart = product.metafields.nachtform.jogger_chart.value | default: product.metafields.nachtform.size_chart.value
+  assign ptype = product.type | downcase
+  assign cat = 'generic'
+  case ptype
+    when 'pump cover'
+      assign cat = 'pump'
+    when 'crop top', 'baby tee'
+      assign cat = 'tee'
+    when 'sweater', 'sweatshirt', 'pullover'
+      assign cat = 'sweat'
+    when 'hoodie'
+      assign cat = 'hoodie'
+    when 'longsleeve', 'langarmshirt', 'long-sleeve shirt'
+      assign cat = 'long'
+  endcase
+  assign fit_down = sp_all.de.fit | downcase
+  assign fit_level = ''
+  if fit_down contains 'oversized boxy' and fit_down contains 'drop shoulder'
+    assign fit_level = 'signature'
+  endif
+  assign desc = product.description
+  if sp != blank
+    assign desc = product.description | split: '<ul' | first | split: '<p><strong>' | first
+  endif
+  assign fit_quick = ''
+  if fit_down contains 'snug' or fit_down contains 'eng anliegend'
+    assign fit_quick = 'tight'
+  elsif fit_down contains 'regular'
+    assign fit_quick = 'regular'
+  elsif fit_down contains 'oversized' or fit_down contains 'boxy' or fit_down contains 'loose'
+    assign fit_quick = 'wide'
+  endif
+  assign ask_size = false
+  if size_pos > 0 and product.available
+    assign size_i0 = size_pos | minus: 1
+    if product.options_with_values[size_i0].values.size > 1
+      assign ask_size = true
+    endif
+  endif
+  assign size_order = 'XXS,XS,S,M,L,XL,2XL,XXL,3XL,XXXL,4XL,5XL' | split: ','
+
+  assign country = localization.country.iso_code
+  assign ship_cost = section.settings.cost_de | money
+  assign ship_from = section.settings.free_de | times: 100 | money_without_trailing_zeros
+  if country == 'US'
+    assign ship_cost = section.settings.cost_us | money
+    assign ship_from = section.settings.free_us | times: 100 | money_without_trailing_zeros
+  endif
+-%}
+{{ 'htc-lux-pdp.css' | asset_url | stylesheet_tag }}
+{{ 'htc-fresh-pdp.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'htc-lux-pdp.js' | asset_url }}" defer></script>
+
+{%- assign known = 0 -%}
+{%- if color_pos > 0 -%}
+  {%- for image in product.images -%}
+    {%- assign a = image.alt | downcase | append: ',' -%}
+    {%- assign k = ' in ' | append: color_now | append: ',' -%}
+    {%- if a contains k -%}{%- assign known = known | plus: 1 -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- capture soft_figs -%}
+  {%- assign letters = 'a,b' | split: ',' -%}
+  {%- for letter in letters -%}
+    {%- assign soft_name = product.handle | append: '_soft_' | append: letter | append: '.jpg' -%}
+    {%- assign soft = images[soft_name] -%}
+    {%- if soft != blank -%}
+      <figure class="lpdp__shot lpdp__shot--soft" data-photo="soft-{{ letter }}" data-color="{{ first_color | escape }}"{% if color_pos > 0 and first_color != color_now %} hidden{% endif %}>
+        {%- if letter == 'a' -%}
+          {{ soft | image_url: width: 1400 | image_tag: widths: '480, 720, 960, 1200, 1400', sizes: '(max-width: 989px) 100vw, 36vw', alt: product.title, loading: 'eager', fetchpriority: 'high' }}
+        {%- else -%}
+          {{ soft | image_url: width: 1400 | image_tag: widths: '480, 720, 960, 1200, 1400', sizes: '(max-width: 989px) 100vw, 36vw', alt: product.title, loading: 'eager' }}
+        {%- endif -%}
+      </figure>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- liquid
+  assign figs_0 = ''
+  assign figs_1 = ''
+  assign figs_2 = ''
+  assign figs_3 = ''
+  assign figs_4 = ''
+-%}
+{%- assign shot_first = product.handle | append: '_shot_1.jpg' -%}
+{%- assign has_shots = false -%}
+{%- if images[shot_first] != blank and color_pos > 0 -%}{%- assign has_shots = true -%}{%- endif -%}
+{%- for image in product.images -%}
+  {%- liquid
+    assign a = image.alt | downcase
+    if a contains 'größentabelle' or a contains 'size-' or a contains 'size chart'
+      continue
+    endif
+    assign a_end = a | append: ','
+    assign img_color = ''
+    if color_pos > 0
+      for value in product.options_with_values[color_i].values
+        assign v_name = value.name | default: value
+        assign v_down = v_name | downcase
+        assign k = ' in ' | append: v_down | append: ','
+        if a_end contains k
+          assign img_color = v_down
+          break
+        endif
+      endfor
+    endif
+    # Bilder ohne Farbangabe (Infografiken, eingestellte Farben) nur zeigen, wenn es sonst keine gibt
+    if color_pos > 0 and img_color == '' and known > 0
+      continue
+    endif
+    assign kind = 'flat'
+    assign bucket = 2
+    if a contains 'getragen am model' or a contains 'worn by model' or a contains 'worn on model'
+      assign kind = 'studio'
+      assign bucket = 1
+      if a contains 'lifestyle'
+        assign kind = 'life'
+        assign bucket = 4
+      endif
+    elsif a contains 'im studio' or a contains 'model von' or a contains 'in the studio' or image.src contains 'wh-gallery-'
+      assign kind = 'life'
+      assign bucket = 1
+    elsif a contains 'detail'
+      assign bucket = 3
+      assign kind = 'detail'
+    endif
+    if bucket == 1 and cat != 'tee'
+      if a contains 'rückansicht' or a contains 'back view' or a contains 'model von hinten'
+        assign bucket = 0
+      endif
+    endif
+    # Neue Fotoserie der Hauptfarbe ersetzt die alten Bilder dieser Farbe
+    if has_shots and img_color == first_color
+      continue
+    endif
+    assign off = false
+    if img_color != '' and img_color != color_now and known > 0
+      assign off = true
+    endif
+  -%}
+  {%- capture fig -%}
+    <figure class="lpdp__shot lpdp__shot--{{ kind }}" data-photo="{{ image.id }}" data-color="{{ img_color | escape }}"{% if off %} hidden{% endif %}>
+      {{ image | image_url: width: 1400 | image_tag: widths: '360, 540, 720, 960, 1200, 1400', sizes: '(max-width: 989px) 100vw, 36vw', alt: image.alt, loading: 'lazy' }}
+    </figure>
+  {%- endcapture -%}
+  {%- case bucket -%}
+    {%- when 0 -%}{%- assign figs_0 = figs_0 | append: fig -%}
+    {%- when 1 -%}{%- assign figs_1 = figs_1 | append: fig -%}
+    {%- when 2 -%}{%- assign figs_2 = figs_2 | append: fig -%}
+    {%- when 3 -%}{%- assign figs_3 = figs_3 | append: fig -%}
+    {%- else -%}{%- assign figs_4 = figs_4 | append: fig -%}
+  {%- endcase -%}
+{%- endfor -%}
+
+{%- capture shot_figs -%}
+  {%- assign nums = '1,2,3,4,5,6' | split: ',' -%}
+  {%- for num in nums -%}
+    {%- assign shot_name = product.handle | append: '_shot_' | append: num | append: '.jpg' -%}
+    {%- assign shot = images[shot_name] -%}
+    {%- if shot != blank -%}
+      {%- assign shot_load = 'lazy' -%}{%- if forloop.index < 3 -%}{%- assign shot_load = 'eager' -%}{%- endif -%}
+      {%- assign shot_alt = shot.alt | default: product.title -%}
+      <figure class="lpdp__shot lpdp__shot--shot" data-photo="shot-{{ num }}" data-color="{{ first_color | escape }}"{% if color_pos > 0 and first_color != color_now %} hidden{% endif %}>
+        {{ shot | image_url: width: 1800 | image_tag: widths: '480, 720, 960, 1200, 1440, 1800', sizes: '(max-width: 989px) 100vw, 50vw', alt: shot_alt, loading: shot_load }}
+      </figure>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign n_colors = 1 -%}
+{%- if color_pos > 0 -%}{%- assign n_colors = product.options_with_values[color_i].values.size -%}{%- endif -%}
+<section class="lpdp lpdp--fresh" data-nf-product data-lux-pdp data-backs="{{ collections['pump-covers'].url }}?section_id=htc-back-images" data-nf-model-color="{{ color_now | escape }}" aria-labelledby="ProductTitle-{{ section.id }}">
+  <div class="lpdp__media">
+    <div class="lpdp__gallery" data-lux-gallery tabindex="0" role="group" aria-label="{{ 'commerce.product.gallery' | t | escape }}">
+      {{ shot_figs }}{%- if shot_figs == blank and figs_0 == blank and figs_1 == blank -%}{{ soft_figs }}{%- endif -%}{%- if shot_figs == blank or n_colors > 1 -%}{{ figs_0 }}{{ figs_1 }}{{ figs_3 }}{{ figs_2 }}{{ figs_4 }}{%- endif -%}
+      {%- if product.images.size == 0 -%}<figure class="lpdp__shot">{{ 'product-1' | placeholder_svg_tag }}</figure>{%- endif -%}
+    </div>
+    <p class="lpdp__count" data-lux-count aria-hidden="true"></p>
+  </div>
+
+  <div class="lpdp__buy">
+    <div class="lpdp__sticky">
+      {%- if sp.material != blank -%}<p class="lpdp__chip">{% if gsm > 0 %}{{ gsm }} g/m² · {% endif %}{{ sp.material | split: "," | first | escape }}</p>{%- endif -%}
+      <h1 class="lpdp__title" id="ProductTitle-{{ section.id }}">{{ p_name | escape }}</h1>
+      {%- if p_kind != blank -%}<p class="lpdp__kind">{{ p_kind | escape }}</p>{%- endif -%}
+      <p class="lpdp__price" aria-live="polite">
+        <span data-lux-price>{{ cv.price | money }}</span>
+        <s data-lux-compare{% unless cv.compare_at_price > cv.price %} hidden{% endunless %}>{{ cv.compare_at_price | money }}</s>
+      </p>
+      <p class="lpdp__tax">{{ 'commerce.product.price_note' | t }} {% if shop.shipping_policy.body != blank %}<a href="{{ shop.shipping_policy.url }}">{{ 'commerce.product.shipping_costs' | t }}</a>{% else %}{{ 'commerce.product.shipping_costs' | t }}{% endif %}</p>
+
+      {%- form 'product', product, id: form_id, class: 'lpdp__form' -%}
+        <input type="hidden" name="id" value="{{ cv.id }}" data-lux-id>
+        <input type="hidden" name="quantity" value="1">
+        {{ form.errors | default_errors }}
+        {%- unless product.has_only_default_variant -%}
+          {%- for opt in product.options_with_values -%}
+            {%- if opt.position == color_pos -%}
+              <fieldset class="lpdp__opt" data-nf-option-group="1" data-pos="{{ opt.position }}">
+                <legend><span class="lpdp__leg">{{ 'commerce.product.color' | t }}: <span data-lux-label>{{ cv.options[color_i] | escape }}</span></span></legend>
+                <div class="lpdp__dots">
+                  {%- for value in opt.values -%}
+                    {%- liquid
+                      assign v_name = value.name | default: value
+                      assign v_down = v_name | downcase
+                      assign pic = blank
+                      if v_down == first_color
+                        assign pic_name = product.handle | append: '_shot_1.jpg'
+                        assign pic = images[pic_name]
+                      endif
+                      if pic == blank
+                        for v in product.variants
+                          if v.options[color_i] == v_name and v.featured_image != blank
+                            assign pic = v.featured_image
+                            break
+                          endif
+                        endfor
+                      endif
+                    -%}
+                    <label class="lpdp__dot{% if pic != blank %} lpdp__dot--pic{% endif %}" title="{{ v_name | escape }}">
+                      <input type="radio" name="lux-{{ section.id }}-{{ opt.position }}" value="{{ v_name | escape }}" data-nf-option aria-label="{{ v_name | escape }}"{% if cv.options[color_i] == v_name %} checked{% endif %}>
+                      <span style="--sw:{% render 'htc-color-hex', name: v_name %}">{% if pic != blank %}{{ pic | image_url: width: 160 | image_tag: alt: '', loading: 'lazy' }}{% endif %}</span>
+                    </label>
+                  {%- endfor -%}
+                </div>
+              </fieldset>
+            {%- else -%}
+              {%- assign opt_i = opt.position | minus: 1 -%}
+              {%- assign ask = false -%}{%- if ask_size and opt.position == size_pos -%}{%- assign ask = true -%}{%- endif -%}
+              <fieldset class="lpdp__opt" data-nf-option-group="2" data-pos="{{ opt.position }}"{% if opt.position == size_pos %} data-size{% endif %}{% if ask %} data-ask data-none="{{ 'commerce.product.size_none' | t | escape }}"{% endif %}>
+                <legend><span class="lpdp__leg">{% if opt.position == size_pos %}{{ 'commerce.size_chart.size' | t }}{% else %}{{ opt.name | escape }}{% endif %}: <span data-lux-label>{% if ask %}{{ 'commerce.product.size_none' | t }}{% else %}{{ cv.options[opt_i] | escape }}{% endif %}</span></span>{%- if chart.sizes.size > 0 and opt.position == size_pos -%}<a class="lpdp__fit" href="#SizeDialog-{{ section.id }}" data-nf-open-size aria-haspopup="dialog">{{ 'commerce.product.find_size' | t }}</a>{%- endif -%}</legend>
+                <div class="lpdp__sizes" style="--cols:{% if opt.values.size < 6 %}{{ opt.values.size }}{% else %}4{% endif %}">
+                  {%- for value in opt.values -%}
+                    {%- liquid
+                      assign v_name = value.name | default: value
+                      assign v_up = v_name | upcase
+                      assign rank = 99
+                      for s in size_order
+                        if s == v_up
+                          assign rank = forloop.index
+                          break
+                        endif
+                      endfor
+                    -%}
+                    <label class="lpdp__size" style="order:{{ rank }}">
+                      <input type="radio" name="lux-{{ section.id }}-{{ opt.position }}" value="{{ v_name | escape }}" data-nf-option{% if cv.options[opt_i] == v_name and ask == false %} checked{% endif %}>
+                      <span>{{ v_name | escape }}</span>
+                    </label>
+                  {%- endfor -%}
+                </div>
+                {%- if opt.position == size_pos -%}
+                  <p class="lpdp__hint" data-lux-hint role="alert" hidden>{{ 'commerce.product.size_missing' | t }}</p>
+                  {%- if fit_quick != blank -%}{%- assign fq = 'commerce.product.fit_quick_' | append: fit_quick -%}<p class="lpdp__quick">{{ fq | t }}</p>{%- endif -%}
+                {%- endif -%}
+              </fieldset>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endunless -%}
+        <button class="button button--primary lpdp__atc nf-atc" type="submit" name="add" data-lux-add data-add="{{ add_label | escape }}" data-choose="{{ 'commerce.product.choose_size' | t | escape }}" data-sold="{{ sold_label | escape }}"{% unless cv.available %} disabled{% endunless %}>
+          <span data-lux-add-label>{% if ask_size %}{{ 'commerce.product.choose_size' | t }}{% elsif cv.available %}{{ add_label }}{% else %}{{ sold_label }}{% endif %}</span>
+        </button>
+      {%- endform -%}
+
+      <ul class="lpdp__facts" role="list">
+        <li>{% if country == 'DE' %}{{ 'commerce.product.delivery_de' | t }}{% elsif country == 'US' %}{{ 'commerce.product.delivery_us' | t }}{% else %}{{ 'commerce.product.delivery_abroad' | t }}{% endif %}</li>
+        <li>{% if country == 'DE' %}{{ 'commerce.product.shipping_de' | t: cost: ship_cost, threshold: ship_from }}{% elsif country == 'US' %}{{ 'commerce.product.shipping_us' | t: cost: ship_cost, threshold: ship_from }}{% else %}{{ 'commerce.product.shipping_abroad' | t }}{% endif %}</li>
+        <li>{{ 'htc.lux.made' | t }}</li>
+      </ul>
+      {% render 'htc-paynote', text: '' %}
+
+      {%- for block in section.blocks -%}
+        {%- if block.type == '@app' -%}<div {{ block.shopify_attributes }}>{% render block %}</div>{%- endif -%}
+      {%- endfor -%}
+
+      <div class="lpdp__acc">
+        {%- if desc != blank -%}
+          <details><summary>{{ 'htc.lux.desc' | t }}</summary><div class="lpdp__body rte">{{ desc }}</div></details>
+        {%- endif -%}
+        {%- if sp != blank -%}
+          <details><summary>{{ 'commerce.product.spec_heading' | t }}</summary>
+            <div class="lpdp__body">
+              <dl class="lpdp__specs">
+                {%- if sp.material != blank -%}<div><dt>{{ 'commerce.spec.material' | t }}</dt><dd>{{ sp.material | escape }}</dd></div>{%- endif -%}
+                {%- if gsm > 0 -%}<div><dt>{{ 'commerce.spec.weight' | t }}</dt><dd>{{ gsm }} g/m²</dd></div>{%- endif -%}
+                {%- if sp.fit != blank -%}<div><dt>{{ 'commerce.spec.fit' | t }}</dt><dd>{{ sp.fit | escape }}</dd></div>{%- endif -%}
+                {%- if sp.design.size > 0 -%}<div><dt>{{ 'commerce.spec.design' | t }}</dt><dd>{{ sp.design | join: '. ' | escape }}</dd></div>{%- endif -%}
+                <div><dt>{{ 'commerce.spec.origin' | t }}</dt><dd>{{ 'commerce.spec.imported' | t }}</dd></div>
+              </dl>
+            </div>
+          </details>
+          {%- if sp.care != blank -%}<details><summary>{{ 'commerce.spec.care_title' | t }}</summary><div class="lpdp__body"><p>{{ sp.care | escape }}</p></div></details>{%- endif -%}
+        {%- endif -%}
+        <details><summary>{{ 'commerce.product.shipping_returns' | t }}</summary>
+          <div class="lpdp__body">
+            <p>{{ 'commerce.product.production_note' | t }}</p>
+            <p>{% if country == 'US' %}{{ 'commerce.product.returns_line_us' | t }}{% else %}{{ 'commerce.product.returns_line' | t }}{% endif %}</p>
+            <p>{%- if shop.shipping_policy.body != blank -%}<a href="{{ shop.shipping_policy.url }}">{{ shop.shipping_policy.title | escape }}</a>{%- endif -%}{%- if shop.refund_policy.body != blank %} · <a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a>{%- endif -%}</p>
+          </div>
+        </details>
+      </div>
+      <p class="lpdp__ai">{% if chart.sizes.size > 0 %}{{ 'htc.lux.ai_pdp' | t }}{% else %}{{ 'htc.lux.ai_pdp_short' | t }}{% endif %}</p>
+    </div>
+  </div>
+
+  {%- render 'nf-size-chart', product: product, section_id: section.id, fit_text: sp.fit, cat: cat, fit_level: fit_level -%}
+  {%- if product.available -%}
+    <div class="nf-sticky" data-lux-bar>
+      <div class="nf-sticky__info">
+        <p class="nf-sticky__title">{{ p_name | escape }}</p>
+        <p class="nf-sticky__price" data-lux-bar-info>{{ cv.price | money }}</p>
+      </div>
+      <button class="button button--primary" type="submit" form="{{ form_id }}" data-lux-bar-btn>{% if ask_size %}{{ 'commerce.product.choose_size' | t }}{% else %}{{ add_label }}{% endif %}</button>
+    </div>
+  {%- endif -%}
+  <script type="application/json" data-lux-variants>[{%- for v in product.variants -%}{"id":{{ v.id }},"o":{{ v.options | json }},"a":{{ v.available }},"p":{{ v.price | money | strip_html | json }},"c":{% if v.compare_at_price > v.price %}{{ v.compare_at_price | money | strip_html | json }}{% else %}""{% endif %},"i":{{ v.image.id | json }}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]</script>
+</section>
+{% schema %}
+{
+  "name": "Produktseite (ruhig)",
+  "tag": "div",
+  "settings": [
+    {"type": "header", "content": "Versand"},
+    {"type": "number", "id": "cost_de", "label": "Versandkosten Deutschland (Cent)", "default": 399},
+    {"type": "number", "id": "free_de", "label": "Gratisversand ab (€, Deutschland)", "default": 60},
+    {"type": "number", "id": "cost_us", "label": "Versandkosten USA (Cent)", "default": 496},
+    {"type": "number", "id": "free_us", "label": "Gratisversand ab ($, USA)", "default": 100}
+  ],
+  "blocks": [{"type": "@app"}]
+}
+{% endschema %}

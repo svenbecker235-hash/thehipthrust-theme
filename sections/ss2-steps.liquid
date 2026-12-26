@@ -1,0 +1,84 @@
+{% schema %}
+{
+  "name": "AI steps",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false}
+  ],
+  "blocks": [
+    {"type": "step", "name": "Step", "limit": 4, "settings": [
+      {"type": "image_picker", "id": "image", "label": "Photo"},
+      {"type": "text", "id": "alt", "label": "What the photo shows"},
+      {"type": "text", "id": "tag", "label": "Tag on the photo"},
+      {"type": "text", "id": "title", "label": "Title", "default": "A step"},
+      {"type": "text", "id": "text", "label": "Text"}
+    ] }
+  ],
+  "max_blocks": 4,
+  "presets": [{"name": "AI steps", "blocks": [{"type": "step"}, {"type": "step"}, {"type": "step"}]}],
+  "enabled_on": {"templates": ["product", "index", "page"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Steps: bordered cards with the photo set in, so the corners nest. A dotted arrow sits in each gap. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign n = section.blocks.size | at_least: 1 | at_most: 4 -%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <div class="ss2-st-top ss2-rv">
+      <div>{%- render 'ss2-st-head', heading: s.heading -%}</div>
+      {%- if s.text != blank -%}<p class="ss2-st-top__side">{{ s.text | escape }}</p>{%- endif -%}
+    </div>
+    {%- comment -%} Every step shows at once, each under its own photo. One line runs under the photos and fills step by step. {%- endcomment -%}
+    <ol class="ss2-st-path ss2-st-path--{{ n }} ss2-rv" style="--d: 90ms">
+      {%- for block in section.blocks limit: 4 -%}
+        <li style="--at: {{ forloop.index0 }}" {{ block.shopify_attributes }}>
+          {%- if block.settings.image != blank -%}
+            <figure class="ss2-st-path__shot">
+              {%- render 'ss2-image', image: block.settings.image, alt: block.settings.alt, class: 'ss2-st-shot', width: 900, sizes: '(min-width: 701px) 31vw, 44vw' -%}
+              {%- if block.settings.tag != blank -%}<figcaption class="ss2-st-tag ss2-st-glass">{{ block.settings.tag | escape }}</figcaption>{%- endif -%}
+            </figure>
+          {%- endif -%}
+          <div class="ss2-st-path__words">
+            <i>0{{ forloop.index }}</i>
+            <h3>{{ block.settings.title | escape }}</h3>
+            {%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape }}</p>{%- endif -%}
+          </div>
+        </li>
+      {%- endfor -%}
+    </ol>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text, layout: 'row', reveal: true -%}
+    <div class="ss2-steps" style="--n: {{ n }}">
+      {%- for block in section.blocks limit: 4 -%}
+        <div class="ss2-step ss2-rv" style="--d: {{ forloop.index0 | times: 90 }}ms" {{ block.shopify_attributes }}>
+          <div class="ss2-step__img">
+            {%- render 'ss2-image', image: block.settings.image, alt: block.settings.alt, class: 'ss2-step__photo', width: 800, sizes: '(min-width: 900px) 33vw, 100vw' -%}
+            <span class="ss2-step__n"></span>
+            {%- if block.settings.tag != blank -%}<span class="ss2-tag ss2-glass ss2-step__amt">{{ block.settings.tag | escape }}</span>{%- endif -%}
+          </div>
+          <h3>{{ block.settings.title | escape }}</h3>
+          {%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape }}</p>{%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

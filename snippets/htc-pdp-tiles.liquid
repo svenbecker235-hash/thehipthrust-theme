@@ -1,0 +1,26 @@
+{%- doc -%}
+  2x2-Vorteilskacheln unter dem Warenkorb-Button, aus den „Vorteil“-Blöcken der Section.
+  @param {object} blocks - section.blocks
+{%- enddoc -%}
+{%- assign has_tiles = false -%}
+{%- for b in blocks -%}{%- if b.type == 'benefit' -%}{%- assign has_tiles = true -%}{%- break -%}{%- endif -%}{%- endfor -%}
+{%- if has_tiles -%}
+  <ul class="pdp-tiles" role="list">
+    {%- for b in blocks -%}
+      {%- if b.type == 'benefit' -%}
+        <li class="pdp-tile" {{ b.shopify_attributes }}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            {%- case b.settings.icon -%}
+              {%- when 'truck' -%}<path d="M2 6h11v10H2zM13 9h4l3 3.5V16h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>
+              {%- when 'print' -%}<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>
+              {%- when 'star' -%}<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/>
+              {%- when 'return' -%}<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>
+              {%- else -%}<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            {%- endcase -%}
+          </svg>
+          <span><b>{{ b.settings.title | escape }}</b>{{ b.settings.text | escape }}</span>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

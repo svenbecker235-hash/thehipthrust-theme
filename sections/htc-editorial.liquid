@@ -1,0 +1,39 @@
+{%- comment -%} Editorial collection campaign. Renders only with a real photo and a real collection. {%- endcomment -%}
+{%- assign c = section.settings.collection -%}
+{%- if section.settings.image != blank and c != blank -%}
+<section class="htc-edit htc-edit--{{ section.settings.align }}" aria-labelledby="Edit-{{ section.id }}">
+  <a class="htc-edit__media" href="{{ c.url }}" tabindex="-1" aria-hidden="true">
+    {%- if section.settings.image_mobile != blank -%}
+      {{ section.settings.image_mobile | image_url: width: 1200 | image_tag: class: 'htc-edit__img htc-edit__img--m', widths: '480, 750, 1000, 1200', sizes: '100vw', loading: 'lazy', alt: '' }}
+    {%- endif -%}
+    {{ section.settings.image | image_url: width: 2400 | image_tag: class: 'htc-edit__img', widths: '600, 900, 1200, 1600, 2000, 2400', sizes: '100vw', loading: 'lazy', alt: '' }}
+  </a>
+  <div class="htc-edit__copy">
+    {%- if section.settings.eyebrow != blank -%}<p class="htc-camp__eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+    <h2 class="htc-display htc-edit__title" id="Edit-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+    {%- if section.settings.text != blank -%}<p class="htc-edit__text">{{ section.settings.text | escape }}</p>{%- endif -%}
+    <a class="button button--light" href="{{ c.url }}">{{ section.settings.button_label | default: c.title | escape }}</a>
+  </div>
+</section>
+{%- endif -%}
+{% schema %}
+{
+  "name": "HTC Kampagne (Kollektion)",
+  "settings": [
+    {"type": "paragraph", "content": "Erscheint erst, wenn Foto und Kollektion gesetzt sind. Keine Platzhalter im Shop."},
+    {"type": "collection", "id": "collection", "label": "Kollektion"},
+    {"type": "image_picker", "id": "image", "label": "Kampagnenfoto (Querformat)"},
+    {"type": "image_picker", "id": "image_mobile", "label": "Kampagnenfoto Handy (optional)"},
+    {"type": "text", "id": "eyebrow", "label": "Kleine Zeile", "default": "The Espresso Club"},
+    {"type": "text", "id": "heading", "label": "Überschrift", "default": "Coffee first. Glutes second."},
+    {"type": "textarea", "id": "text", "label": "Text"},
+    {"type": "text", "id": "button_label", "label": "Button-Text", "default": "Zur Kollektion"},
+    {"type": "select", "id": "align", "label": "Text-Position", "options": [{"value": "left", "label": "Links"}, {"value": "right", "label": "Rechts"}], "default": "left"}
+  ],
+  "presets": [
+    {"name": "HTC Kampagne: The Espresso Club", "settings": {"eyebrow": "The Espresso Club", "heading": "Coffee first. Glutes second."}},
+    {"name": "HTC Kampagne: The Wild Side", "settings": {"eyebrow": "The Wild Side", "heading": "A little wild. A lot stronger."}},
+    {"name": "HTC Kampagne: The Pump Cover Edit", "settings": {"eyebrow": "The Pump Cover Edit", "heading": "Oversized fits. Heavy lifts."}}
+  ]
+}
+{% endschema %}

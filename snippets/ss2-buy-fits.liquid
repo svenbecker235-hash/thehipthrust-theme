@@ -1,0 +1,16 @@
+{%- comment -%}
+  Who the product suits: a small label, then a few words each. Plain chips: the ticks belong to the benefit list above.
+  Accepts: fits (the buy box's fit blocks), label.
+{%- endcomment -%}
+{%- capture items -%}
+  {%- for block in fits limit: 4 -%}
+    {%- if block.settings.text == blank -%}{%- continue -%}{%- endif -%}
+    <li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if items != blank -%}
+  <div class="ss2-bx-fits">
+    {%- if label != blank -%}<span class="ss2-bx-fits__label">{{ label | escape }}</span>{%- endif -%}
+    <ul>{{ items }}</ul>
+  </div>
+{%- endif -%}

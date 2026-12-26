@@ -1,0 +1,49 @@
+{% schema %}
+{
+  "name": "AI claims ticker",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false}
+  ],
+  "blocks": [
+    {"type": "claim", "name": "Claim", "settings": [
+      {"type": "select", "id": "icon", "label": "Icon", "options": [{"value": "none", "label": "None"}, {"value": "count", "label": "Box with a number"}, {"value": "no-sugar", "label": "Crossed out"}, {"value": "sachet", "label": "Sachet"}, {"value": "drop", "label": "Drop"}, {"value": "glass", "label": "Glass"}, {"value": "bottle", "label": "Bottle"}, {"value": "clock", "label": "Clock"}, {"value": "cold", "label": "Cold"}, {"value": "sun", "label": "Sun"}, {"value": "moon", "label": "Moon"}, {"value": "flame", "label": "Flame"}, {"value": "straw", "label": "Lid with straw"}, {"value": "loop", "label": "Loop"}, {"value": "leaf", "label": "Leaf"}, {"value": "box", "label": "Box"}, {"value": "truck", "label": "Delivery"}, {"value": "shield", "label": "Shield"}, {"value": "return", "label": "Return"}, {"value": "heart", "label": "Heart"}, {"value": "bolt", "label": "Energy"}, {"value": "feather", "label": "Light"}, {"value": "ruler", "label": "Size"}, {"value": "recycle", "label": "Recycled"}, {"value": "star", "label": "Star"}, {"value": "check", "label": "Tick"}, {"value": "hand", "label": "Hand"}, {"value": "pin", "label": "Place"}], "default": "check"},
+      {"type": "text", "id": "mark", "label": "Number in the icon", "info": "Used by the box with a number."},
+      {"type": "text", "id": "text", "label": "Claim", "default": "A short claim"}
+    ] }
+  ],
+  "max_blocks": 8,
+  "presets": [{"name": "AI claims ticker", "blocks": [{"type": "claim"}, {"type": "claim"}, {"type": "claim"}, {"type": "claim"}]}],
+  "enabled_on": {"templates": ["product", "index", "page"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%} AI Pages v2. Claims ticker: the claims run large in the store's lettering, each a step along the gradient. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- capture run -%}
+  {%- for block in section.blocks -%}
+    <span {{ block.shopify_attributes }}>{%- render 'ss2-gicon', set: iset, name: block.settings.icon, mark: block.settings.mark, size: 28 -%}{{ block.settings.text | escape }}</span>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if s.auto_studio -%}
+<div class="ss2 ss2-st ss2-st-strip">
+  <p class="ss2-sr">{% for block in section.blocks %}{{ block.settings.text | escape }}{% unless forloop.last %}. {% endunless %}{% endfor %}</p>
+  <div class="ss2-st-strip__run" aria-hidden="true">{{ run }}{{ run }}{{ run }}{{ run }}</div>
+</div>
+{%- else -%}
+<div class="ss2 ss2-ticker{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <p class="ss2-sr">{% for block in section.blocks %}{{ block.settings.text | escape }}{% unless forloop.last %}. {% endunless %}{% endfor %}</p>
+  <div class="ss2-ticker__run" aria-hidden="true">{{ run }}{{ run }}</div>
+</div>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

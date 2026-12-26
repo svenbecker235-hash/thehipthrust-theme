@@ -1,0 +1,110 @@
+{% schema %}
+{
+  "name": "AI which one",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "text", "id": "here_tag", "label": "Tag on this product", "default": "You are looking at it"},
+    {"type": "text", "id": "row_1", "label": "First row", "default": "Best for"},
+    {"type": "text", "id": "row_2", "label": "Second row", "default": "Holds"},
+    {"type": "text", "id": "row_3", "label": "Third row", "default": "Made of"}
+  ],
+  "blocks": [
+    {"type": "product", "name": "Product", "limit": 3, "settings": [
+      {"type": "image_picker", "id": "image", "label": "Photo"},
+      {"type": "text", "id": "alt", "label": "What the photo shows"},
+      {"type": "text", "id": "title", "label": "Name", "default": "Product"},
+      {"type": "text", "id": "price", "label": "Price"},
+      {"type": "text", "id": "value_1", "label": "First row"},
+      {"type": "text", "id": "value_2", "label": "Second row"},
+      {"type": "text", "id": "value_3", "label": "Third row"},
+      {"type": "checkbox", "id": "here", "label": "This page's product", "default": false},
+      {"type": "text", "id": "button_label", "label": "Button", "default": "See it"},
+      {"type": "url", "id": "url", "label": "Link", "info": "Where the button goes. Not used for this page's product."}
+    ] }
+  ],
+  "max_blocks": 3,
+  "presets": [{"name": "AI which one", "blocks": [{"type": "product"}, {"type": "product"}, {"type": "product"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%} AI Pages v2. Which one is for you: bordered cards with the same rows lined up across. This page's product fades from the accent. {%- endcomment -%}
+{%- assign s = section.settings -%}
+
+{%- assign variant = product.selected_or_first_available_variant -%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <div class="ss2-st-top ss2-rv">
+      <div>{%- render 'ss2-st-head', heading: s.heading -%}</div>
+      {%- if s.text != blank -%}<p class="ss2-st-top__side">{{ s.text | escape }}</p>{%- endif -%}
+    </div>
+    <div class="ss2-st-lineup">
+      <div class="ss2-st-lineup__heads" aria-hidden="true"><span></span><span></span><span>{{ s.row_1 | escape }}</span><span>{{ s.row_2 | escape }}</span><span>{{ s.row_3 | escape }}</span><span></span></div>
+      {%- for block in section.blocks limit: 3 -%}
+        {%- assign b = block.settings -%}
+        <article class="ss2-st-lineup__row ss2-rv{% if b.here %} is-here{% endif %}" style="--d: {{ forloop.index0 | times: 90 }}ms" {{ block.shopify_attributes }}>
+          <div class="ss2-st-lineup__photo">{%- render 'ss2-image', image: b.image, alt: b.alt, class: 'ss2-st-lineup__img', width: 500, sizes: '(min-width: 900px) 160px, 40vw' -%}</div>
+          <div class="ss2-st-lineup__name">{% if b.here and s.here_tag != blank %}<span class="ss2-st-lineup__here">{{ s.here_tag | escape }}</span>{% endif %}<h3>{{ b.title | escape }}</h3><b>{{ b.price | escape }}</b></div>
+          <dl>
+            <div><dt>{{ s.row_1 | escape }}</dt><dd>{{ b.value_1 | escape }}</dd></div>
+            <div><dt>{{ s.row_2 | escape }}</dt><dd>{{ b.value_2 | escape }}</dd></div>
+            <div><dt>{{ s.row_3 | escape }}</dt><dd>{{ b.value_3 | escape }}</dd></div>
+          </dl>
+          <div class="ss2-st-lineup__go">
+            {%- if b.here -%}
+              {%- comment -%} Not a cart form: the button adds through the buy box, the page's one cart form, so whatever a store's apps put there goes with it. {%- endcomment -%}
+              <button class="ss2-cta ss2-st-btn" type="button" data-ss2-relay data-variant="{{ variant.id }}"{%- if product.requires_selling_plan %} data-plan="{{ product.selling_plan_groups.first.selling_plans.first.id }}"{%- endif -%}{% unless variant.available %} disabled{% endunless %}><span class="ss2-cta__in">{%- render 'ss2-icon', set: iset, name: 'bag', size: 17 -%}<span data-ss2-relay-label>{{ b.button_label | escape }}</span></span></button>
+            {%- elsif b.url != blank -%}
+              <a class="ss2-st-lineup__link" href="{{ b.url }}">{{ b.button_label | escape }}{%- render 'ss2-icon', set: iset, name: 'right', size: 12 -%}</a>
+            {%- endif -%}
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text, layout: 'mid', reveal: true -%}
+    <div class="ss2-pick3" style="--n: {{ section.blocks.size | at_most: 3 }}">
+      {%- for block in section.blocks limit: 3 -%}
+        {%- assign b = block.settings -%}
+        <article class="ss2-pick3__card ss2-rv{% if b.here %} ss2-pick3__card--here{% endif %}" style="--d: {{ forloop.index0 | times: 90 }}ms" {{ block.shopify_attributes }}>
+          <div class="ss2-pick3__img">{%- render 'ss2-image', image: b.image, alt: b.alt, class: 'ss2-pick3__photo', width: 700 -%}{% if b.here and s.here_tag != blank %}<span class="ss2-tag ss2-tag--ink ss2-pick3__here">{{ s.here_tag | escape }}</span>{% endif %}</div>
+          <div class="ss2-pick3__top"><h3>{{ b.title | escape }}</h3><b>{{ b.price | escape }}</b></div>
+          <dl class="ss2-pick3__rows">
+            <div><dt>{{ s.row_1 | escape }}</dt><dd>{{ b.value_1 | escape }}</dd></div>
+            <div><dt>{{ s.row_2 | escape }}</dt><dd>{{ b.value_2 | escape }}</dd></div>
+            <div><dt>{{ s.row_3 | escape }}</dt><dd>{{ b.value_3 | escape }}</dd></div>
+          </dl>
+          {%- if b.here -%}
+            {%- comment -%} Not a cart form: the button adds through the buy box, the page's one cart form, so whatever a store's apps put there goes with it. {%- endcomment -%}
+            <div class="ss2-pick3__form">
+              <button class="ss2-cta" type="button" data-ss2-relay data-variant="{{ variant.id }}"{%- if product.requires_selling_plan %} data-plan="{{ product.selling_plan_groups.first.selling_plans.first.id }}"{%- endif -%}{% unless variant.available %} disabled{% endunless %}><span class="ss2-cta__in">{%- render 'ss2-icon', set: iset, name: 'bag', size: 17 -%}<span data-ss2-relay-label>{{ b.button_label | escape }}</span></span></button>
+            </div>
+          {%- elsif b.url != blank -%}
+            <a class="ss2-cta" href="{{ b.url }}"><span class="ss2-cta__in">{{ b.button_label | escape }}{%- render 'ss2-icon', set: iset, name: 'right', size: 12 -%}</span></a>
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

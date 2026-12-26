@@ -1,0 +1,421 @@
+{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%}
+  AI Pages v2. Buy box: the gallery opens on the action card, then the title, the slim
+  variant picker, the price, the lifted button, benefit tiles, a strip, folds and a buyer's quote.
+  It takes app blocks. They draw in the column beside the photos, where the merchant puts them.
+{%- endcomment -%}
+{%- if section.settings.page_product != blank -%}{%- assign product = section.settings.page_product -%}{%- endif -%}
+{%- comment -%} A page of its own whose product is gone draws no buy box. {%- endcomment -%}
+{%- if product != blank -%}
+{%- liquid
+  assign s = section.settings
+  assign photos = section.blocks | where: 'type', 'photo'
+  assign checks = section.blocks | where: 'type', 'bullet'
+  assign tiles = section.blocks | where: 'type', 'tile'
+  assign quotes = section.blocks | where: 'type', 'quote'
+  assign face_blocks = section.blocks | where: 'type', 'face'
+  # Faces with no social proof line stand beside the page's words about its reviews.
+  assign proof_words = s.proof_text
+  if proof_words == blank and face_blocks.size > 0
+    assign proof_words = s.review_text
+  endif
+  assign folds = section.blocks | where: 'type', 'fold'
+  assign fits = section.blocks | where: 'type', 'fit'
+  assign notes = section.blocks | where: 'type', 'option_note'
+  assign tabs = section.blocks | where: 'type', 'tab'
+  assign expert = section.blocks | where: 'type', 'expert' | first
+  assign videos = section.blocks | where: 'type', 'video'
+  assign variant = product.selected_or_first_available_variant
+  assign shots = photos.size
+  # The store's photos already in the gallery, when the page has none of its own.
+  assign store_shots = 0
+  if shots == 0
+    assign shots = product.images.size | at_most: 8
+    assign store_shots = shots
+  endif
+  # The store's own variant photos. Kept out of our gallery, they show when a shopper picks that variant.
+  assign variant_images = product.variants | map: 'featured_image' | compact | map: 'id' | uniq
+  assign chips = true
+  if product.variants.size > 4
+    assign chips = false
+  endif
+  for v in product.variants
+    if v.title contains ' / '
+      assign chips = false
+    endif
+  endfor
+  # The store's own reviews, kept by its review app in Shopify's review fields: their rating and count
+  # take the place of the written numbers. The page's words stay.
+  assign rating = s.rating
+  assign store_rating = nil
+  assign stored = product.metafields.reviews.rating.value
+  if stored.rating != blank
+    assign scale = stored.scale_max | default: 5
+    assign store_rating = stored.rating | times: 5.0 | divided_by: scale | round: 1
+    if s.rating != blank
+      assign rating = store_rating
+    endif
+  endif
+  assign count = product.metafields.reviews.rating_count.value | plus: 0
+-%}
+{%- comment -%} The page stands in for the theme's product section, so it tells search engines the product, its prices and stock, as that section does. {%- endcomment -%}
+<script type="application/ld+json">{{ product | structured_data }}</script>
+<section class="ss2 ss2-buy{% if s.auto_studio %} ss2-st ss2-st-buy{% endif %}{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}{% if ss2_preview_bundle %} ss2-buy--bundle{% endif %}" data-ss2-buy-box{% if section.settings.page_product != blank %} id="ss2-buy"{% endif %}>
+  <div class="ss2-wrap ss2-buy__grid">
+    <div class="ss2-buy__left">
+      <div class="ss2-gal{% if shots < 2 %} ss2-gal--one{% endif %}" data-ss2-gallery>
+        {%- if shots > 1 -%}
+          <div class="ss2-thumbs">
+            {%- if photos.size > 0 -%}
+              {%- for block in photos -%}
+                <button type="button" data-ss2-thumb aria-current="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ block.settings.alt | default: forloop.index | escape }}">
+                  {%- render 'ss2-image', image: block.settings.image, alt: '', class: 'ss2-thumb__img', width: 160, sizes: '62px' -%}
+                </button>
+              {%- endfor -%}
+            {%- else -%}
+              {%- for image in product.images limit: 8 -%}
+                <button type="button" data-ss2-thumb aria-current="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ image.alt | default: forloop.index | escape }}">
+                  {%- render 'ss2-image', image: image, alt: '', class: 'ss2-thumb__img', width: 160, sizes: '62px' -%}
+                </button>
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+        <div class="ss2-shot">
+          {%- if photos.size > 0 -%}
+            {%- for block in photos -%}
+              <div class="ss2-shot__frame{% if forloop.first %} is-on{% endif %}" data-ss2-shot {{ block.shopify_attributes }}>
+                {%- render 'ss2-image', image: block.settings.image, alt: block.settings.alt, class: 'ss2-shot__photo', width: 1400, eager: forloop.first, sizes: '(min-width: 900px) 46vw, 100vw' -%}
+              </div>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for image in product.images limit: 8 -%}
+              <div class="ss2-shot__frame{% if forloop.first %} is-on{% endif %}" data-ss2-shot{% if image.id %} data-ss2-image="{{ image.id }}"{% endif %}>
+                {%- render 'ss2-image', image: image, alt: image.alt, class: 'ss2-shot__photo', width: 1400, eager: forloop.first, sizes: '(min-width: 900px) 46vw, 100vw' -%}
+              </div>
+            {%- endfor -%}
+            {%- if product.images.size == 0 -%}{{ 'image' | placeholder_svg_tag: 'ss2-shot__photo ss2-ph' }}{%- endif -%}
+          {%- endif -%}
+          {%- if variant_images.size > 0 -%}
+            {%- for image in product.images offset: store_shots -%}
+              {%- if variant_images contains image.id -%}
+                <div class="ss2-shot__frame" data-ss2-variant-shot data-ss2-image="{{ image.id }}"><template>
+                  {%- render 'ss2-image', image: image, alt: image.alt, class: 'ss2-shot__photo', width: 1400, sizes: '(min-width: 900px) 46vw, 100vw' -%}
+                </template></div>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- comment -%} The studio layout keeps the photo clear: the rating stands right beside it. {%- endcomment -%}
+          {%- if rating != blank and s.auto_studio != true -%}
+            <div class="ss2-shot__card">
+              {%- assign faces = 0 -%}
+              {%- capture avatars -%}{%- for block in quotes -%}{%- if block.settings.image != blank and faces < 3 -%}{%- assign faces = faces | plus: 1 -%}{%- render 'ss2-image', image: block.settings.image, alt: '', class: 'ss2-avatar', width: 80, sizes: '26px' -%}{%- endif -%}{%- endfor -%}{%- endcapture -%}
+              {%- if faces > 0 -%}<span class="ss2-avatars">{{ avatars }}</span>{%- endif -%}
+              <span><b>{{ rating | escape }}/5</b><span class="ss2-shot__stars" aria-hidden="true">{%- render 'ss2-stars', rating: rating, size: 12 -%}</span>{% if s.rating_note != blank %}<br>{{ s.rating_note | escape }}{% endif %}</span>
+            </div>
+          {%- endif -%}
+          {%- if shots > 1 -%}
+            <div class="ss2-shot__nav">
+              {%- unless s.auto_studio -%}<span class="ss2-shot__count" data-ss2-count>1 / {{ shots }}</span>{%- endunless -%}
+              <button class="ss2-round" type="button" data-ss2-step="-1" aria-label="{{ s.previous_label | default: '‹' | escape }}">{%- render 'ss2-icon', set: iset, name: 'left', size: 12 -%}</button>
+              <button class="ss2-round" type="button" data-ss2-step="1" aria-label="{{ s.next_label | default: '›' | escape }}">{%- render 'ss2-icon', set: iset, name: 'right', size: 12 -%}</button>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+      {%- comment -%} The studio row draws its icons at the size it shows them, so the pen keeps its weight. {%- endcomment -%}
+      {%- assign fact_size = nil -%}{%- if section.settings.auto_studio -%}{%- assign fact_size = 24 -%}{%- endif -%}
+      {%- capture facts -%}
+      {%- if tiles.size > 0 -%}
+        <ul class="ss2-tiles4">
+          {%- for block in tiles limit: 4 -%}
+            <li {{ block.shopify_attributes }}>{%- render 'ss2-gicon', set: iset, name: block.settings.icon, mark: block.settings.mark, size: fact_size -%}{{ block.settings.text | escape }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {%- endcapture -%}
+      {%- comment -%} The studio layout ends the buy column with the four facts, and says each thing once: no strip. {%- endcomment -%}
+      {%- unless s.auto_studio -%}{{ facts }}{%- endunless -%}
+      {%- if s.auto_studio -%}{%- elsif s.strip_title != blank or s.strip_text != blank -%}
+        <div class="ss2-strip{% if s.cutout == blank %} ss2-strip--plain{% endif %}">
+          {%- if s.cutout != blank -%}{%- render 'ss2-image', image: s.cutout, alt: '', class: 'ss2-strip__img', width: 160, sizes: '56px' -%}{%- endif -%}
+          <span>{% if s.strip_title != blank %}<b>{{ s.strip_title | escape }}</b> {% endif %}{{ s.strip_text | escape }}</span>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="ss2-info">
+      {%- render 'ss2-buy-proof', text: proof_words, faces: face_blocks, quotes: quotes, rating: s.rating, product: product -%}
+      {%- if s.kicker != blank -%}<span class="ss2-kicker">{{ s.kicker | escape }}</span>{%- endif -%}
+      {%- comment -%} On a page of its own the opener holds the page's main heading. {%- endcomment -%}
+      {%- if section.settings.page_product != blank -%}<h2 class="ss2-title">{{ product.title | escape }}</h2>{%- else -%}<h1 class="ss2-title">{{ product.title | escape }}</h1>{%- endif -%}
+      {%- comment -%} The social proof line says the rating already, so the row of stars steps aside for it. {%- endcomment -%}
+      {%- if proof_words != blank -%}{%- elsif rating != blank or s.review_text != blank -%}
+        <div class="ss2-rate">
+          {%- if rating != blank -%}{%- render 'ss2-stars', rating: rating, size: 16 -%}<b>{{ rating | escape }}</b>{%- endif -%}
+          {%- if s.review_text != blank -%}<a href="#ss2-reviews">{%- render 'ss2-review-line', text: s.review_text, rating: store_rating, count: count -%}</a>{%- endif -%}
+        </div>
+      {%- endif -%}
+      {%- if s.tagline != blank -%}<p class="ss2-tagline">{{ s.tagline | escape }}</p>{%- endif -%}
+      {%- comment -%}
+        The column's own parts, drawn once: the points, the options and the price, the button, the quotes, the folds.
+        They always keep this order. The walk under them prints each where its block sits in the merchant's list,
+        with every part before it, and prints an app block right where it sits. A part with no block prints in its turn.
+      {%- endcomment -%}
+      {%- liquid
+        assign cut = '<!--ss2-part-->'
+        assign pick_block = section.blocks | where: 'type', 'pick' | first
+        assign buy_block = section.blocks | where: 'type', 'buy' | first
+        # The product's subscriptions show unless the setting says no. A product sold only by subscription always shows them.
+        assign plans = false
+        assign first_plan = ''
+        if product.selling_plan_groups.size > 0
+          if s.show_plans or product.requires_selling_plan
+            assign plans = true
+          endif
+          if product.requires_selling_plan
+            assign first_plan = product.selling_plan_groups.first.selling_plans.first.id
+          endif
+        endif
+      -%}
+      {%- capture parts -%}
+      {%- if checks.size > 0 -%}
+        {%- if s.points_style == 'list' -%}
+          {%- render 'ss2-buy-list', iset: iset, points: checks -%}
+        {%- else -%}
+        <ul class="ss2-checks">
+          {%- for block in checks limit: 5 -%}
+            <li {{ block.shopify_attributes }}>{%- if s.points_style == 'plain' -%}<span class="ss2-check ss2-check--plain">{%- render 'ss2-icon', set: iset, name: 'check', size: 16 -%}</span>{%- else -%}<span class="ss2-check">{%- render 'ss2-icon', set: iset, name: 'check', size: 10 -%}</span>{%- endif -%}{{ block.settings.text | escape }}</li>
+          {%- endfor -%}
+        </ul>
+        {%- endif -%}
+      {%- endif -%}
+      {%- unless s.auto_studio -%}{%- render 'ss2-buy-fits', fits: fits, label: s.fit_label -%}{%- endunless -%}
+      {{- cut -}}
+      {%- unless product.has_only_default_variant -%}
+        <div class="ss2-picks" data-ss2-picker>{%- render 'ss2-variant-picker', product: product, variant: variant, id: section.id, label: s.variant_label, sold_out: s.sold_out_label, notes: notes, dots: s.auto_studio -%}</div>
+      {%- endunless -%}
+      {%- if plans -%}
+        {%- render 'ss2-selling-plans', product: product, variant: variant, one_time: s.one_time_label, first_plan: first_plan -%}
+      {%- endif -%}
+      <div class="ss2-price" {{ pick_block.shopify_attributes }}>
+        <b data-ss2-price>{{ variant.price | money }}</b>
+        <s data-ss2-was{% unless variant.compare_at_price > variant.price %} hidden{% endunless %}>{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money }}{% endif %}</s>
+        {%- render 'ss2-buy-save', variant: variant, label: s.sale_label -%}
+        {%- if s.price_note != blank -%}<span>{{ s.price_note | escape }}</span>{%- endif -%}
+      </div>
+      {{- cut -}}
+      {%- render 'ss2-buy-ship', iset: iset, days: s.ship_days, label: s.ship_label, note: s.ship_note -%}
+      {%- comment -%} The form holds only what it sends and the button, so an app block above the button sits outside it. {%- endcomment -%}
+      {%- form 'product', product, class: 'ss2-buy__form' -%}
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        {%- comment -%} With the plans switched off the field stays, empty: it keeps a subscription app's own picker out of the box (ss2.js). {%- endcomment -%}
+        {%- if product.selling_plan_groups.size > 0 -%}<input type="hidden" name="selling_plan" value="{{ first_plan }}" data-ss2-plan-input>{%- endif -%}
+        {%- render 'ss2-variant-data', product: product -%}
+        {%- comment -%}
+          On a store, a Section Store bundle sits right above the button: as an app block, or placed there by the Bundles app embed.
+          The editor's preview draws its deals here. ss2_preview_bundle only exists there.
+        {%- endcomment -%}
+        {%- if ss2_preview_bundle -%}{%- render 'ss2-bundle-preview', bundle: ss2_preview_bundle -%}{%- endif -%}
+        <button class="ss2-cta" type="submit" name="add" data-ss2-buy{% unless variant.available %} disabled{% endunless %} {{ buy_block.shopify_attributes }}><span class="ss2-cta__in">
+          {%- render 'ss2-icon', set: iset, name: 'bag', size: 17 -%}<span data-ss2-buy-label data-buy="{{ s.button_label | escape }}" data-sold-out="{{ s.sold_out_label | escape }}" data-added="{{ s.added_label | escape }}">{% if variant.available %}{{ s.button_label | escape }}{% else %}{{ s.sold_out_label | escape }}{% endif %}</span>{%- if s.price_in_button -%}<i></i><span data-ss2-price>{{ variant.price | money }}</span>{%- endif -%}
+        </span></button>
+      {%- endform -%}
+      {%- comment -%} The studio layout sets the payment line and its marks on one row, on the column's edges. {%- endcomment -%}
+      {%- if s.auto_studio -%}<div class="ss2-st-safe">{%- endif -%}
+      {%- if s.assurance != blank -%}
+        <div class="ss2-assure"><span>{%- render 'ss2-icon', set: iset, name: 'lock', size: 15 -%}{{ s.assurance | escape }}</span></div>
+      {%- endif -%}
+      {%- if s.show_payment and shop.enabled_payment_types.size > 0 -%}
+        <div class="ss2-pay">
+          {%- for type in shop.enabled_payment_types limit: 6 -%}{{ type | payment_type_svg_tag: class: 'ss2-pay__icon' }}{%- endfor -%}
+        </div>
+      {%- endif -%}
+      {%- if s.auto_studio -%}</div>{%- endif -%}
+      {%- render 'ss2-buy-guarantee', iset: iset, title: s.guarantee_title, text: s.guarantee_text -%}
+      {{- cut -}}
+      {%- if quotes.size > 0 -%}
+        <div class="ss2-mini" data-ss2-quotes>
+          <div class="ss2-mini__slides">
+            {%- for block in quotes limit: 3 -%}
+              <div class="ss2-mini__slide{% if block.settings.image == blank %} ss2-mini__slide--bare{% endif %}{% if forloop.first %} is-on{% endif %}" data-ss2-slide {{ block.shopify_attributes }}>
+                {%- if block.settings.image != blank -%}{%- render 'ss2-image', image: block.settings.image, alt: '', class: 'ss2-mini__img', width: 120, sizes: '42px' -%}{%- endif -%}
+                <div>
+                  <div class="ss2-mini__top">
+                    <b>{{ block.settings.author | escape }}</b>
+                    {%- if block.settings.badge != blank -%}<span class="ss2-verified">{%- render 'ss2-icon', set: iset, name: 'seal', size: 13 -%}{{ block.settings.badge | escape }}</span>{%- endif -%}
+                    {%- render 'ss2-stars', rating: 5, size: 12 -%}
+                  </div>
+                  “{{ block.settings.text | escape }}”
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+          {%- if quotes.size > 1 -%}
+            <div class="ss2-mini__foot{% if quotes.first.settings.image == blank %} ss2-mini__foot--bare{% endif %}"><span class="ss2-dots">{%- for block in quotes limit: 3 -%}<i data-ss2-dot{% if forloop.first %} class="is-on"{% endif %}></i>{%- endfor -%}</span></div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      {{- cut -}}
+      {%- comment -%} The product description from Shopify, as the store wrote it, in the last fold. {%- endcomment -%}
+      {%- assign description = false -%}
+      {%- if s.description_title != blank and product.description != blank -%}{%- assign description = true -%}{%- endif -%}
+      {%- comment -%} With tabs on the page the description is the last tab. Without them it is the last fold. {%- endcomment -%}
+      {%- if tabs.size > 0 or expert -%}
+        {%- render 'ss2-buy-tabs', iset: iset, id: section.id, tabs: tabs, expert: expert, expert_title: s.expert_title, expert_badge: s.expert_badge, description_title: s.description_title, description: product.description -%}
+        {%- assign description = false -%}
+      {%- endif -%}
+      {%- if folds.size > 0 or description -%}
+        <div class="ss2-acc">
+          {%- for block in folds limit: 5 -%}
+            <div class="ss2-fold" {{ block.shopify_attributes }}>
+              <button class="ss2-fold__btn" type="button" aria-expanded="false" data-ss2-fold>{%- render 'ss2-icon', set: iset, name: block.settings.icon -%}{{ block.settings.title | escape }}<span class="ss2-fold__chev">{%- render 'ss2-icon', set: iset, name: 'chev', size: 12 -%}</span></button>
+              <div class="ss2-fold__panel"><div><div class="ss2-fold__text">{{ block.settings.text }}</div></div></div>
+            </div>
+          {%- endfor -%}
+          {%- if description -%}
+            <div class="ss2-fold">
+              <button class="ss2-fold__btn" type="button" aria-expanded="false" data-ss2-fold>{%- if s.auto_studio -%}{%- render 'ss2-icon', set: iset, name: 'note' -%}{%- else -%}{%- render 'ss2-icon', set: iset, name: 'box' -%}{%- endif -%}{{ s.description_title | escape }}<span class="ss2-fold__chev">{%- render 'ss2-icon', set: iset, name: 'chev', size: 12 -%}</span></button>
+              <div class="ss2-fold__panel"><div><div class="ss2-fold__text">{{ product.description }}</div></div></div>
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      {%- render 'ss2-buy-videos', iset: iset, videos: videos, title: s.videos_title, play_label: s.play_label, previous_label: s.previous_label, next_label: s.next_label -%}
+      {%- endcapture -%}
+      {%- liquid
+        assign parts = parts | split: cut
+        assign steps = 'bullet,pick,buy,quote,fold' | split: ','
+        assign done = 0
+      -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == '@app' -%}{%- render block -%}{%- continue -%}{%- endif -%}
+        {%- assign upto = 0 -%}
+        {%- assign part_of = block.type -%}
+        {%- case block.type -%}
+          {%- when 'fit' -%}{%- assign part_of = 'bullet' -%}
+          {%- when 'option_note' -%}{%- assign part_of = 'pick' -%}
+          {%- when 'tab', 'expert', 'video' -%}{%- assign part_of = 'fold' -%}
+        {%- endcase -%}
+        {%- for step in steps -%}{%- if step == part_of -%}{%- assign upto = forloop.index -%}{%- endif -%}{%- endfor -%}
+        {%- if upto > done -%}
+          {%- assign due = upto | minus: done -%}
+          {%- for part in parts limit: due offset: done -%}{{ part }}{%- endfor -%}
+          {%- assign done = upto -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- for part in parts offset: done -%}{{ part }}{%- endfor -%}
+      {%- if s.auto_studio -%}{{ facts }}{%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "AI buy box",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the title."},
+    {"type": "text", "id": "tagline", "label": "Promise"},
+    {"type": "text", "id": "rating", "label": "Rating", "info": "For example 4.8. Leave empty to hide the stars."},
+    {"type": "text", "id": "review_text", "label": "Review count", "info": "For example 212 reviews."},
+    {"type": "text", "id": "rating_note", "label": "Rating note", "info": "Shown on the photo under the rating."},
+    {"type": "text", "id": "proof_text", "label": "Social proof line", "info": "For example Sofie, Mads and 210 more rate it. Shown with the rating, in place of the stars under the title."},
+    {"type": "select", "id": "points_style", "label": "Points", "default": "ticks", "options": [{"value": "ticks", "label": "Ticks"}, {"value": "plain", "label": "Plain ticks"}, {"value": "list", "label": "Benefit list"}]},
+    {"type": "text", "id": "fit_label", "label": "Label before who it suits", "default": "Made for"},
+    {"type": "text", "id": "variant_label", "label": "Option name", "default": "Choose"},
+    {"type": "text", "id": "price_note", "label": "Price note", "info": "For example a pack of 26 sachets."},
+    {"type": "text", "id": "sale_label", "label": "Sale tag", "info": "For example Save. Shown with the saving when the product has a compare-at price. Empty hides the tag."},
+    {"type": "text", "id": "button_label", "label": "Button", "default": "Add to cart"},
+    {"type": "text", "id": "sold_out_label", "label": "Button when sold out", "default": "Sold out"},
+    {"type": "text", "id": "added_label", "label": "Button after the add", "info": "For example Added. Shown for a moment when the product lands in the cart. Empty leaves the button as it is."},
+    {"type": "checkbox", "id": "show_plans", "label": "Show subscriptions", "default": true, "info": "Shopify sells no bundle product on a subscription, so a page for a bundle shows none."},
+    {"type": "text", "id": "one_time_label", "label": "Row for buying once", "default": "One-time purchase", "info": "Shown beside the product's subscriptions."},
+    {"type": "checkbox", "id": "price_in_button", "label": "Show the price in the button", "default": true},
+    {"type": "text", "id": "assurance", "label": "Line under the button", "info": "For example Secure payment."},
+    {"type": "header", "content": "Delivery line"},
+    {"type": "number", "id": "ship_days", "label": "Days to ship", "info": "Working days from an order to its dispatch. Shows the day an order placed now ships. Empty hides the date."},
+    {"type": "text", "id": "ship_label", "label": "Words before the date", "default": "Ships by"},
+    {"type": "text", "id": "ship_note", "label": "Delivery note", "info": "For example Free shipping over $100."},
+    {"type": "header", "content": "Guarantee"},
+    {"type": "text", "id": "guarantee_title", "label": "Guarantee", "info": "For example 30-day refund. Empty hides it."},
+    {"type": "text", "id": "guarantee_text", "label": "Guarantee text"},
+    {"type": "text", "id": "expert_title", "label": "Expert review tab", "default": "Expert review", "info": "The tab shows when the page has an expert review block with words and a name."},
+    {"type": "text", "id": "expert_badge", "label": "Badge by the expert's name", "default": "Verified expert"},
+    {"type": "header", "content": "Videos"},
+    {"type": "text", "id": "videos_title", "label": "Heading over the videos"},
+    {"type": "text", "id": "play_label", "label": "Play button, for screen readers", "default": "Play video"},
+    {"type": "checkbox", "id": "show_payment", "label": "Show payment icons", "default": true},
+    {"type": "text", "id": "description_title", "label": "Tab for the product description", "info": "Shows your product description from Shopify in the last fold-out. Empty hides it."},
+    {"type": "header", "content": "Strip under the photos"},
+    {"type": "image_picker", "id": "cutout", "label": "Product cut-out", "info": "A photo of the product with no background."},
+    {"type": "text", "id": "strip_title", "label": "Strip heading"},
+    {"type": "text", "id": "strip_text", "label": "Strip text"},
+    {"type": "header", "content": "Words for screen readers"},
+    {"type": "text", "id": "previous_label", "label": "Previous photo", "default": "Previous photo"},
+    {"type": "text", "id": "next_label", "label": "Next photo", "default": "Next photo"},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "product", "id": "page_product", "label": "Product", "info": "Set by the page. Leave it empty on a product template."}
+  ],
+  "blocks": [
+    {"type": "photo", "name": "Photo", "settings": [
+      {"type": "image_picker", "id": "image", "label": "Photo"},
+      {"type": "text", "id": "alt", "label": "What the photo shows"}
+    ] },
+    {"type": "bullet", "name": "Point", "limit": 5, "settings": [
+      {"type": "text", "id": "text", "label": "Text", "default": "One reason to buy"}
+    ] },
+    {"type": "tile", "name": "Benefit tile", "limit": 4, "settings": [
+      {"type": "select", "id": "icon", "label": "Icon", "options": [{"value": "none", "label": "None"}, {"value": "count", "label": "Box with a number"}, {"value": "no-sugar", "label": "Crossed out"}, {"value": "sachet", "label": "Sachet"}, {"value": "drop", "label": "Drop"}, {"value": "glass", "label": "Glass"}, {"value": "bottle", "label": "Bottle"}, {"value": "clock", "label": "Clock"}, {"value": "cold", "label": "Cold"}, {"value": "sun", "label": "Sun"}, {"value": "moon", "label": "Moon"}, {"value": "flame", "label": "Flame"}, {"value": "straw", "label": "Lid with straw"}, {"value": "loop", "label": "Loop"}, {"value": "leaf", "label": "Leaf"}, {"value": "box", "label": "Box"}, {"value": "truck", "label": "Delivery"}, {"value": "shield", "label": "Shield"}, {"value": "return", "label": "Return"}, {"value": "heart", "label": "Heart"}, {"value": "bolt", "label": "Energy"}, {"value": "feather", "label": "Light"}, {"value": "ruler", "label": "Size"}, {"value": "recycle", "label": "Recycled"}, {"value": "star", "label": "Star"}, {"value": "check", "label": "Tick"}, {"value": "hand", "label": "Hand"}, {"value": "pin", "label": "Place"}], "default": "check"},
+      {"type": "text", "id": "mark", "label": "Number in the icon", "info": "Used by the box with a number."},
+      {"type": "text", "id": "text", "label": "Text", "default": "A benefit"}
+    ] },
+    {"type": "face", "name": "Buyer face", "limit": 5, "settings": [
+      {"type": "image_picker", "id": "image", "label": "Photo", "info": "A small round photo beside the social proof line. Three show at a time. More take turns."}
+    ]},
+    {"type": "quote", "name": "Buyer quote", "limit": 3, "settings": [
+      {"type": "image_picker", "id": "image", "label": "Photo of the buyer"},
+      {"type": "textarea", "id": "text", "label": "Quote"},
+      {"type": "text", "id": "author", "label": "Name"},
+      {"type": "text", "id": "badge", "label": "Badge", "info": "Shown under the name."}
+    ] },
+    {"type": "fold", "name": "Fold-out", "limit": 5, "settings": [
+      {"type": "select", "id": "icon", "label": "Icon", "options": [{"value": "none", "label": "None"}, {"value": "drop", "label": "Drop"}, {"value": "glass", "label": "Glass"}, {"value": "bottle", "label": "Bottle"}, {"value": "cup", "label": "Cup"}, {"value": "pill", "label": "Capsule"}, {"value": "slice", "label": "Slice"}, {"value": "leaf", "label": "Leaf"}, {"value": "box", "label": "Box"}, {"value": "truck", "label": "Delivery"}, {"value": "return", "label": "Return"}, {"value": "shield", "label": "Shield"}, {"value": "lock", "label": "Lock"}, {"value": "clock", "label": "Clock"}, {"value": "pin", "label": "Place"}, {"value": "eye", "label": "Eye"}, {"value": "ruler", "label": "Size"}, {"value": "wash", "label": "Care"}, {"value": "star", "label": "Star"}, {"value": "check", "label": "Tick"}], "default": "drop"},
+      {"type": "text", "id": "title", "label": "Title", "default": "What is in it"},
+      {"type": "richtext", "id": "text", "label": "Text"}
+    ] },
+    {"type": "fit", "name": "Who it suits", "limit": 4, "settings": [
+      {"type": "text", "id": "text", "label": "Text"}
+    ] },
+    {"type": "option_note", "name": "Note on an option", "limit": 12, "settings": [
+      {"type": "text", "id": "value", "label": "Option value", "info": "Written as the product has it, such as Lemon lime."},
+      {"type": "text", "id": "text", "label": "Note"}
+    ] },
+    {"type": "tab", "name": "Tab", "limit": 4, "settings": [
+      {"type": "text", "id": "title", "label": "Title"},
+      {"type": "richtext", "id": "text", "label": "Text"}
+    ] },
+    {"type": "expert", "name": "Expert review", "limit": 1, "settings": [
+      {"type": "textarea", "id": "text", "label": "Review", "info": "The expert's own words."},
+      {"type": "text", "id": "name", "label": "Name"},
+      {"type": "text", "id": "role", "label": "Title and date", "info": "For example Sports dietitian. Reviewed Nov 12, 2026."},
+      {"type": "image_picker", "id": "image", "label": "Photo of the expert"}
+    ] },
+    {"type": "video", "name": "Video", "limit": 5, "settings": [
+      {"type": "image_picker", "id": "image", "label": "Still", "info": "Shown before the video plays."},
+      {"type": "url", "id": "video_url", "label": "Video link", "info": "A link to an MP4 file. Leave empty to show the still alone."},
+      {"type": "text", "id": "alt", "label": "What the still shows"},
+      {"type": "text", "id": "label", "label": "Name on the clip", "info": "For example @sofie.runs."}
+    ] },
+    {"type": "pick", "name": "Options and price", "limit": 1},
+    {"type": "buy", "name": "Buy button", "limit": 1},
+    {"type": "@app"}
+  ],
+  "presets": [{"name": "AI buy box", "blocks": [{"type": "bullet"}, {"type": "bullet"}, {"type": "bullet"}]}],
+  "enabled_on": {"templates": ["product", "page"]}
+}
+{% endschema %}

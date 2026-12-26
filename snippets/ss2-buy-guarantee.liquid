@@ -1,0 +1,10 @@
+{%- comment -%}
+  The store's promise under the button: a shield, a title and one line. Holds only what the store's policy says.
+  Accepts: title, text.
+{%- endcomment -%}
+{%- if title != blank -%}
+  <div class="ss2-bx-guar">
+    <span class="ss2-bx-guar__icon">{%- render 'ss2-icon', set: iset, name: 'shield', size: 18 -%}</span>
+    <p><b>{{ title | escape }}</b>{%- if text != blank -%}<span>{{ text | escape }}</span>{%- endif -%}</p>
+  </div>
+{%- endif -%}

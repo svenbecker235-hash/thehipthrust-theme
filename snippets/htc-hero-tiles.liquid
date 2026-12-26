@@ -1,0 +1,114 @@
+{%- doc -%}
+  Vorteils-Kacheln neben der Produktgalerie und der Hinweis darunter.
+  Texte kommen aus dem Metafeld htc.story (tiles, note), sonst aus den Produktspezifikationen.
+
+  @param {object} product - Das Produkt
+  @param {string} mode - 'tiles' für die Kacheln, 'note' für den Hinweis unter der Galerie
+{%- enddoc -%}
+{%- liquid
+  assign story = product.metafields.htc.story.value
+  assign specs = product.metafields.nachtform.specs.value.de
+  assign de = false
+  if request.locale.iso_code == 'de'
+    assign de = true
+  endif
+  unless de
+    assign story = product.metafields.htc.story_en.value | default: story
+    assign specs = product.metafields.nachtform.specs.value.en | default: specs
+  endunless
+  assign gsm = specs.gsm
+  assign fit = specs.fit | default: ''
+  assign fit_lc = fit | downcase
+  assign material = specs.material | default: ''
+-%}
+{%- if mode == 'tiles' -%}
+  {{ 'htc-hero-tiles.css' | asset_url | stylesheet_tag }}
+  {%- liquid
+    if gsm != blank
+      assign t1 = gsm | append: ' g/m²'
+      if material contains 'Terry'
+        assign t1 = t1 | append: ' French Terry'
+      else
+        assign t1 = t1 | append: ' Baumwolle'
+      endif
+    else
+      assign t1 = material | split: ',' | first
+    endif
+    if gsm >= 260
+      assign s1 = 'Schwerer, formstabiler Griff'
+    else
+      assign s1 = 'Weich auf der Haut'
+    endif
+    assign t2 = fit | split: ',' | first | remove: 'eng anliegender '
+    if fit_lc contains 'drop shoulder'
+      assign s2 = 'Überschnittene Schultern'
+    elsif fit_lc contains 'regular'
+      assign s2 = 'Eingesetzte Ärmel, gerader Fall'
+    elsif fit_lc contains 'snug'
+      assign s2 = 'Liegt eng an, kurzer Saum'
+    else
+      assign s2 = ''
+    endif
+    assign t3 = story.statement.points[1].title
+    assign s3 = story.detail.spots[2].text
+    unless de
+      assign t1 = t1 | replace: ' g/m²', ' gsm' | replace: ' Baumwolle', ' cotton'
+      if gsm >= 260
+        assign s1 = 'Heavyweight, holds its shape'
+      else
+        assign s1 = 'Soft on your skin'
+      endif
+      if fit_lc contains 'drop shoulder'
+        assign s2 = 'Dropped shoulders'
+      elsif fit_lc contains 'regular'
+        assign s2 = 'Set-in sleeves, straight drape'
+      elsif fit_lc contains 'snug'
+        assign s2 = 'Snug fit, cropped hem'
+      endif
+    endunless
+  -%}
+  <ul class="htc-tiles" aria-label="{% if de %}Das Wichtigste auf einen Blick{% else %}Key details{% endif %}">
+    {%- if story.tiles.size > 0 -%}
+      {%- for tile in story.tiles limit: 3 -%}
+        <li class="htc-tiles__item"><span class="htc-tiles__icon" aria-hidden="true">{% render 'htc-hero-tiles-icon' %}</span><b>{{ tile.title | escape }}</b>{% if tile.text != blank %}<span>{{ tile.text | escape }}</span>{% endif %}</li>
+      {%- endfor -%}
+    {%- else -%}
+      {%- if t1 != blank -%}<li class="htc-tiles__item"><span class="htc-tiles__icon" aria-hidden="true">{% render 'htc-hero-tiles-icon' %}</span><b>{{ t1 | escape }}</b><span>{{ s1 | escape }}</span></li>{%- endif -%}
+      {%- if t2 != blank -%}<li class="htc-tiles__item"><span class="htc-tiles__icon" aria-hidden="true">{% render 'htc-hero-tiles-icon' %}</span><b>{{ t2 | escape }}</b>{% if s2 != blank %}<span>{{ s2 | escape }}</span>{% endif %}</li>{%- endif -%}
+      {%- if t3 != blank -%}<li class="htc-tiles__item"><span class="htc-tiles__icon" aria-hidden="true">{% render 'htc-hero-tiles-icon' %}</span><b>{{ t3 | escape }}</b>{% if s3 != blank %}<span>{{ s3 | escape }}</span>{% endif %}</li>{%- endif -%}
+    {%- endif -%}
+  </ul>
+{%- elsif mode == 'note' -%}
+  {%- assign note = story.note | default: story.statement.points[0].text -%}
+  {%- if note != blank -%}
+    <p class="htc-tiles-note"><span class="htc-tiles__icon" aria-hidden="true">{% render 'htc-hero-tiles-icon' %}</span><span>{{ note | escape }}</span></p>
+  {%- endif -%}
+  {%- liquid
+    assign msrc = product.featured_media.preview_image.src | append: ''
+    assign m_ft = ''
+    if msrc contains 'model01'
+      assign m_ft = 5
+      assign m_in = 7
+      assign m_cm = 170
+      assign m_size = 'S'
+    elsif msrc contains 'model02'
+      assign m_ft = 5
+      assign m_in = 8
+      assign m_cm = 173
+      assign m_size = 'M'
+    elsif msrc contains 'model03'
+      assign m_ft = 5
+      assign m_in = 6
+      assign m_cm = 168
+      assign m_size = 'S'
+    endif
+    assign ptype = product.type | downcase
+    assign pump = false
+    if ptype contains 'pump'
+      assign pump = true
+    endif
+  -%}
+  {%- if m_ft != '' -%}
+    <p class="htc-tiles-note htc-tiles-note--model"><span class="htc-tiles__icon" aria-hidden="true">{% render 'htc-hero-tiles-icon' %}</span><span>{% if de %}Gezeigt an einem {{ m_cm }} cm großen Fit-Model{% if pump %} in Größe {{ m_size }}{% endif %}.{% else %}Shown on a {{ m_ft }}'{{ m_in }}" fit model{% if pump %} in size {{ m_size }}{% endif %}.{% endif %}</span></p>
+  {%- endif -%}
+{%- endif -%}

@@ -1,0 +1,12 @@
+{%- comment -%}
+  A photo, or the gap it leaves until it is ready.
+  Accepts: image, alt, class, width (largest width asked for), eager (true loads it at once), sizes, position (object-position).
+{%- endcomment -%}
+{%- assign width = width | default: 1200 -%}
+{%- if image != blank -%}
+  {%- assign half = width | divided_by: 2 -%}
+  <img class="{{ class }}" src="{{ image | image_url: width: width }}" srcset="{{ image | image_url: width: half }} {{ half }}w, {{ image | image_url: width: width }} {{ width }}w" sizes="{{ sizes | default: '(min-width: 900px) 50vw, 100vw' }}" alt="{{ alt | escape }}" loading="{% if eager %}eager{% else %}lazy{% endif %}"{% if position != blank %} style="object-position: {{ position | escape }}"{% endif %}>
+{%- else -%}
+  {%- assign ph_class = class | append: ' ss2-ph' -%}
+  {{ 'image' | placeholder_svg_tag: ph_class }}
+{%- endif -%}

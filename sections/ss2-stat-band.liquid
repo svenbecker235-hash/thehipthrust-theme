@@ -1,0 +1,80 @@
+{% schema %}
+{
+  "name": "AI stat band",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "image_picker", "id": "cutout", "label": "Product cut-out", "info": "A photo of the product with no background."},
+    {"type": "text", "id": "foot", "label": "Footnote", "info": "Marked figures point here. For example Printed on the pack."},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "product", "id": "page_product", "label": "Product", "info": "Set by the page. Leave it empty on a product template."}
+  ],
+  "blocks": [
+    {"type": "stat", "name": "Figure", "limit": 4, "settings": [
+      {"type": "text", "id": "value", "label": "Number", "default": "0"},
+      {"type": "text", "id": "unit", "label": "Unit"},
+      {"type": "text", "id": "label", "label": "What it counts", "default": "What the number counts"},
+      {"type": "checkbox", "id": "marked", "label": "Point to the footnote", "default": false}
+    ] }
+  ],
+  "max_blocks": 4,
+  "presets": [{"name": "AI stat band", "blocks": [{"type": "stat"}, {"type": "stat"}, {"type": "stat"}]}],
+  "enabled_on": {"templates": ["product", "page", "index"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Stat band: three or four figures on the dark band, the product cut-out breathing in its corner. {%- endcomment -%}
+{%- if section.settings.page_product != blank -%}{%- assign product = section.settings.page_product -%}{%- endif -%}
+{%- assign s = section.settings -%}
+{%- assign n = section.blocks.size | at_least: 1 | at_most: 4 -%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <div class="ss2-st-worth ss2-st-worth--bare ss2-rv">
+      {%- comment -%} The longest number, in digits. The row sizes every number to fit it, so none runs into the next. A unit counts as less: it is set small. {%- endcomment -%}
+      {%- liquid
+        assign len = 1
+        for block in section.blocks limit: 4
+          assign chars = block.settings.unit | size | times: 0.45 | plus: block.settings.value.size
+          if block.settings.unit != blank
+            assign chars = chars | plus: 0.4
+          endif
+          if chars > len
+            assign len = chars
+          endif
+        endfor
+      -%}
+      <ul class="ss2-st-stats" style="--n: {{ n }}; --len: {{ len }}">
+        {%- for block in section.blocks limit: 4 -%}
+          <li {{ block.shopify_attributes }}><b data-ss2-st-num>{{ block.settings.value | escape }}{% if block.settings.unit != blank %}<small>{{ block.settings.unit | escape }}</small>{% endif %}</b><span>{{ block.settings.label | escape }}{% if block.settings.marked and s.foot != blank %}<sup>1</sup>{% endif %}</span></li>
+        {%- endfor -%}
+      </ul>
+      {%- if s.foot != blank -%}<p class="ss2-st-fine"><sup>1</sup> {{ s.foot | escape }}</p>{%- endif -%}
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-stats ss2-stats--{{ n }}{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    <div class="ss2-bandwrap ss2-rv{% if s.cutout == blank %} ss2-bandwrap--nocut{% endif %}">
+      <div class="ss2-band{% if s.cutout == blank %} ss2-band--nocut{% endif %}">
+        <div class="ss2-stats__grid" style="--n: {{ n }}">
+          {%- for block in section.blocks limit: 4 -%}
+            <div class="ss2-stat" {{ block.shopify_attributes }}><b>{{ block.settings.value | escape }}{% if block.settings.unit != blank %}<small>{{ block.settings.unit | escape }}</small>{% endif %}</b><span>{{ block.settings.label | escape }}{% if block.settings.marked and s.foot != blank %}<sup>1</sup>{% endif %}</span></div>
+          {%- endfor -%}
+        </div>
+        {%- if s.foot != blank -%}<div class="ss2-band__foot"><sup>1</sup> {{ s.foot | escape }}</div>{%- endif -%}
+      </div>
+      {%- if s.cutout != blank -%}{%- render 'ss2-image', image: s.cutout, alt: '', class: 'ss2-band__cut', width: 600, sizes: '248px' -%}{%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

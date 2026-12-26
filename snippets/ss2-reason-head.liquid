@@ -1,0 +1,7 @@
+{%- comment -%}
+  The top of a listicle reason: its number out of the list's count, its heading and its text.
+  Accepts: number, total, of (the word between them; a slash when blank), heading, text (left out when blank).
+{%- endcomment -%}
+<div class="ss2-lsa-no"><b class="ss2-lf-n">{{ number }}</b>{% if total > 1 %}<small>{% if of != blank %}{{ of | escape }}{% else %}/{% endif %} {{ total }}</small>{% endif %}</div>
+{%- render 'ss2-heading', text: heading, tag: 'h2', class: 'ss2-h2' -%}
+{%- if text != blank -%}<p>{{ text | escape | newline_to_br }}</p>{%- endif -%}

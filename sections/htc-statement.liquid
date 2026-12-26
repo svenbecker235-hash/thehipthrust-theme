@@ -1,0 +1,35 @@
+{% liquid
+  assign kicker = 'htc.statement.kicker' | t
+  assign heading = 'htc.statement.heading' | t
+  if section.settings.heading != blank
+    assign heading = section.settings.heading
+  endif
+  assign text = 'htc.statement.text' | t
+  if section.settings.text != blank
+    assign text = section.settings.text
+  endif
+  assign cta = 'htc.statement.cta' | t
+  if section.settings.button_label != blank
+    assign cta = section.settings.button_label
+  endif
+%}
+<section class="htc-statement" id="club" aria-labelledby="ClubTitle-{{ section.id }}">
+  <div class="shell">
+    <p class="htc-script">{{ kicker | escape }}</p>
+    <h2 class="htc-display" id="ClubTitle-{{ section.id }}">{{ heading | escape }}</h2>
+    <p class="htc-statement__text">{{ text | escape }}</p>
+    <a class="button button--light" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ cta | escape }}</a>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "HTC Club-Statement",
+  "settings": [
+    {"type": "text", "id": "heading", "label": "Überschrift (leer = Standard)"},
+    {"type": "textarea", "id": "text", "label": "Text (leer = Standard)"},
+    {"type": "text", "id": "button_label", "label": "Button-Text"},
+    {"type": "url", "id": "button_link", "label": "Button-Link"}
+  ],
+  "presets": [{"name": "HTC Club-Statement"}]
+}
+{% endschema %}

@@ -1,0 +1,51 @@
+{%- liquid
+  assign p = 'htc.lux.' | append: section.settings.preset
+  assign h_key = p | append: '_heading'
+  assign t_key = p | append: '_text'
+  assign c_key = p | append: '_cta'
+  assign heading = h_key | t
+  assign text = t_key | t
+  assign cta = c_key | t
+  if section.settings.heading != blank
+    assign heading = section.settings.heading
+  endif
+  if section.settings.text != blank
+    assign text = section.settings.text
+  endif
+  if section.settings.button != blank
+    assign cta = section.settings.button
+  endif
+  assign img = section.settings.image
+  assign href = section.settings.link | default: routes.all_products_collection_url
+-%}
+<section class="lux-split lux-split--{{ section.settings.layout }}"{% if section.settings.preset == 'club' %} id="club"{% endif %} aria-labelledby="LuxSplit-{{ section.id }}">
+  <div class="lux-split__media">
+    {%- if img != blank -%}
+      {{ img | image_url: width: 1952 | image_tag: widths: '600, 900, 1200, 1600, 1952', sizes: '(max-width: 759px) 100vw, 64vw', loading: 'lazy', alt: img.alt, class: 'lux-split__img' }}
+    {%- else -%}
+      {{ 'lifestyle-2' | placeholder_svg_tag: 'lux-split__img' }}
+    {%- endif -%}
+  </div>
+  <div class="lux-split__copy">
+    <h2 class="lux-title" id="LuxSplit-{{ section.id }}">{{ heading | escape }}</h2>
+    <p class="lux-split__text">{{ text | escape }}</p>
+    <a class="button button--secondary" href="{{ href }}"{% if href contains 'instagram' %} target="_blank" rel="noopener"{% endif %}>{{ cta | escape }}</a>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Foto mit Text (ruhig)",
+  "tag": "div",
+  "class": "htc-story-host",
+  "settings": [
+    {"type": "image_picker", "id": "image", "label": "Foto"},
+    {"type": "select", "id": "layout", "label": "Aufbau", "default": "left", "options": [{"value": "left", "label": "Foto links"}, {"value": "right", "label": "Foto rechts"}, {"value": "wide", "label": "Breites Foto links"}]},
+    {"type": "select", "id": "preset", "label": "Standardtext", "default": "strong", "options": [{"value": "strong", "label": "Pump Cover"}, {"value": "club", "label": "Community"}]},
+    {"type": "text", "id": "heading", "label": "Eigene Überschrift"},
+    {"type": "textarea", "id": "text", "label": "Eigener Text"},
+    {"type": "text", "id": "button", "label": "Eigener Knopf"},
+    {"type": "url", "id": "link", "label": "Link"}
+  ],
+  "presets": [{"name": "Foto mit Text (ruhig)"}]
+}
+{% endschema %}

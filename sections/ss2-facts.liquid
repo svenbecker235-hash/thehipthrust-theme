@@ -1,0 +1,116 @@
+{% schema %}
+{
+  "name": "AI facts label",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "image_picker", "id": "image", "label": "Photo"},
+    {"type": "text", "id": "image_alt", "label": "What the photo shows"},
+    {"type": "header", "content": "The label"},
+    {"type": "text", "id": "label_title", "label": "Label title", "default": "Contents"},
+    {"type": "text", "id": "servings", "label": "Servings line", "info": "For example 30 servings a box."},
+    {"type": "text", "id": "portion_label", "label": "Portion label", "default": "Serving"},
+    {"type": "text", "id": "portion_value", "label": "Portion", "info": "For example 1 sachet (6 g)."},
+    {"type": "text", "id": "col_name", "label": "First column", "default": "Amount"},
+    {"type": "text", "id": "col_1", "label": "Second column", "default": "Per serving"},
+    {"type": "text", "id": "col_2", "label": "Third column", "info": "Leave empty for one value column."},
+    {"type": "text", "id": "note", "label": "Small print under the label"}
+  ],
+  "blocks": [
+    {"type": "row", "name": "Row", "settings": [
+      {"type": "text", "id": "name", "label": "What is measured", "default": "Item"},
+      {"type": "text", "id": "value_1", "label": "Value", "default": "0"},
+      {"type": "text", "id": "value_2", "label": "Second value"}
+    ] }
+  ],
+  "max_blocks": 14,
+  "presets": [{"name": "AI facts label", "blocks": [{"type": "row"}, {"type": "row"}, {"type": "row"}, {"type": "row"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Facts: the contents set as the label printed on a pack. A black frame, a heavy title, a thick bar under the portion, thin rules between rows. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign two = true -%}{%- if s.col_2 == blank -%}{%- assign two = false -%}{%- endif -%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <div class="ss2-st-facts{% if s.image == blank %} ss2-st-facts--bare{% endif %}">
+      {%- if s.image != blank -%}
+        <figure class="ss2-st-facts__photo ss2-st-veil ss2-rv" data-ss2-st-scene>
+          {%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-st-shot', width: 1000 -%}
+          {%- if s.label_title != blank -%}<span class="ss2-st-tag ss2-st-glass">{{ s.label_title | escape }}</span>{%- endif -%}
+        </figure>
+      {%- endif -%}
+      <div class="ss2-st-facts__board ss2-rv" style="--d: 90ms">
+        {%- assign over = s.kicker -%}
+        {%- if s.image == blank and over == blank -%}{%- assign over = s.label_title -%}{%- endif -%}
+        {%- render 'ss2-st-head', kicker: over, heading: s.heading, text: s.text -%}
+        {%- if s.servings != blank or s.portion_value != blank -%}
+          <p class="ss2-st-facts__meta">{% if s.servings != blank %}<span>{{ s.servings | escape }}</span>{% endif %}{% if s.portion_value != blank %}<span>{{ s.portion_label | escape }} <b>{{ s.portion_value | escape }}</b></span>{% endif %}</p>
+        {%- endif -%}
+        {%- liquid
+          assign len = 1
+          for block in section.blocks limit: 3
+            assign parts = block.settings.value_1 | split: ' '
+            assign chars = block.settings.value_1.size | minus: parts.first.size | times: 0.45 | plus: parts.first.size | plus: 0.4
+            if chars > len
+              assign len = chars
+            endif
+          endfor
+        -%}
+        {%- if section.blocks.size <= 3 and two and s.col_1 != blank -%}<p class="ss2-st-fine ss2-st-facts__per">{{ s.col_1 | escape }}</p>{%- endif -%}
+        <ul class="ss2-st-stats ss2-st-facts__top" style="--n: {{ section.blocks.size | at_most: 3 }}; --len: {{ len }}">
+          {%- for block in section.blocks limit: 3 -%}
+            {%- assign parts = block.settings.value_1 | split: ' ' -%}
+            <li {{ block.shopify_attributes }}><b>{{ parts.first | escape }}{% if parts.size > 1 %}<small>{{ parts | slice: 1, parts.size | join: ' ' | escape }}</small>{% endif %}</b><span>{{ block.settings.name | escape }}{% if two and block.settings.value_2 != blank %}<em>{{ s.col_2 | escape }} {{ block.settings.value_2 | escape }}</em>{% endif %}</span></li>
+          {%- endfor -%}
+        </ul>
+        {%- if section.blocks.size > 3 -%}
+          <div class="ss2-st-facts__table{% unless two %} ss2-st-facts__table--1{% endunless %}" role="table" aria-label="{{ s.label_title | escape }}">
+            <div class="ss2-st-facts__heads" role="row"><span role="columnheader">{{ s.col_name | escape }}</span><span role="columnheader">{{ s.col_1 | escape }}</span>{% if two %}<span role="columnheader">{{ s.col_2 | escape }}</span>{% endif %}</div>
+            {%- for block in section.blocks offset: 3 -%}
+              <div role="row" {{ block.shopify_attributes }}><span role="rowheader">{{ block.settings.name | escape }}</span><span role="cell">{{ block.settings.value_1 | escape }}</span>{% if two %}<span role="cell">{{ block.settings.value_2 | escape }}</span>{% endif %}</div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+        {%- if s.note != blank -%}<p class="ss2-st-fine ss2-st-facts__note">{{ s.note | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-fx{% if s.image == blank %} ss2-fx--bare{% endif %}">
+    {%- if s.image != blank -%}<div class="ss2-fx__photo ss2-rv">{%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-fx__img', width: 1000 -%}</div>{%- endif -%}
+    <div class="ss2-fx__text ss2-rv" style="--d: 90ms">
+      {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text, flush: true -%}
+      <div class="ss2-label{% unless two %} ss2-label--1{% endunless %}">
+        <h3>{{ s.label_title | escape }}</h3>
+        {%- if s.servings != blank or s.portion_value != blank -%}
+          <div class="ss2-label__meta">{% if s.servings != blank %}<span>{{ s.servings | escape }}</span>{% endif %}{% if s.portion_value != blank %}<div><span>{{ s.portion_label | escape }}</span><span>{{ s.portion_value | escape }}</span></div>{% endif %}</div>
+        {%- endif -%}
+        <div class="ss2-label__serv"><span>{{ s.col_name | escape }}</span><span>{{ s.col_1 | escape }}</span>{% if two %}<span>{{ s.col_2 | escape }}</span>{% endif %}</div>
+        <dl>
+          {%- for block in section.blocks -%}
+            <div {{ block.shopify_attributes }}><dt>{{ block.settings.name | escape }}</dt><dd>{{ block.settings.value_1 | escape }}</dd>{% if two %}<dd>{{ block.settings.value_2 | escape }}</dd>{% endif %}</div>
+          {%- endfor -%}
+        </dl>
+        {%- if s.note != blank -%}<p class="ss2-label__note">{{ s.note | escape }}</p>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

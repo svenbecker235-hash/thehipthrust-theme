@@ -1,0 +1,51 @@
+{% liquid
+  assign script = 'htc.rail.script' | t
+  assign heading = 'htc.rail.heading' | t
+  if section.settings.heading != blank
+    assign heading = section.settings.heading
+  endif
+%}
+<section class="htc-sec" id="neu" aria-labelledby="RailTitle-{{ section.id }}">
+  <div class="shell">
+    <div class="htc-head">
+      <h2 class="htc-display" id="RailTitle-{{ section.id }}"><span class="htc-script">{{ script | escape }}</span> {{ heading | escape }}</h2>
+      <div class="htc-rail__ctl">
+        <button type="button" data-rail-prev aria-label="{{ 'htc.rail.prev' | t }}">←</button>
+        <button type="button" data-rail-next aria-label="{{ 'htc.rail.next' | t }}">→</button>
+      </div>
+    </div>
+    <div class="htc-rail" data-rail tabindex="0" aria-label="{{ heading | escape }}">
+      {%- if section.settings.products.count > 0 -%}
+        {%- for item in section.settings.products -%}
+          <div class="htc-rail__item">{% render 'nachtform-product-card', card_product: item, heading_tag: 'h3' %}</div>
+        {%- endfor -%}
+      {%- else -%}
+        {%- assign rail_collection = section.settings.collection | default: collections.all -%}
+        {%- for item in rail_collection.products limit: 8 -%}
+          <div class="htc-rail__item">{% render 'nachtform-product-card', card_product: item, heading_tag: 'h3' %}</div>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+<script>
+  (function () {
+    var root = document.getElementById('RailTitle-{{ section.id }}').closest('section');
+    var rail = root.querySelector('[data-rail]');
+    function step(d) { rail.scrollBy({ left: d * rail.clientWidth * 0.8, behavior: 'smooth' }); }
+    root.querySelector('[data-rail-prev]').addEventListener('click', function () { step(-1); });
+    root.querySelector('[data-rail-next]').addEventListener('click', function () { step(1); });
+    rail.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  })();
+</script>
+{% schema %}
+{
+  "name": "HTC Produkt-Karussell",
+  "settings": [
+    {"type": "text", "id": "heading", "label": "Überschrift (leer = Standard)"},
+    {"type": "product_list", "id": "products", "label": "Produkte", "limit": 12},
+    {"type": "collection", "id": "collection", "label": "Oder Kollektion"}
+  ],
+  "presets": [{"name": "HTC Produkt-Karussell"}]
+}
+{% endschema %}

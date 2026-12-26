@@ -1,0 +1,88 @@
+{%- comment -%}
+  Delivery timeline and checkout total inside the Section Store cart drawer.
+  The drawer is a custom element with an open shadow root, so the styles travel with the markup.
+  Business days follow the shipping policy: ready in 1–2, Germany 4–10 in total, US 7–12 after that.
+  Other countries show no timeline because the policy names no time for them.
+{%- endcomment -%}
+<template id="HtcCartTimeline">
+  <style>
+    .htc-tl{padding:18px 20px 6px;color:#290A17}
+    .htc-tl ol{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;list-style:none}
+    .htc-tl li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+    .htc-tl li+li::before{content:"";position:absolute;top:21px;right:calc(50% + 22px);width:calc(100% - 44px);height:2px;background:#F0DDC3}
+    .htc-tl li:nth-child(2)::before{background:#CE593B}
+    .htc-tl i{display:grid;place-items:center;width:44px;height:44px;margin-bottom:8px;border-radius:50%;background:#F0DDC3}
+    .htc-tl svg{width:20px;height:20px;fill:none;stroke:#290A17;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .htc-tl b{font-size:13px;font-weight:700;line-height:1.3}
+    .htc-tl span{font-size:12px;line-height:1.4;color:#6E555D}
+  </style>
+  <ol>
+    <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/></svg></i><b data-d="0"></b><span>{{ 'htc.cart_tl.ordered' | t }}</span></li>
+    <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></i><b data-d="1"></b><span>{{ 'htc.cart_tl.shipped' | t }}</span></li>
+    <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></i><b data-d="2"></b><span>{{ 'htc.cart_tl.delivered' | t }}</span></li>
+  </ol>
+</template>
+<script>
+  (() => {
+    const lang = {{ request.locale.iso_code | json }};
+    const days = { DE: [4, 10], US: [8, 14] };
+    const free = ['1-1', '5-1', '10-3', '12-24', '12-25', '12-26', '12-31'];
+    const works = (d) => d.getDay() % 6 !== 0 && !free.includes(`${d.getMonth() + 1}-${d.getDate()}`);
+    const next = (from, count) => {
+      const d = new Date(from);
+      while (count > 0) {
+        d.setDate(d.getDate() + 1);
+        if (works(d)) count -= 1;
+      }
+      return d;
+    };
+    const build = (country) => {
+      const span = days[country];
+      if (!span) return null;
+      const now = new Date();
+      const start = works(now) && now.getHours() < 12 ? now : next(now, 1);
+      const f = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' });
+      const from = next(start, span[0]);
+      const to = next(start, span[1]);
+      const box = document.createElement('div');
+      box.className = 'htc-tl';
+      box.append(document.getElementById('HtcCartTimeline').content.cloneNode(true));
+      const range = f.formatRange ? f.formatRange(from, to) : `${f.format(from)} – ${f.format(to)}`;
+      [f.format(now), f.format(next(start, 2)), range].forEach((text, i) => {
+        box.querySelector(`[data-d="${i}"]`).textContent = text;
+      });
+      return box;
+    };
+    const attach = (cart) => {
+      const root = cart.shadowRoot;
+      const box = build(cart.dataset.countryCode);
+      let queued = false;
+      const sync = () => {
+        queued = false;
+        const filled = Boolean(root.querySelector('.cart-line-item'));
+        const bar = root.querySelector('.cart-reward-bar');
+        if (box && bar) {
+          if (bar.nextElementSibling !== box) bar.after(box);
+          if (box.hidden === filled) box.hidden = !filled;
+        }
+        const label = root.querySelector('.cart-checkout-text');
+        const price = root.querySelector('.cart-subtotal-prices > span:last-child:not(.cart-amount-loading)');
+        const total = price ? price.textContent.trim() : '';
+        if (label && total && label.dataset.total !== total) label.dataset.total = total;
+      };
+      new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(sync);
+      }).observe(root, { childList: true, subtree: true, characterData: true });
+      sync();
+    };
+    const tag = 'section-store--cart-block';
+    const init = () => {
+      const cart = document.querySelector(tag);
+      if (cart) customElements.whenDefined(tag).then(() => cart.shadowRoot && attach(cart));
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+</script>

@@ -1,0 +1,894 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
+  assign variant_picker_title = 'commerce.product.variant' | t
+  assign add_to_cart_label = 'commerce.product.add_to_cart' | t
+  assign sold_out_label = 'commerce.product.sold_out' | t
+  assign form_id = 'ProductForm-' | append: section.id
+  assign model_known = false
+  assign boxy_fit = false
+  assign use_swatch_picker = false
+  assign color_code = ''
+  assign has_size_chart = false
+  assign htc_chart = product.metafields.nachtform.jogger_chart.value | default: product.metafields.nachtform.size_chart.value
+  if htc_chart.sizes.size > 0
+    assign has_size_chart = true
+  endif
+  assign sku_family = current_variant.sku | slice: 0, 7
+  if sku_family == '110U022'
+    assign boxy_fit = true
+  endif
+  assign first_option = product.options.first | downcase
+  if product.options.size == 2 and first_option == 'color' or product.options.size == 2 and first_option == 'farbe'
+    assign model_known = true
+    assign color_code = current_variant.option1 | downcase
+    assign color_values = product.options_with_values.first.values
+    if product.available
+      assign use_swatch_picker = true
+    endif
+  endif
+  assign color_matches = 0
+  if model_known
+    assign current_key = ' in ' | append: color_code
+    for img in product.images
+      assign img_alt = img.alt | downcase
+      if img_alt contains current_key
+        assign color_matches = color_matches | plus: 1
+      endif
+    endfor
+  endif
+  if product.options.size == 1
+    assign variant_picker_title = product.options.first
+  endif
+  assign collection_url = routes.all_products_collection_url
+  if settings.featured_collection != blank
+    assign collection_url = settings.featured_collection.url
+  endif
+  assign visible_count = 0
+  assign loc = request.locale.iso_code
+  assign sp_all = product.metafields.nachtform.specs.value
+  assign sp = sp_all[loc]
+  if sp == blank
+    assign sp = sp_all.de
+  endif
+  assign fit_text = sp.fit
+  assign material_text = sp.material
+  assign gsm_val = sp.gsm
+  assign design_items = sp.design
+  assign care_text = sp.care
+  if fit_text == blank
+    assign design_items = '' | split: ','
+    assign fabric_raw = ''
+    assign li_parts = product.description | split: '<li>'
+    for part in li_parts
+      unless forloop.first
+        assign li_text = part | split: '</li>' | first | strip_html | strip
+        if fit_text == blank
+          assign fit_text = li_text
+        elsif fabric_raw == blank and li_text contains '%'
+          assign fabric_raw = li_text
+        else
+          assign li_arr = li_text | split: '¦'
+          assign design_items = design_items | concat: li_arr
+        endif
+      endunless
+    endfor
+    assign material_text = fabric_raw
+    if fabric_raw contains ' g/m²'
+      assign fab_parts = fabric_raw | split: ' g/m²'
+      assign gsm_val = fab_parts[0] | split: ' ' | last
+      assign rest = fab_parts[1] | strip
+      assign rest_first = rest | slice: 0, 1
+      if rest_first == ','
+        assign rest = rest | remove_first: ',' | strip
+      endif
+      assign material_text = rest
+    endif
+    assign chunks = product.description | split: '<strong>'
+    for chunk in chunks
+      if chunk contains 'Pflege:</strong>' or chunk contains 'Care:</strong>'
+        assign care_text = chunk | split: '</strong>' | last | split: '</p>' | first | strip_html | strip
+      endif
+    endfor
+  endif
+  assign ptype = product.type | downcase
+  assign cat = 'generic'
+  case ptype
+    when 'pump cover'
+      assign cat = 'pump'
+    when 'crop top', 'baby tee'
+      assign cat = 'tee'
+    when 'sweater', 'sweatshirt'
+      assign cat = 'sweat'
+    when 'hoodie'
+      assign cat = 'hoodie'
+    when 'longsleeve', 'langarmshirt'
+      assign cat = 'long'
+  endcase
+  assign fit_down = fit_text | downcase
+  assign fit_level = ''
+  if fit_down contains 'oversized boxy' and fit_down contains 'drop shoulder'
+    assign fit_level = 'signature'
+  endif
+  assign gsm_num = gsm_val | plus: 0
+  assign mat_down = material_text | downcase
+  assign gsm_highlight = false
+  if cat == 'pump' and gsm_num == 280 and fit_level == 'signature' and mat_down contains '100'
+    assign gsm_highlight = true
+  endif
+  assign ship_de = false
+  if localization.country.iso_code == 'DE'
+    assign ship_de = true
+  endif
+  assign ship_cost = section.settings.shipping_cost_de
+  assign ship_threshold = section.settings.free_shipping_threshold | times: 100 | round | money
+  assign ship_us = false
+  if localization.country.iso_code == 'US'
+    assign ship_us = true
+    assign ship_cost = section.settings.shipping_cost_us
+    assign ship_threshold = section.settings.free_shipping_threshold_us | times: 100 | round | money_without_trailing_zeros
+  endif
+-%}
+ 
+{%- liquid
+  assign story_block = nil
+  if loc == 'de'
+    for entry in section.blocks
+      if entry.type == 'club_story' and entry.settings.item.id == product.id
+        assign story_block = entry
+        break
+      endif
+    endfor
+  endif
+-%}
+{% if story_block %}{{ 'htc-club-edit.css' | asset_url | stylesheet_tag }}<script src="{{ 'htc-club-gallery.js' | asset_url }}" defer></script>{% endif %}
+<style>@font-face{font-family:"HTC Condensed";src:url({{ 'barlow-condensed-800.woff2' | asset_url }}) format("woff2");font-weight:800;font-display:swap}</style>
+{{ 'htc-finish.css' | asset_url | stylesheet_tag }}<script src="{{ 'htc-finish.js' | asset_url }}" defer></script>
+{{ 'htc-gallery.css' | asset_url | stylesheet_tag }}<script src="{{ 'htc-gallery.js' | asset_url }}" defer></script>
+<section class="route-page product-page{% if story_block %} club-pdp{% endif %}" data-cut="{{ cat }}" {% if product.tags contains 'Off Duty Collection' %}data-off-duty{% endif %} data-nf-product{% if model_known %} data-nf-model-color="{{ color_code | escape }}"{% endif %} aria-labelledby="ProductTitle-{{ section.id }}">
+  <nav class="nf-crumbs" aria-label="{{ 'commerce.product.breadcrumb' | t | escape }}">
+    <ol>
+      <li><a href="{{ routes.root_url }}">{{ 'general.navigation.home' | t }}</a></li>
+      <li><a href="{{ collection_url }}">{{ 'commerce.product.back_to_collection' | t }}</a></li>
+      <li aria-current="page">{{ product.title | escape }}</li>
+    </ol>
+  </nav>
+  <div class="product-layout">
+    <div class="product-gallery htc-slider{% if section.settings.show_tiles %} htc-has-tiles{% endif %}">
+      {%- if section.settings.show_tiles -%}{%- render 'htc-hero-tiles', product: product, mode: 'tiles' -%}{%- endif -%}
+      {%- assign lead_back = false -%}
+      {%- for im in product.images -%}{%- assign im_alt = im.alt | downcase -%}{%- if im_alt contains 'rückseite' -%}{%- unless im_alt contains 'getragen' or product.tags contains 'Off Duty Collection' -%}{%- assign lead_back = true -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+      <div class="htc-stage" data-htc-stage>
+      <div class="nf-gallery" id="ProductGallery-{{ section.id }}" role="group" aria-label="{{ 'commerce.product.gallery' | t | escape }}">
+        {%- for image in product.images -%}
+          {%- liquid
+            assign size_check = image.alt | downcase
+            if size_check contains 'größentabelle' or size_check contains 'size-' or size_check contains 'size chart'
+              continue
+            endif
+            assign image_alt = image.alt | default: product.title
+            assign normalized_alt = image_alt | downcase
+            if product.tags contains 'Off Duty Collection' and image.width == image.height
+              if image.src contains '3239765880.png' or image.src contains '2029402666.png' or image.src contains '7053670658.png'
+                continue
+              endif
+            endif
+            assign side = ''
+            assign image_color = ''
+            assign kind = ''
+            if normalized_alt contains 'getragen am model' or normalized_alt contains 'worn by model' or normalized_alt contains 'worn on model'
+              assign kind = 'model'
+            endif
+            if model_known
+              assign alt_down = image_alt | downcase
+              for color_value in color_values
+                assign color_down = color_value | downcase
+                assign color_key = ' in ' | append: color_down
+                if alt_down contains color_key
+                  assign image_color = color_down
+                  break
+                endif
+              endfor
+              if normalized_alt contains 'rückseite' or normalized_alt contains 'back side'
+                assign side = 'back'
+              elsif normalized_alt contains 'vorderseite' or normalized_alt contains 'front side'
+                assign side = 'front'
+              endif
+            endif
+            if story_block and model_known and image_color == blank and normalized_alt contains ' in ' and normalized_alt contains ','
+              assign image_color = normalized_alt | split: ' in ' | last | split: ',' | first | strip
+            endif
+            if image.src contains 'ai-page-272' and image_color == blank and color_values.size > 0
+              assign image_color = color_values.first | downcase
+            endif
+            assign is_hidden = false
+            if image_color != blank and image_color != color_code and color_matches > 0
+              assign is_hidden = true
+            endif
+            assign rank = 4
+            if kind == 'model'
+              if normalized_alt contains 'rückansicht' or normalized_alt contains 'back view'
+                if lead_back
+                  assign rank = 1
+                else
+                  assign rank = 2
+                endif
+              elsif normalized_alt contains 'vorderansicht' or normalized_alt contains 'front view'
+                if lead_back
+                  assign rank = 2
+                else
+                  assign rank = 1
+                endif
+              elsif normalized_alt contains 'lifestyle'
+                assign rank = 3
+              endif
+            else
+              if normalized_alt contains 'printdetail' or normalized_alt contains 'detail'
+                assign rank = 5
+              elsif lead_back and normalized_alt contains 'rückseite'
+                assign rank = 6
+              elsif lead_back == false and normalized_alt contains 'vorderseite'
+                assign rank = 6
+              else
+                assign rank = 7
+              endif
+            endif
+            assign image_priority = 'auto'
+            if rank == 1
+              assign image_priority = 'high'
+            endif
+            assign image_loading = 'lazy'
+            unless is_hidden
+              assign visible_count = visible_count | plus: 1
+              if rank <= 2
+                assign image_loading = 'eager'
+              endif
+            endunless
+          -%}
+          <figure class="nf-gallery__item" data-nf-photo="{{ image.id }}" data-nf-side="{{ side }}" data-nf-kind="{{ kind }}" data-nf-rank="{{ rank }}" data-nf-color="{{ image_color | escape }}"{% if is_hidden %} hidden{% endif %}>
+            <div class="packshot packshot--tall">
+              {{ image | image_url: width: 1600 | image_tag: widths: '480, 720, 960, 1200, 1600', sizes: '(max-width: 759px) 100vw, 55vw', alt: image_alt, loading: image_loading, fetchpriority: image_priority }}
+            </div>
+          </figure>
+        {%- else -%}
+          <figure class="nf-gallery__item"><div class="packshot packshot--tall">{{ 'product-1' | placeholder_svg_tag: 'nachtform-product-placeholder' }}</div></figure>
+        {%- endfor -%}
+      </div>
+        <div class="htc-stage__nav">
+          <button type="button" class="htc-stage__btn" data-htc-prev aria-controls="ProductGallery-{{ section.id }}" aria-label="Vorheriges Bild"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button type="button" class="htc-stage__btn" data-htc-next aria-controls="ProductGallery-{{ section.id }}" aria-label="Nächstes Bild"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <p class="nf-gallery__pager" data-nf-pager aria-hidden="true"><span data-nf-pager-i>1</span> / <span data-nf-pager-n></span></p>
+      </div>
+      <div class="htc-thumbs" data-htc-thumbs role="group" aria-label="Produktbilder" hidden></div>
+      {% if story_block %}
+        <button type="button" class="club-more" data-less="{{ section.settings.less | escape }}" data-more="{{ section.settings.more | escape }}" aria-controls="ProductGallery-{{ section.id }}" aria-expanded="false" hidden>{{ section.settings.more | escape }}</button>
+      {% endif %}
+      {%- if section.settings.show_tiles -%}{%- render 'htc-hero-tiles', product: product, mode: 'note' -%}{%- endif -%}
+    </div>
+ 
+    <div class="product-details">
+      {% if story_block %}<p class="club-type">{{ product.title | split: ' – ' | last | escape }} · {{ shop.name | escape }}</p>
+      {% elsif product.type != blank %}<p class="eyebrow">{{ product.type | escape }}</p>{% endif %}
+      {%- assign t_parts = product.title | split: " – " -%}
+      <h1 class="product-title pdp-title" id="ProductTitle-{{ section.id }}">{%- if t_parts.size > 1 -%}{{ t_parts.first | escape }} – <span class="pdp-title__accent">{{ t_parts | slice: 1, 9 | join: " – " | escape }}</span>{%- else -%}{{ product.title | escape }}{%- endif -%}</h1>
+      <p class="product-details__price" aria-live="polite">
+        <span data-nf-price>{{ current_variant.price | money }}</span>
+        <s class="muted" data-nf-compare{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}>
+          {{ current_variant.compare_at_price | money }}
+        </s>
+      </p>
+      {% if story_block %}
+        <p class="club-intro">{{ story_block.settings.intro | escape }}</p>
+        <ul class="club-points" role="list">
+          <li>{{ story_block.settings.point | default: story_block.settings.print_title | escape }}</li>
+          <li>{{ fit_text | split: ',' | first | replace: 'Cropped Länge','Snug Fit mit kurzem Saum' | escape }}{% unless fit_text contains story_block.settings.fit_title %} · {{ story_block.settings.fit_title | escape }}{% endunless %}</li>
+          <li>{% if gsm_num > 0 %}{{ gsm_num }} g/m² · {% endif %}{{ material_text | remove: 'French Terry, ' | split: ',' | first | replace: ' aus kompaktem Siro-Garn', '' | escape }}</li>
+        </ul>
+      {% endif %}
+      {%- if product.available and section.settings.stock_note != blank -%}<p class="pdp-stock"><i aria-hidden="true"></i>{%- assign offd = false -%}{%- if product.tags contains 'Off Duty Collection' -%}{%- assign offd = true -%}{%- endif -%}{%- if ship_us -%}{% if loc == 'de' %}Auf Lager · Lieferung in die USA in 7–12 Werktagen{% else %}In stock · delivery to the US in 7–12 business days{% endif %}{%- elsif ship_de -%}{% if loc == 'de' %}Auf Lager · Lieferung in DE in {% if offd %}8–12{% else %}4–10{% endif %} Werktagen{% else %}In stock · delivery to Germany in {% if offd %}8–12{% else %}4–10{% endif %} business days{% endif %}{%- else -%}{% if loc == 'de' %}Auf Lager{% else %}In stock{% endif %}{%- endif -%}</p>{%- endif -%}
+      {%- form 'product', product, id: form_id -%}
+        {{ form.errors | default_errors }}
+        {%- if product.has_only_default_variant -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+        {%- elsif product.options.size == 1 and product.variants.size <= 12 -%}
+          <fieldset class="size-fieldset">
+            <legend>{{ variant_picker_title | escape }}</legend>
+            <div class="nf-sizes">
+              {%- for variant in product.variants -%}
+                <label class="nf-pill">
+                  <input type="radio" name="id" value="{{ variant.id }}" required
+                    data-nf-variant data-price="{{ variant.price | money | strip_html | escape }}"
+                    data-compare="{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | strip_html | escape }}{% endif %}"
+                    data-image="{{ variant.image.id }}" data-color="{{ variant.option1 | downcase | escape }}" data-min="{{ variant.quantity_rule.min | default: 1 }}"
+                    {% if variant.id == current_variant.id and variant.available %}checked{% endif %}
+                    {% unless variant.available %}disabled aria-label="{{ 'commerce.product.unavailable_variant' | t: variant: variant.title | escape }}"{% endunless %}>
+                  <span>{{ variant.title | escape }}</span>
+                </label>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- else -%}
+          {%- if use_swatch_picker -%}
+            <div class="nachtform-picker" data-nf-picker hidden>
+              {%- for option in product.options_with_values -%}
+                {%- assign option_position = forloop.index -%}
+                <fieldset class="size-fieldset" data-nf-option-group="{{ option_position }}">
+                  <legend>{% if option_position == 1 %}{{ 'commerce.product.color' | t }} <b data-nf-color-label>{{ current_variant.option1 | escape }}</b>{% else %}<span class="nf-legend__row"><span>{{ 'commerce.size_chart.size' | t }} <b data-size-label>{{ current_variant.option2 | escape }}</b></span>{% if has_size_chart %}<a class="nf-size-link" href="#SizeDialog-{{ section.id }}" data-nf-open-size aria-haspopup="dialog">{{ 'commerce.product.find_size' | t }}</a>{% endif %}</span>{% endif %}</legend>
+                  {% if option_position == 2 %}
+                    <select class="club-select" data-club-size hidden aria-label="{{ 'commerce.size_chart.size' | t | escape }}">
+                      {% assign ordered_sizes = 'XXS,XS,S,M,L,XL,2XL,XXL,3XL,XXXL,4XL,5XL' | split: ',' %}
+                      {% for size in ordered_sizes %}{% for val in option.values %}
+                        {% assign key = val.name | default: val %}
+                        {% if key == size %}<option value="{{ key | escape }}"{% if current_variant.option2 == size %} selected{% endif %}>{{ key | escape }}</option>{% endif %}
+                      {% endfor %}{% endfor %}
+                    </select>
+                  {% endif %}
+                  <div class="{% if option_position == 1 %}club-colors{% else %}nf-sizes{% endif %}">
+                    {%- for value in option.values -%}
+                      {%- assign option_label = value.name | default: value -%}
+                      {%- if option_position == 1 -%}
+                        <label class="club-color">
+                          <input type="radio" name="nf-option-{{ section.id }}-{{ option_position }}" value="{{ option_label | escape }}" data-nf-option>
+                          <span><i style="background:{% render 'htc-color-hex', name: option_label %}" aria-hidden="true"></i>{{ option_label | escape }}</span>
+                        </label>
+                      {%- else -%}
+                        {%- liquid
+                          assign size_rank = 99
+                          assign size_up = option_label | upcase
+                          assign size_order = "XXS,XS,S,M,L,XL,2XL,XXL,3XL,XXXL,4XL,5XL" | split: ","
+                          for s in size_order
+                            if s == size_up
+                              assign size_rank = forloop.index
+                              break
+                            endif
+                          endfor
+                        -%}
+                        <label class="nf-pill" style="order: {{ size_rank }}">
+                          <input type="radio" name="nf-option-{{ section.id }}-{{ option_position }}" value="{{ option_label | escape }}" data-nf-option>
+                          <span>{{ option_label | escape }}</span>
+                        </label>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          <div class="size-fieldset" data-nf-variant-fallback>
+            <label for="ProductVariants-{{ section.id }}">{{ variant_picker_title | escape }}</label>
+            <select class="nachtform-select" id="ProductVariants-{{ section.id }}" name="id" data-nf-variant required>
+              {%- unless current_variant.available -%}
+                <option value="" selected disabled>{{ 'commerce.product.choose_variant' | t }}</option>
+              {%- endunless -%}
+              {%- for variant in product.variants -%}
+                <option value="{{ variant.id }}"
+                  data-option1="{{ variant.option1 | escape }}" data-option2="{{ variant.option2 | escape }}"
+                  data-price="{{ variant.price | money | strip_html | escape }}"
+                  data-compare="{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | strip_html | escape }}{% endif %}"
+                  data-image="{{ variant.image.id }}" data-color="{{ variant.option1 | downcase | escape }}" data-min="{{ variant.quantity_rule.min | default: 1 }}"
+                  {% if variant.id == current_variant.id and variant.available %}selected{% endif %}
+                  {% unless variant.available %}disabled{% endunless %}>
+                  {%- if variant.available -%}
+                    {{ variant.title | escape }} · {{ variant.price | money | strip_html }}
+                  {%- else -%}
+                    {{ 'commerce.product.unavailable_variant' | t: variant: variant.title | escape }}
+                  {%- endif -%}
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        {%- endif -%}
+ 
+        {% unless story_block %}        <div class="nf-fithint">
+          {%- if fit_text != blank -%}
+            <p class="nf-fithint__text"><strong>{{ 'commerce.product.fit' | t }}:</strong> {{ fit_text | escape }}. {% assign fit_hint_key = 'commerce.fit.hint_' | append: cat %}{{ fit_hint_key | t }}</p>
+          {%- endif -%}
+          {%- if has_size_chart and use_swatch_picker == false -%}
+            <a class="nf-size-link" href="#SizeDialog-{{ section.id }}" data-nf-open-size aria-haspopup="dialog">{{ 'commerce.product.find_size' | t }}</a>
+          {%- endif -%}
+        </div>
+        {% endunless %}
+        {% if use_swatch_picker and section.settings.trio_enabled %}{% render 'htc-trio', product: product, current_variant: current_variant %}{% endif %}
+        {% if shop.shipping_policy.body != blank %}<p class="club-delivery"><a href="{{ shop.shipping_policy.url }}">{{ 'commerce.product.shipping_costs' | t }}</a>{% if ship_de %} · {{ ship_cost }} · {% if loc == 'de' %}gratis ab{% else %}free from{% endif %} {{ ship_threshold }} (DE){% elsif ship_us %} · {{ ship_cost }} · free over {{ ship_threshold }} (US){% endif %}</p>{% endif %}
+        {%- if product.available -%}
+          <input type="hidden" name="quantity" value="{{ current_variant.quantity_rule.min | default: 1 }}" data-nf-quantity>
+        {%- endif -%}
+        <button class="button button--primary nf-atc" type="submit" name="add" data-nf-add data-add-label="{{ add_to_cart_label | escape }}" {% unless current_variant.available %}disabled{% endunless %}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 7h14l2 14H3L5 7Z M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+          <span data-nf-add-label>{% if current_variant.available %}{{ add_to_cart_label }}{% else %}{{ sold_out_label }}{% endif %}</span>
+        </button>
+        {% render 'htc-paynote', text: section.settings.pay_note %}
+      {%- endform -%}
+
+      {%- comment -%} App-Blöcke (z. B. Section Store Conversion Blocks), im Theme-Editor unter „Block hinzufügen > Apps“. {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == '@app' -%}
+          <div class="nf-app-block" {{ block.shopify_attributes }}>{% render block %}</div>
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- render "htc-pdp-tiles", blocks: section.blocks -%}
+      <div class="nf-ship" data-nf-ship>
+        <ul class="nf-ship__list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l3 3.5V16h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+            <span>{% if ship_de and product.tags contains 'Off Duty Collection' %}{% if request.locale.iso_code == 'de' %}Lieferung nach Deutschland in 8–12 Werktagen.{% else %}Delivery to Germany in 8–12 business days.{% endif %}{% elsif ship_de %}{{ 'commerce.product.delivery_de' | t }}{% elsif ship_us %}{{ 'commerce.product.delivery_us' | t }}{% else %}{{ 'commerce.product.delivery_abroad' | t }}{% endif %}</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 8h18v12H3zM3 8l2-4h14l2 4M12 8v12"/></svg>
+            <span>{% if ship_de %}{{ 'commerce.product.shipping_de' | t: cost: ship_cost, threshold: ship_threshold }}{% elsif ship_us %}{{ 'commerce.product.shipping_us' | t: cost: ship_cost, threshold: ship_threshold }}{% else %}{{ 'commerce.product.shipping_abroad' | t }}{% endif %}</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/></svg>
+            <span>{% if ship_us %}{{ 'commerce.product.returns_line_us' | t }}{% else %}{{ 'commerce.product.returns_line' | t }}{% endif %}</span>
+          </li>
+        </ul>
+        <details class="nf-shipinfo">
+          <summary>{{ 'commerce.product.shipinfo_title' | t }}</summary>
+          <div class="nf-shipinfo__body">
+            {% unless ship_de and product.tags contains 'Off Duty Collection' %}<p>{{ 'commerce.product.production_note' | t }}</p>{% endunless %}
+            {%- if shop.shipping_policy.body != blank or shop.refund_policy.body != blank -%}
+              <p class="nf-ship__links">
+                {%- if shop.shipping_policy.body != blank -%}<a href="{{ shop.shipping_policy.url }}">{{ shop.shipping_policy.title | escape }}</a>{%- endif -%}
+                {%- if shop.refund_policy.body != blank -%}<a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a>{%- endif -%}
+              </p>
+            {%- endif -%}
+          </div>
+        </details>
+      </div>
+
+      {%- if ship_de and cart.currency.iso_code == 'EUR' and product.available -%}
+        {%- if cat == 'tee' or cat == 'pump' -%}
+          {%- comment -%} 3-Pieces-Block ersetzt durch Section-Store-Bundle {%- endcomment -%}
+        {%- elsif product.tags contains 'Off Duty Collection' -%}
+          {% render 'htc-off-duty', product: product %}
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- if product.available -%}
+        <div class="nf-sticky" data-nf-sticky>
+          <div class="nf-sticky__info">
+            <p class="nf-sticky__title">{{ product.title | escape }}</p>
+            <p class="nf-sticky__price" data-nf-price-sticky>{{ current_variant.price | money }}</p>
+          </div>
+          <button class="button button--primary" type="submit" form="{{ form_id }}">{{ add_to_cart_label }}</button>
+        </div>
+      {%- endif -%}
+ 
+      {%- if story_block -%}<div class="nf-accordion"><details><summary>{{ 'commerce.product.spec_heading' | t }}</summary>{%- endif -%}
+      {%- assign desc_main = product.description | split: '<ul' | first | split: '<p><strong>' | first -%}
+      {%- if desc_main != blank -%}
+        <div class="nf-desc">{{ desc_main }}</div>
+      {%- endif -%}
+
+      {%- if gsm_highlight and story_block == nil -%}
+        <ul class="nf-highlight" aria-label="{{ 'commerce.spec.heading' | t | escape }}">
+          <li>{{ 'commerce.spec.gsm_cotton' | t: gsm: gsm_num }}</li>
+          <li>{{ 'commerce.spec.signature_fit' | t }}</li>
+          <li>{{ 'commerce.spec.cotton_100' | t }}</li>
+          <li>{{ 'commerce.spec.drop_shoulders' | t }}</li>
+        </ul>
+      {%- endif -%}
+
+      {%- render 'htc-specs', section_id: section.id, material_text: material_text, gsm_num: gsm_num, fit_text: fit_text, design_items: design_items, care_text: care_text, chart: htc_chart -%}
+      {% if story_block %}</details></div>{% endif %}
+      {%- render 'nf-size-chart', product: product, section_id: section.id, fit_text: fit_text, cat: cat, fit_level: fit_level -%}
+
+      {%- if care_text != blank -%}
+        <div class="nf-accordion">
+          <details>
+            <summary>{{ 'commerce.spec.care_title' | t }}</summary>
+            <div class="nf-accordion__body"><p>{{ care_text | escape }}</p></div>
+          </details>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+  {% if story_block %}{% render 'htc-club-story', product: product, story_block: story_block, section: section, chart: htc_chart, care: care_text, material: material_text, gsm: gsm_num, fit: fit_text, current: current_variant %}{% endif %}
+</section>
+ 
+{% stylesheet %}
+  .nachtform-product-placeholder { width: 100%; height: 100%; fill: #b8adb5; }
+  .nachtform-select { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 8px; border: 1px solid var(--night-line); background: var(--iron); color: inherit; font: inherit; }
+  .product-details form > .button:disabled { opacity: .62; cursor: not-allowed; }
+  .nf-swatch__img:not(:has(img)) { background: var(--nf-swatch); }
+{% endstylesheet %}
+ 
+{% javascript %}
+  function nachtformShowColor(product, code) {
+    const photos = [...product.querySelectorAll('[data-nf-photo]')];
+    const hasMatch = photos.some((photo) => photo.dataset.nfColor === code);
+    photos.forEach((photo) => {
+      photo.hidden = hasMatch && Boolean(photo.dataset.nfColor) && photo.dataset.nfColor !== code;
+    });
+  }
+ 
+  function nachtformLeadPhoto(product, photoId) {
+    product.querySelectorAll('[data-nf-photo]').forEach((photo) => {
+      photo.classList.toggle('is-lead', photo.dataset.nfPhoto === photoId);
+    });
+  }
+ 
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-nf-open-size]');
+    if (!link) return;
+    const dialog = document.getElementById(link.getAttribute('href').slice(1));
+    if (dialog && typeof dialog.showModal === 'function') {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  });
+ 
+  function initializeNachtformPicker(picker) {
+    if (picker.dataset.nfReady) return;
+    const form = picker.closest('form');
+    const select = form.querySelector('select[data-nf-variant]');
+    const variants = [...select.options].filter((variant) => variant.value && !variant.disabled);
+    if (!variants.length) return;
+    picker.dataset.nfReady = 'true';
+ 
+    const colors = [...picker.querySelectorAll('[data-nf-option-group="1"] input')];
+    const sizes = [...picker.querySelectorAll('[data-nf-option-group="2"] input')];
+ 
+    function selectVariant(variant) {
+      colors.forEach((radio) => {
+        radio.disabled = !variants.some((option) => option.dataset.option1 === radio.value);
+        radio.checked = radio.value === variant.dataset.option1;
+      });
+      sizes.forEach((radio) => {
+        radio.disabled = !variants.some((option) => option.dataset.option1 === variant.dataset.option1 && option.dataset.option2 === radio.value);
+        radio.checked = radio.value === variant.dataset.option2;
+      });
+      if (select.value !== variant.value) {
+        select.value = variant.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+ 
+    picker.addEventListener('change', (event) => {
+      const radio = event.target.closest('[data-nf-option]');
+      if (!radio) return;
+      const color = colors.find((option) => option.checked)?.value;
+      const size = sizes.find((option) => option.checked)?.value;
+      const byColor = variants.filter((variant) => variant.dataset.option1 === color);
+      const matched = byColor.find((variant) => variant.dataset.option2 === size) || byColor[0];
+      if (matched) selectVariant(matched);
+    });
+ 
+    selectVariant(variants.find((variant) => variant.value === select.value) || variants[0]);
+    select.closest('[data-nf-variant-fallback]').hidden = true;
+    picker.hidden = false;
+  }
+ 
+  function loadNachtformPickers(root) {
+    root.querySelectorAll('[data-nf-picker]').forEach(initializeNachtformPicker);
+  }
+ 
+  document.addEventListener('change', (event) => {
+    const control = event.target.closest('[data-nf-variant]');
+    if (!control) return;
+    const variant = control instanceof HTMLSelectElement ? control.selectedOptions[0] : control;
+    if (!variant?.value || variant.disabled) return;
+    const product = control.closest('[data-nf-product]');
+    product.querySelector('[data-nf-price]').textContent = variant.dataset.price;
+    product.querySelectorAll('[data-nf-price-sticky]').forEach((el) => { el.textContent = variant.dataset.price; });
+ 
+    const compare = product.querySelector('[data-nf-compare]');
+    compare.textContent = variant.dataset.compare;
+    compare.hidden = !variant.dataset.compare;
+    const add = product.querySelector('[data-nf-add]');
+    add.disabled = false;
+    add.querySelector('[data-nf-add-label]').textContent = add.dataset.addLabel;
+ 
+    const colorLabel = product.querySelector('[data-nf-color-label]');
+    if (colorLabel && variant.dataset.option1) colorLabel.textContent = variant.dataset.option1;
+ 
+    const quantity = product.querySelector('[data-nf-quantity]');
+    if (quantity) quantity.value = variant.dataset.min || '1';
+ 
+    if (product.hasAttribute('data-nf-model-color')) {
+      product.dataset.nfModelColor = variant.dataset.color;
+      nachtformShowColor(product, variant.dataset.color);
+    } else if (variant.dataset.image) {
+      nachtformLeadPhoto(product, variant.dataset.image);
+    }
+  });
+ 
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => loadNachtformPickers(document), { once: true });
+  } else {
+    loadNachtformPickers(document);
+  }
+  document.addEventListener('shopify:section:load', (event) => loadNachtformPickers(event.target));
+
+  document.addEventListener('click', (event) => {
+    const dialog = event.target.closest('dialog.nf-sizedialog');
+    if (event.target.closest('[data-nf-close-size]') && dialog) { dialog.close(); return; }
+    if (event.target instanceof HTMLDialogElement && event.target.classList.contains('nf-sizedialog')) event.target.close();
+  });
+
+  function initializeNachtformSticky(root) {
+    root.querySelectorAll('[data-nf-sticky]').forEach((bar) => {
+      if (bar.dataset.nfReady) return;
+      const main = bar.closest('[data-nf-product]')?.querySelector('.nf-atc');
+      if (!main || !('IntersectionObserver' in window)) return;
+      bar.dataset.nfReady = 'true';
+      let mainVisible = true;
+      const update = () => bar.classList.toggle('is-visible', !mainVisible && main.getBoundingClientRect().bottom < 0);
+      new IntersectionObserver((entries) => { mainVisible = entries[0].isIntersecting; update(); }).observe(main);
+      window.addEventListener('scroll', update, { passive: true });
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initializeNachtformSticky(document), { once: true });
+  } else {
+    initializeNachtformSticky(document);
+  }
+
+  function initializeNachtformPager(root) {
+    root.querySelectorAll('[data-nf-pager]').forEach((pager) => {
+      if (pager.dataset.nfReady) return;
+      const gallery = pager.parentElement.querySelector('.nf-gallery');
+      if (!gallery) return;
+      pager.dataset.nfReady = 'true';
+      const iEl = pager.querySelector('[data-nf-pager-i]');
+      const nEl = pager.querySelector('[data-nf-pager-n]');
+      const items = () => [...gallery.querySelectorAll('.nf-gallery__item')].filter((item) => !item.hidden);
+      const update = () => {
+        const list = items();
+        nEl.textContent = String(list.length);
+        const first = list[0];
+        const step = first ? first.getBoundingClientRect().width + 2 : 1;
+        const idx = Math.min(list.length, Math.max(1, Math.round(gallery.scrollLeft / step) + 1));
+        iEl.textContent = String(idx);
+      };
+      gallery.addEventListener('scroll', update, { passive: true });
+      new MutationObserver(() => { gallery.scrollLeft = 0; update(); }).observe(gallery, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
+      window.addEventListener('resize', update);
+      update();
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initializeNachtformPager(document), { once: true });
+  } else {
+    initializeNachtformPager(document);
+  }
+{% endjavascript %}
+ 
+{% schema %}
+{
+  "name": "HTC Produktseite",
+  "tag": "div",
+  "settings": [
+    {"type": "text", "id": "stock_note", "label": "Verfügbarkeitszeile (grüner Punkt)", "info": "Leer lassen zum Ausblenden.", "default": "Auf Lager · Lieferung in DE in 4–10 Werktagen"},
+    {"type": "text", "id": "pay_note", "label": "Zahlungshinweis unter dem Warenkorb-Button", "info": "Logos erscheinen nur, wenn PayPal bzw. Klarna aktiv sind. Leer lassen zum Ausblenden.", "default": "Bezahle bequem mit PayPal oder Klarna"},
+    {"type": "checkbox", "id": "show_tiles", "label": "Vorteils-Kacheln neben der Galerie", "info": "Drei Kacheln links neben den Bildern und ein Hinweis darunter. Texte aus dem Metafeld „Produktseite: Story“ oder den Produktspezifikationen.", "default": true},
+    {
+      "type":"checkbox","id":"trio_enabled","label":"Club Bundle anzeigen","default":true
+    },
+    {
+      "type": "text",
+      "id": "shipping_link_label",
+      "label": "Linktext zu den Versandkosten",
+      "default": "Versandkosten"
+    },
+    {
+      "type": "text",
+      "id": "shipping_cost_de",
+      "label": "Versandkosten Deutschland",
+      "default": "3,99 €"
+    },
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Gratisversand ab (€, Deutschland)",
+      "default": 60
+    },
+    {"type": "text", "id": "shipping_cost_us", "label": "Versandkosten USA", "default": "$4.96"},
+    {"type": "number", "id": "free_shipping_threshold_us", "label": "Gratisversand ab ($, USA)", "default": 100},
+    {
+      "type": "checkbox",
+      "id": "set_discounts_live",
+      "label": "Beide Set-Rabatte aktiv",
+      "info": "Erst nach Prüfung beider automatischer Rabatte und der DE-Versandtarife aktivieren.",
+      "default": false
+    },
+    {
+      "id": "detail",
+      "type": "text",
+      "label": "Titel der Details",
+      "default": "Im Detail"
+    },
+    {
+      "id": "benefits",
+      "type": "text",
+      "label": "Label der Details",
+      "default": "Key Benefits"
+    },
+    {
+      "id": "back",
+      "type": "text",
+      "label": "Link zur Auswahl",
+      "default": "Farbe & Größe wählen"
+    },
+    {
+      "id": "more",
+      "type": "text",
+      "label": "Galerie öffnen",
+      "default": "Alle Bilder ansehen"
+    },
+    {
+      "id": "less",
+      "type": "text",
+      "label": "Galerie schließen",
+      "default": "Weniger Bilder"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "benefit",
+      "name": "Vorteil",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Symbol",
+          "default": "truck",
+          "options": [
+            {
+              "value": "truck",
+              "label": "Versand"
+            },
+            {
+              "value": "print",
+              "label": "Druck"
+            },
+            {
+              "value": "return",
+              "label": "Rückgabe"
+            },
+            {
+              "value": "lock",
+              "label": "Sicherheit"
+            },
+            {
+              "value": "star",
+              "label": "Stern"
+            }
+          ]
+        },
+        {"type": "text", "id": "title", "label": "Titel", "default": "Versand"},
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Gratisversand ab 60 € in Deutschland"
+        }
+      ]
+    },
+    {
+      "type": "club_story",
+      "name": "Produktstory",
+      "settings": [
+{"type":"text","id":"point","label":"Design auf einen Blick"},
+{"type":"image_picker","id":"outing","label":"Alltagsfoto"},
+{"type":"select","id":"panel","label":"Bildausschnitt","default":"full","options":[{"value":"full","label":"Ganz"},{"value":"tl","label":"Oben links"},{"value":"tr","label":"Oben rechts"},{"value":"bl","label":"Unten links"},{"value":"br","label":"Unten rechts"}]},
+{"type":"text","id":"occasion","label":"Anlass"},
+{"type":"textarea","id":"outfit","label":"Styling-Tipp"},
+{"type":"image_picker","id":"flat","label":"Pflegebild"},
+{"type":"image_picker","id":"slide_one","label":"Linkes Karussellfoto"},
+{"type":"image_picker","id":"slide_three","label":"Rechtes Karussellfoto"},
+        {
+          "type": "product",
+          "id": "item",
+          "label": "Produkt"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Motiv"
+        },
+        {
+          "type": "text",
+          "id": "intro",
+          "label": "Kurztext am Preis"
+        },
+        {
+          "type": "text",
+          "id": "print_title",
+          "label": "Druck"
+        },
+        {
+          "type": "text",
+          "id": "print_text",
+          "label": "Beschreibung des Drucks"
+        },
+        {
+          "type": "image_picker",
+          "id": "print_image",
+          "label": "Originalmotiv"
+        },
+        {
+          "type": "text",
+          "id": "fit_title",
+          "label": "Schnitt"
+        },
+        {
+          "type": "text",
+          "id": "fit_text",
+          "label": "Beschreibung des Schnitts"
+        },
+        {
+          "type": "image_picker",
+          "id": "cut_image",
+          "label": "Schnitt am Model"
+        },
+        {
+          "type": "text",
+          "id": "fabric_title",
+          "label": "Stoff oder Länge"
+        },
+        {
+          "type": "text",
+          "id": "fabric_text",
+          "label": "Beschreibung von Stoff oder Länge"
+        },
+        {
+          "type": "image_picker",
+          "id": "fabric_image",
+          "label": "Fall und Länge"
+        },
+        {
+          "type": "image_picker",
+          "id": "scene",
+          "label": "Kampagnenfoto"
+        },
+        {
+          "type": "text",
+          "id": "pictured",
+          "label": "Gezeigte Farbe"
+        },
+        {
+          "type": "text",
+          "id": "headline",
+          "label": "Überschrift der Story"
+        },
+        {
+          "type": "textarea",
+          "id": "story",
+          "label": "Produktgeschichte"
+        },
+        {
+          "type": "color",
+          "id": "tint",
+          "label": "Hintergrund der Story"
+        },
+        {
+          "type": "select",
+          "id": "motif_size",
+          "label": "Bildausschnitt Druck",
+          "default": "regular",
+          "options": [
+            {
+              "value": "regular",
+              "label": "Standard"
+            },
+            {
+              "value": "large",
+              "label": "Großes Motiv"
+            },
+            {
+              "value": "low",
+              "label": "Unterhalb der Kapuze"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

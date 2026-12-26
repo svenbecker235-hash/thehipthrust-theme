@@ -1,0 +1,45 @@
+{%- liquid
+  assign img = section.settings.image
+  assign img_m = section.settings.image_mobile | default: img
+  assign heading = 'htc.lux.hero_heading' | t
+  if section.settings.heading != blank
+    assign heading = section.settings.heading
+  endif
+  assign text = 'htc.lux.hero_text' | t
+  if section.settings.text != blank
+    assign text = section.settings.text
+  endif
+  assign cta = 'htc.lux.hero_cta' | t
+  if section.settings.button != blank
+    assign cta = section.settings.button
+  endif
+-%}
+<section class="lux-hero" aria-labelledby="LuxHero-{{ section.id }}">
+  {%- if img != blank -%}
+    <picture>
+      <source media="(max-width: 759px)" srcset="{{ img_m | image_url: width: 750 }} 750w, {{ img_m | image_url: width: 1100 }} 1100w, {{ img_m | image_url: width: 1376 }} 1376w" sizes="100vw">
+      {{ img | image_url: width: 2448 | image_tag: widths: '1000, 1400, 1800, 2448', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: img.alt }}
+    </picture>
+  {%- else -%}
+    {{ 'lifestyle-1' | placeholder_svg_tag: 'lux-split__img' }}
+  {%- endif -%}
+  <div class="lux-hero__copy">
+    <h1 class="lux-hero__title" id="LuxHero-{{ section.id }}">{{ heading | escape | newline_to_br }}</h1>
+    <p class="lux-hero__text">{{ text | escape }}</p>
+    <a class="button button--primary" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ cta | escape }}</a>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Hero (ruhig)",
+  "settings": [
+    {"type": "image_picker", "id": "image", "label": "Bild Desktop"},
+    {"type": "image_picker", "id": "image_mobile", "label": "Bild Handy"},
+    {"type": "textarea", "id": "heading", "label": "Überschrift", "info": "Leer lassen für den übersetzten Standardtext."},
+    {"type": "textarea", "id": "text", "label": "Text"},
+    {"type": "text", "id": "button", "label": "Knopf"},
+    {"type": "url", "id": "link", "label": "Link"}
+  ],
+  "presets": [{"name": "Hero (ruhig)"}]
+}
+{% endschema %}

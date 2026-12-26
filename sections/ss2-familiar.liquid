@@ -1,0 +1,87 @@
+{% schema %}
+{
+  "name": "AI sound familiar",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "header", "content": "The answer"},
+    {"type": "image_picker", "id": "cutout", "label": "Product cut-out", "info": "A photo of the product with no background."},
+    {"type": "text", "id": "cutout_alt", "label": "What the cut-out shows"},
+    {"type": "text", "id": "reply_title", "label": "Answer, in bold"},
+    {"type": "text", "id": "reply_text", "label": "Answer"},
+    {"type": "header", "content": "Studio layout"},
+    {"type": "image_picker", "id": "studio_image", "label": "Photo", "info": "A photo of the product in use. It fills half of the section."},
+    {"type": "text", "id": "studio_image_alt", "label": "What the photo shows"},
+    {"type": "text", "id": "auto_said_text", "label": "A buyer's words on the photo", "info": "Set by the page: the buy box's first buyer quote."},
+    {"type": "text", "id": "auto_said_name", "label": "The buyer's name", "info": "Set by the page."},
+    {"type": "select", "id": "auto_side", "label": "Photo side", "info": "Set by the page. When two sections with a photo beside their words meet, the photos take turns.", "default": "own", "options": [{"value": "own", "label": "Its own"}, {"value": "left", "label": "Left"}, {"value": "right", "label": "Right"}]},
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false}
+  ],
+  "blocks": [
+    {"type": "line", "name": "Line", "settings": [
+      {"type": "text", "id": "text", "label": "What the buyer says", "default": "Something buyers say"}
+    ] }
+  ],
+  "max_blocks": 5,
+  "presets": [{"name": "AI sound familiar", "blocks": [{"type": "line"}, {"type": "line"}, {"type": "line"}]}],
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} AI Pages v2. Sound familiar: the problem in the buyer's own words, then the answer as one white row. {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <div class="ss2-st-split ss2-st-heard ss2-st-side--{{ s.auto_side | default: 'own' }} ss2-st-split--flip{% if s.studio_image == blank %} ss2-st-split--solo{% endif %}" data-ss2-st-scene>
+      {%- if s.studio_image != blank -%}
+        <figure class="ss2-st-split__media ss2-st-veil ss2-rv">
+          {%- render 'ss2-image', image: s.studio_image, alt: s.studio_image_alt, class: 'ss2-st-shot', width: 1200 -%}
+          {%- if s.auto_said_text != blank -%}
+            <figcaption class="ss2-st-said ss2-st-glass"><p>“{{ s.auto_said_text | escape }}”</p>{% if s.auto_said_name != blank %}<small>{{ s.auto_said_name | escape }}</small>{% endif %}</figcaption>
+          {%- endif -%}
+        </figure>
+      {%- endif -%}
+      <div class="ss2-st-split__text ss2-rv">
+        {%- render 'ss2-st-head', kicker: s.kicker, heading: s.heading, text: s.text -%}
+        {%- if section.blocks.size > 0 -%}
+          <ul class="ss2-st-voices">
+            {%- for block in section.blocks -%}<li style="--at: {{ forloop.index0 }}" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>{%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {%- if s.reply_title != blank or s.reply_text != blank -%}
+          <p class="ss2-st-answer" style="--at: {{ section.blocks.size }}">{% if s.reply_title != blank %}<strong>{{ s.reply_title | escape }}</strong>{% endif %}{% if s.reply_text != blank %}<span>{{ s.reply_text | escape }}</span>{% endif %}</p>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap ss2-fam">
+    {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text, reveal: true -%}
+    <div class="ss2-rv" style="--d: 90ms">
+      <ul class="ss2-lines">
+        {%- for block in section.blocks -%}<li {{ block.shopify_attributes }}>“{{ block.settings.text | escape }}”</li>{%- endfor -%}
+      </ul>
+      {%- if s.reply_title != blank or s.reply_text != blank -%}
+        <div class="ss2-reply{% if s.cutout == blank %} ss2-reply--bare{% endif %}">
+          {%- if s.cutout != blank -%}{%- render 'ss2-image', image: s.cutout, alt: s.cutout_alt, class: 'ss2-reply__img', width: 200, sizes: '64px' -%}{%- endif -%}
+          <p>{% if s.reply_title != blank %}<b>{{ s.reply_title | escape }}</b> {% endif %}{{ s.reply_text | escape }}</p>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

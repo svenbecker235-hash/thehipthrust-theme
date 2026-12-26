@@ -1,0 +1,251 @@
+{%- comment -%}
+  AI Pages v2. The look of the page: colours, lettering and corner shapes.
+  It draws nothing you can see. It sets the tokens every ss2 section reads, holds the
+  brand gradient the icons are drawn with (in the icons' own 24 by 24 frame, so a straight line still takes it), and loads their one stylesheet and script. A listicle or an advertorial loads one more of each.
+  So does a page in a kit of its own: its stylesheet and script are named after the kit (ss2-glaze.css, ss2-glaze.js; ss2-aura, ss2-grove).
+  So does a Default page that wears the studio look (ss2-studio.css, ss2-studio.js). No other page loads those two.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- comment -%}
+  The page's kit. A Glaze page published before the look named its kit says so with "glaze".
+  The merchant picks it from a list, so it can't be cleared or mistyped. Only the kits listed here load files.
+{%- endcomment -%}
+{%- assign kits = 'glaze,aura,grove' | split: ',' -%}
+{%- assign active_kit = s.kit | default: '' | strip | downcase -%}
+{%- if active_kit == '' and s.glaze -%}{%- assign active_kit = 'glaze' -%}{%- endif -%}
+{%- unless kits contains active_kit -%}{%- assign active_kit = '' -%}{%- endunless -%}
+{%- comment -%} A shadow is typed as CSS. It can't close the rule it sits in. An output tag can't hold a closing brace, so it is cleaned here. {%- endcomment -%}
+{%- assign shadow_hard = s.shadow_hard | strip_html | remove: ';' | remove: '{' | remove: '}' | strip -%}
+{%- comment -%}
+  The page is as wide as the theme's own pages, so it lines up with the store's header and footer.
+  Dawn and its family keep a width in pixels with 50px of padding each side. Horizon and its family
+  keep narrow, normal or wide. Any other theme gets about 1200px.
+  A store built from sections that carry a width of their own sets its width here instead.
+{%- endcomment -%}
+{%- assign theme_width = settings.page_width -%}
+{%- assign theme_px = theme_width | plus: 0 -%}
+{%- case theme_width -%}
+  {%- when 'narrow' -%}{%- assign page_width = '90rem' -%}
+  {%- when 'normal' -%}{%- assign page_width = '120rem' -%}
+  {%- when 'wide' -%}{%- assign page_width = '150rem' -%}
+  {%- else -%}
+    {%- if theme_px > 0 -%}{%- assign page_width = theme_px | minus: 100 | append: 'px' -%}{%- else -%}{%- assign page_width = '1152px' -%}{%- endif -%}
+{%- endcase -%}
+{%- comment -%}
+  A studio page sets a heavy heading in semibold: bold at these sizes shouts. It asks the face for its 600 cut.
+  A face with no such cut keeps its own weight, so the browser never fakes one.
+{%- endcomment -%}
+{%- assign calm_font = nil -%}
+{%- assign heading_weight = s.heading_font.weight | plus: 0 -%}
+{%- if s.studio and s.calm_headings and s.own_font and heading_weight > 600 -%}
+  {%- assign calm_font = s.heading_font | font_modify: 'weight', '600' -%}
+{%- endif -%}
+{%- assign own_width = s.page_width | plus: 0 -%}
+{%- if own_width > 0 -%}{%- assign page_width = own_width | append: 'px' -%}{%- endif -%}
+{%- comment -%}
+  The studio mixes its quiet text and its dark panels from the store's two colours. Here we read how bright
+  each is, from its hex. A store with a dark page gets dark panels of its own. A store whose text colour sits
+  close to its page gets quiet text with more of the text colour in it, so it still reads.
+{%- endcomment -%}
+{%- liquid
+  assign st_dark = 0
+  assign st_mute = 62
+  if s.studio
+    assign digits = '0123456789abcdef'
+    assign bg_hex = s.bg | default: '#ffffff' | append: '' | downcase | remove: '#'
+    assign ink_hex = s.ink | default: '#1a1a1a' | append: '' | downcase | remove: '#'
+    if bg_hex.size == 6 and ink_hex.size == 6
+      assign weights = '299,587,114' | split: ','
+      assign bg_light = 0
+      assign ink_light = 0
+      for weight in weights
+        assign at = forloop.index0 | times: 2
+        assign next = at | plus: 1
+        assign hi = bg_hex | slice: at, 1
+        assign lo = bg_hex | slice: next, 1
+        assign hi = digits | split: hi | first | size | times: 16
+        assign lo = digits | split: lo | first | size
+        assign part = hi | plus: lo | times: weight
+        assign bg_light = bg_light | plus: part
+        assign hi = ink_hex | slice: at, 1
+        assign lo = ink_hex | slice: next, 1
+        assign hi = digits | split: hi | first | size | times: 16
+        assign lo = digits | split: lo | first | size
+        assign part = hi | plus: lo | times: weight
+        assign ink_light = ink_light | plus: part
+      endfor
+      assign bg_light = bg_light | divided_by: 1000
+      assign ink_light = ink_light | divided_by: 1000
+      assign apart = bg_light | minus: ink_light | abs
+      assign need = 255 | minus: bg_light | times: 100 | plus: 13800
+      if bg_light < 128
+        assign st_dark = 1
+        assign need = 11000
+      endif
+      if apart > 0
+        assign st_mute = need | divided_by: apart | at_least: 62 | at_most: 100
+      endif
+    endif
+  endif
+-%}
+<style>
+  :root {
+    --ss2-page: {{ page_width }};
+    {%- if s.bg != blank %} --ss2-bg: {{ s.bg }};{% endif -%}
+    {%- if s.ink != blank %} --ss2-ink: {{ s.ink }};{% endif -%}
+    {%- if s.accent != blank %} --ss2-accent: {{ s.accent }};{% endif -%}
+    {%- if s.accent_2 != blank %} --ss2-accent-2: {{ s.accent_2 }};{% endif -%}
+    {%- if s.btn_bg != blank %} --ss2-btn-bg: {{ s.btn_bg }};{% endif -%}
+    {%- if s.btn_ink != blank %} --ss2-btn-ink: {{ s.btn_ink }};{% endif -%}
+    {%- if s.band_bg != blank %} --ss2-band-bg: {{ s.band_bg }};{% endif -%}
+    {%- if s.band_ink != blank %} --ss2-band-ink: {{ s.band_ink }};{% endif %}
+    {%- if s.surface != blank %} --ss2-surface: {{ s.surface }};{% endif -%}
+    {%- if s.surface_alt != blank %} --ss2-surface-alt: {{ s.surface_alt }};{% endif -%}
+    {%- if s.muted != blank %} --ss2-muted: {{ s.muted }};{% endif -%}
+    {%- if s.border != blank %} --ss2-border: {{ s.border }};{% endif %}
+    {%- if s.surface_tint != blank %} --ss2-surface-tint: {{ s.surface_tint }};{% endif -%}
+    {%- if s.grad_from != blank %} --ss2-grad-from: {{ s.grad_from }};{% endif -%}
+    {%- if s.grad_to != blank %} --ss2-grad-to: {{ s.grad_to }};{% endif -%}
+    {%- if s.buy_bg != blank %} --ss2-buy-bg: {{ s.buy_bg }};{% endif -%}
+    {%- if s.buy_ink != blank %} --ss2-buy-ink: {{ s.buy_ink }};{% endif -%}
+    {%- if shadow_hard != blank %} --ss2-shadow-hard: {{ shadow_hard }};{% endif %}
+    {%- if s.studio and s.wall != blank %} --ss2-wall: {{ s.wall }};{% endif %}
+    {%- if s.studio %} --ss2-st-mute: {{ st_mute }}%; --ss2-st-dark: {{ st_dark }};{% endif %}
+    --ss2-r-btn: {{ s.btn_radius }}px;
+    --ss2-r-card: {{ s.card_radius }}px;
+    --ss2-r-img: {{ s.img_radius }}px;
+    --ss2-hl-style: {{ s.highlight_style }};
+    {%- if s.studio and s.highlight_mark == 'gradient' %} --ss2-mark-grad: ; --ss2-mark-plain: ;{% elsif s.studio and s.highlight_mark == 'none' %} --ss2-mark-plain: ;{% endif %}
+    --ss2-caps: {{ s.heading_case }};
+    --ss2-track: {{ s.heading_track | divided_by: 1000.0 }}em;
+    --ss2-hs: {{ s.heading_scale | divided_by: 100.0 }};
+    {%- if s.own_font %}
+    --ss2-display: {{ s.heading_font.family }}, {{ s.heading_font.fallback_families }};
+    --ss2-hw: {% if calm_font %}600{% else %}{{ s.heading_font.weight }}{% endif %};
+    {%- endif -%}
+    {%- if s.own_body_font %}
+    --ss2-body: {{ s.body_font.family }}, {{ s.body_font.fallback_families }};
+    {%- endif -%}
+    {%- if s.own_accent_font %}
+    --ss2-accent-font: {{ s.accent_font.family }}, {{ s.accent_font.fallback_families }};
+    {%- endif -%}
+    {%- if s.own_eyebrow_font %}
+    --ss2-eyebrow-font: {{ s.eyebrow_font.family }}, {{ s.eyebrow_font.fallback_families }};
+    {%- endif %}
+  }
+  {%- if s.own_font %}
+  {{ calm_font | default: s.heading_font | font_face: font_display: 'swap' }}
+  {%- endif -%}
+  {%- if s.own_body_font %}
+  {{ s.body_font | font_face: font_display: 'swap' }}
+  {{ s.body_font | font_modify: 'weight', '500' | font_face: font_display: 'swap' }}
+  {{ s.body_font | font_modify: 'weight', '600' | font_face: font_display: 'swap' }}
+  {{ s.body_font | font_modify: 'weight', '700' | font_face: font_display: 'swap' }}
+  {%- endif %}
+  {%- if s.own_accent_font %}
+  {{ s.accent_font | font_face: font_display: 'swap' }}
+  {%- endif -%}
+  {%- if s.own_eyebrow_font %}
+  {{ s.eyebrow_font | font_face: font_display: 'swap' }}
+  {{ s.eyebrow_font | font_modify: 'weight', '500' | font_face: font_display: 'swap' }}
+  {%- endif %}
+</style>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="ss2-gb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="{{ s.accent | default: '#15121a' }}"/><stop offset="1" stop-color="{{ s.accent_2 | default: s.accent | default: '#15121a' }}"/></linearGradient></defs></svg>
+{{ 'ss2.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ss2.js' | asset_url }}" defer></script>
+{%- if s.long %}
+{{ 'ss2-long.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ss2-long.js' | asset_url }}" defer></script>
+{%- endif %}
+{%- if active_kit != '' %}
+{{ 'ss2-' | append: active_kit | append: '.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ss2-' | append: active_kit | append: '.js' | asset_url }}" defer></script>
+{%- endif %}
+{%- if s.studio and active_kit == '' %}
+{%- comment -%} Default's studio look: its own type, grounds and motion on top of the shared ones. {%- endcomment %}
+{{ 'ss2-studio.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ss2-studio.js' | asset_url }}" defer></script>
+{%- endif %}
+{%- unless s.motion %}
+{%- comment -%} Gentle motion off: sections show at once and the button has no shine. The rules sit after the stylesheets, so they win. {%- endcomment %}
+<style>
+  .ss2-js .ss2 .ss2-rv, .ss2-js .ss2 .ss2-feature .ss2-float { opacity: 1; transform: none; transition: none; }
+  .ss2 .ss2-cta::after { display: none; }
+  {%- comment -%} What arrives in turn inside a block, and the hero's own entrance, are off too. {%- endcomment %}
+  .ss2-js .ss2.ss2-stats > .ss2-wrap > .ss2-rv:not(.is-in) .ss2-stat, .ss2-js .ss2 .ss2-rv:not(.is-in) :is(.ss2-lines li, .ss2-reply), .ss2-js .ss2 .ss2-certs.ss2-rv:not(.is-in) li, .ss2-js .ss2 .ss2-rcpt.ss2-rv:not(.is-in) .ss2-rcpt__total b { opacity: 1; transform: none; transition: none; }
+  .ss2 :is(.ss2-hero__img, .ss2-hero__in > *) { animation: none; }
+  {%- comment -%} Long pages: ss2-long.js reads this and starts every motion at its end. {%- endcomment %}
+  :root { --ss2-motion: off; }
+  .ss2-lf-js .ss2 :is(.ss2-rvl, .ss2-rvl *) { transition: none !important; animation: none !important; }
+</style>
+{%- endunless %}
+
+{% schema %}
+{
+  "name": "AI page look",
+  "settings": [
+    { "type": "header", "content": "Layout" },
+    { "type": "number", "id": "page_width", "label": "Page width", "info": "In pixels, up to 1440. An empty field follows your theme." },
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "bg", "label": "Page", "default": "#ffffff" },
+    { "type": "color", "id": "ink", "label": "Text", "default": "#15121a" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#15121a" },
+    { "type": "color", "id": "accent_2", "label": "Second accent", "info": "The far end of the gradient.", "default": "#8a8590" },
+    { "type": "color", "id": "btn_bg", "label": "Button", "default": "#15121a" },
+    { "type": "color", "id": "btn_ink", "label": "Button text", "default": "#ffffff" },
+    { "type": "color", "id": "band_bg", "label": "Band", "default": "#15121a" },
+    { "type": "color", "id": "band_ink", "label": "Band text", "default": "#ffffff" },
+    { "type": "color", "id": "surface", "label": "Card surface", "default": "#f1f0ed" },
+    { "type": "color", "id": "surface_alt", "label": "Secondary surface", "default": "#e8e6e2" },
+    { "type": "color", "id": "muted", "label": "Muted text", "default": "#84827e" },
+    { "type": "color", "id": "border", "label": "Border", "default": "#dddedc" },
+    { "type": "color", "id": "surface_tint", "label": "Tinted panel" },
+    { "type": "color", "id": "grad_from", "label": "Gradient start" },
+    { "type": "color", "id": "grad_to", "label": "Gradient end" },
+    { "type": "color", "id": "buy_bg", "label": "Buy button" },
+    { "type": "color", "id": "buy_ink", "label": "Buy button text" },
+    { "type": "header", "content": "Lettering" },
+    { "type": "checkbox", "id": "own_font", "label": "Set the heading font here", "default": false, "info": "Off leaves headings to your theme." },
+    { "type": "font_picker", "id": "heading_font", "label": "Heading font", "default": "assistant_n4" },
+    { "type": "checkbox", "id": "own_body_font", "label": "Set the text font here", "default": false, "info": "Off leaves text to your theme." },
+    { "type": "font_picker", "id": "body_font", "label": "Text font", "default": "assistant_n4" },
+    { "type": "checkbox", "id": "own_accent_font", "label": "Set the accent font here", "default": false, "info": "A second face some templates set one line in." },
+    { "type": "font_picker", "id": "accent_font", "label": "Accent font", "default": "assistant_n4" },
+    { "type": "checkbox", "id": "own_eyebrow_font", "label": "Set the label font here", "default": false, "info": "The face some templates set small labels in." },
+    { "type": "font_picker", "id": "eyebrow_font", "label": "Label font", "default": "assistant_n4" },
+    { "type": "select", "id": "heading_case", "label": "Headings", "default": "none", "options": [
+      { "value": "none", "label": "As written" },
+      { "value": "uppercase", "label": "Capitals" }
+    ] },
+    { "type": "range", "id": "heading_track", "label": "Heading spacing", "min": -50, "max": 50, "step": 5, "unit": "‰", "default": 0 },
+    { "type": "range", "id": "heading_scale", "label": "Heading size", "min": 80, "max": 120, "step": 2, "unit": "%", "default": 100 },
+    { "type": "select", "id": "highlight_style", "label": "Highlighted words", "default": "normal", "options": [
+      { "value": "normal", "label": "Gradient" },
+      { "value": "italic", "label": "Gradient, italic" }
+    ] },
+    { "type": "select", "id": "highlight_mark", "label": "Highlighted words, studio look", "info": "How a studio page marks a word in a heading. Gradient also colours the dark band.", "default": "line", "options": [
+      { "value": "line", "label": "Pen stroke" },
+      { "value": "gradient", "label": "Gradient" },
+      { "value": "none", "label": "Plain" }
+    ] },
+    { "type": "header", "content": "Motion" },
+    { "type": "checkbox", "id": "motion", "label": "Gentle motion", "info": "Sections fade in as you scroll, and the buy button shines.", "default": true },
+    { "type": "checkbox", "id": "long", "label": "Long page", "info": "Loads the styles and motion of a listicle or an advertorial.", "default": false },
+    { "type": "select", "id": "kit", "label": "Template", "info": "The template this page was built in. It loads that template's styles and motion.", "default": "default", "options": [
+      { "value": "default", "label": "Default" },
+      { "value": "glaze", "label": "Glaze" },
+      { "value": "aura", "label": "Aura" },
+      { "value": "grove", "label": "Grove" }
+    ] },
+    { "type": "checkbox", "id": "studio", "label": "Studio look", "info": "Default's calmer look: small type, soft slabs, and the product standing on a wall in its own colour.", "default": false },
+    { "type": "checkbox", "id": "calm_headings", "label": "Calmer headings, studio look", "info": "Sets a bold heading font in semibold when the font has that weight.", "default": true },
+    { "type": "color", "id": "wall", "label": "Studio wall", "info": "The wall behind the product. Empty draws a soft grey one." },
+    { "type": "checkbox", "id": "glaze", "label": "Glaze kit", "info": "Loads the styles and motion of the Glaze kit.", "default": false },
+    { "type": "text", "id": "shadow_hard", "label": "Hard shadow", "info": "The offset shadow some templates draw under cards, as CSS." },
+    { "type": "header", "content": "Corners" },
+    { "type": "range", "id": "btn_radius", "label": "Buttons", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "card_radius", "label": "Cards", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "img_radius", "label": "Photos", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 14 }
+  ]
+}
+{% endschema %}

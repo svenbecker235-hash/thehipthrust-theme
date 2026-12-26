@@ -1,0 +1,134 @@
+{%- liquid
+  assign story = product.metafields.htc.story.value
+  if request.locale.iso_code != 'de'
+    assign story = product.metafields.htc.story_en.value
+  endif
+  assign f = story.fit
+  assign chart = product.metafields.nachtform.jogger_chart.value | default: product.metafields.nachtform.size_chart.value
+  assign photo = nil
+  if f.image != blank
+    assign photo = images[f.image]
+  endif
+  if photo == blank
+    assign photo = product.featured_image
+  endif
+  assign offered = product.variants | map: 'option2' | uniq | join: '|' | prepend: '|' | append: '|'
+  assign cut = product.metafields.nachtform.specs.value.de.fit
+  assign cut_lc = cut | downcase
+  if cut_lc contains 'snug' or cut_lc contains 'eng anliegend'
+    assign position = 18
+    assign verdict = section.settings.verdict_tight
+    assign tip = section.settings.tip_tight
+  elsif cut_lc contains 'regular'
+    assign position = 50
+    assign verdict = section.settings.verdict_regular
+    assign tip = section.settings.tip_regular
+  elsif cut_lc contains 'loose'
+    assign position = 72
+    assign verdict = section.settings.verdict_loose
+    assign tip = section.settings.tip_loose
+  else
+    assign position = 84
+    assign verdict = section.settings.verdict_oversized
+    assign tip = section.settings.tip_loose
+  endif
+  if f.position != blank
+    assign position = f.position
+  endif
+  assign verdict = f.verdict | default: verdict
+  assign tip = f.tip | default: tip
+-%}
+{%- liquid
+  assign de = false
+  if request.locale.iso_code == 'de'
+    assign de = true
+  endif
+  assign us_in = false
+  if localization.country.iso_code == 'US' and de == false
+    assign us_in = true
+  endif
+-%}
+{%- if product and chart.sizes.size > 0 -%}
+<section class="htc-story htc-story-fit" aria-labelledby="StoryFit-{{ section.id }}">
+  <div class="htc-story__wrap htc-story-fit__grid">
+    <div class="htc-story-fit__photo" data-htc-reveal>
+      {{ photo | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '480,720,960,1200', sizes: '(max-width: 749px) 100vw, 44vw', alt: product.title, class: 'htc-story__img' }}
+      {%- if f.model != blank -%}<span class="htc-story-fit__model">{{ f.model | escape }}</span>{%- endif -%}
+    </div>
+    <div class="htc-story-fit__copy">
+      <header data-htc-reveal>
+        {%- if section.settings.kicker != blank -%}<p class="htc-story__kicker">{{ section.settings.kicker | escape }}</p>{%- endif -%}
+        <h2 class="htc-story__title" id="StoryFit-{{ section.id }}">{% render 'htc-story-accent', text: section.settings.heading %}</h2>
+        {%- if f.text != blank -%}<p class="htc-story__lead">{{ f.text | escape }}</p>{%- else -%}<p class="htc-story__lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+      </header>
+      {%- if verdict != blank -%}
+        <div class="htc-story-fit__verdict" data-htc-reveal style="--pos: {{ position }}%">
+          <h3>{{ verdict | escape }}</h3>
+          {%- if cut != blank and de -%}<p>{{ cut | escape }}</p>{%- endif -%}
+          <div class="htc-story-fit__scale" role="img" aria-label="{{ verdict | escape }}">
+            <span class="htc-story-fit__track"></span>
+            <span class="htc-story-fit__dot"></span>
+          </div>
+          <div class="htc-story-fit__labels" aria-hidden="true"><span>{{ section.settings.label_tight | escape }}</span><span>{{ section.settings.label_regular | escape }}</span><span>{{ section.settings.label_loose | escape }}</span></div>
+        </div>
+      {%- endif -%}
+      <div class="htc-story-fit__table" data-htc-reveal>
+        <div class="htc-story-fit__tablehead"><h3>{{ section.settings.table_title | escape }}</h3><span>{% if us_in %}in{% else %}cm{% endif %}</span></div>
+        <div class="htc-story-fit__scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{% if de %}Größe{% else %}Size{% endif %}</th>
+                {%- for row in chart.rows -%}
+                  <th scope="col">{% if de %}{% case row.key %}{% when 'length' %}Länge{% when 'chest' %}Brust{% when 'shoulder' %}Schulter{% when 'sleeve' %}Ärmel{% when 'waist' %}Bund{% when 'hip' %}Hüfte{% when 'inseam' %}Innenbein{% else %}{{ row.key | escape }}{% endcase %}{% else %}{{ row.key | replace: "_", " " | capitalize }}{% endif %}</th>
+                {%- endfor -%}
+              </tr>
+            </thead>
+            <tbody>
+              {%- for size in chart.sizes -%}
+                {%- assign probe = '|' | append: size | append: '|' -%}
+                {%- if offered contains probe -%}
+                  {%- assign idx = forloop.index0 -%}
+                  <tr>
+                    <th scope="row">{{ size | escape }}</th>
+                    {%- for row in chart.rows -%}<td>{% if us_in %}{{ row.cm[idx] | times: 1.0 | divided_by: 2.54 | round: 1 }}{% elsif de %}{{ row.cm[idx] | replace: '.', ',' }}{% else %}{{ row.cm[idx] }}{% endif %}</td>{%- endfor -%}
+                  </tr>
+                {%- endif -%}
+              {%- endfor -%}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {%- if tip != blank -%}
+        <p class="htc-story-fit__tip" data-htc-reveal><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>{{ tip | escape }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Story: Passform",
+  "tag": "div",
+  "class": "htc-story-host",
+  "settings": [
+    {"type": "paragraph", "content": "Die Tabelle kommt aus dem Metafeld „Größentabelle“, das Foto aus „Produktseite: Story“. Die Einschätzung richtet sich nach dem Schnitt in den Produktspezifikationen."},
+    {"type": "text", "id": "kicker", "label": "Kleine Überschrift", "default": "Größe & Passform"},
+    {"type": "text", "id": "heading", "label": "Überschrift", "default": "Finde deinen *perfekten Fit*"},
+    {"type": "text", "id": "text", "label": "Einleitung, falls das Produkt keine hat", "default": "Flach gemessen. Vergleiche die Maße am besten mit einem Teil, das dir gut passt."},
+    {"type": "text", "id": "verdict_oversized", "label": "Einschätzung: Oversized", "default": "Fällt bewusst weit und kastig aus"},
+    {"type": "text", "id": "verdict_loose", "label": "Einschätzung: Loose Fit", "default": "Locker geschnitten mit tiefen Schultern"},
+    {"type": "text", "id": "verdict_regular", "label": "Einschätzung: Regular Fit", "default": "Klassisch geschnitten, nicht zu weit"},
+    {"type": "text", "id": "verdict_tight", "label": "Einschätzung: körpernah", "default": "Liegt bewusst eng an"},
+    {"type": "text", "id": "tip_loose", "label": "Tipp für weite Schnitte", "default": "Zwischen zwei Größen? Nimm die kleinere für einen etwas kompakteren Sitz."},
+    {"type": "text", "id": "tip_regular", "label": "Tipp für Regular Fit", "default": "Zwischen zwei Größen? Nimm die größere, wenn du gern eine Lage darunter trägst."},
+    {"type": "text", "id": "tip_tight", "label": "Tipp für körpernahe Schnitte", "default": "Der Schnitt liegt bewusst eng an. Zwischen zwei Größen nimmst du die größere."},
+    {"type": "text", "id": "table_title", "label": "Titel der Tabelle", "default": "Größentabelle"},
+    {"type": "text", "id": "label_tight", "label": "Skala links", "default": "Körpernah"},
+    {"type": "text", "id": "label_regular", "label": "Skala Mitte", "default": "Regular"},
+    {"type": "text", "id": "label_loose", "label": "Skala rechts", "default": "Oversized"}
+  ],
+  "enabled_on": {"groups": ["custom.story"]}
+}
+{% endschema %}

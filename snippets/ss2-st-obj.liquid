@@ -1,0 +1,6 @@
+{%- comment -%}
+  The product standing on a studio wall (.ss2-st-set). The picture is a cut-out trimmed to its outline, so its
+  lower edge is the floor and its one shadow starts there.
+  Accepts: image, alt, place (a class that seats it), value (the option value it shows, on the options stage).
+{%- endcomment -%}
+<div class="ss2-st-obj{% if place != blank %} {{ place }}{% endif %}"{% if value != blank %} data-value="{{ value | escape }}"{% endif %}><span class="ss2-st-obj__in">{%- render 'ss2-image', image: image, alt: alt, class: 'ss2-st-obj__img', width: 900, sizes: '(min-width: 900px) 30vw, 60vw' -%}</span></div>

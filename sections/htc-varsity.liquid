@@ -1,0 +1,54 @@
+{% liquid
+  assign c = section.settings.collection
+  assign link = c.url | default: routes.all_products_collection_url
+%}
+<style>
+  .htc-varsity__band { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: 24px; background: var(--cherry); color: #FFF5E9; border-radius: 28px; overflow: hidden; padding: clamp(32px, 5vw, 72px); }
+  .htc-varsity__copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .htc-varsity__copy .htc-script { color: var(--blush); font-size: clamp(1.9rem, 3.2vw, 2.8rem); line-height: 1; }
+  .htc-varsity__copy h2 { color: #FFF5E9; font-size: clamp(2.6rem, 6.4vw, 5.6rem); line-height: .95; margin: 0; }
+  .htc-varsity__copy p { max-width: 32em; margin: 0 0 8px; font-size: 1.05rem; }
+  .htc-varsity__numeral { justify-self: center; font: 400 clamp(9rem, 22vw, 19rem)/.8 var(--font-display); color: transparent; -webkit-text-stroke: 3px #FFF5E9; text-shadow: 10px 10px 0 var(--wine); user-select: none; }
+  .htc-varsity__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+  @media (max-width: 900px) { .htc-varsity__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 759px) {
+    .htc-varsity__band { grid-template-columns: 1fr; }
+    .htc-varsity__numeral { position: absolute; right: -4%; bottom: -6%; font-size: 11rem; opacity: .18; }
+  }
+</style>
+<section class="htc-sec htc-varsity" id="varsity" aria-labelledby="VarsityTitle-{{ section.id }}">
+  <div class="shell">
+    <div class="htc-varsity__band">
+      <div class="htc-varsity__copy">
+        <p class="htc-script">{{ section.settings.script | escape }}</p>
+        <h2 class="htc-display" id="VarsityTitle-{{ section.id }}">{{ section.settings.heading | escape | newline_to_br }}</h2>
+        <p>{{ section.settings.text | escape }}</p>
+        <a class="button button--light" href="{{ link }}">{{ section.settings.cta | escape }}</a>
+      </div>
+      <div class="htc-varsity__numeral" aria-hidden="true">{{ section.settings.numeral | escape }}</div>
+    </div>
+    {%- if c != blank and c.products_count > 0 -%}
+      <div class="htc-varsity__grid">
+        {%- for item in c.products limit: section.settings.limit -%}
+          <div>{% render 'nachtform-product-card', card_product: item, heading_tag: 'h3' %}</div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "HTC Kollektions-Lander",
+  "settings": [
+    {"type": "collection", "id": "collection", "label": "Kollektion"},
+    {"type": "text", "id": "script", "label": "Schreibschrift-Zeile", "default": "The Varsity Collection"},
+    {"type": "textarea", "id": "heading", "label": "Überschrift", "default": "Class of ’26"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Willkommen im Team. College-Schrift, Team-Vibes und Prints für alle, die ihr Hauptfach im Gym belegt haben. Major: Glutes. Minor: Heavy Lifting."},
+    {"type": "text", "id": "cta", "label": "Button-Text", "default": "Zur Kollektion"},
+    {"type": "text", "id": "numeral", "label": "Große Zahl", "default": "26"},
+    {"type": "range", "id": "limit", "label": "Anzahl Produkte", "min": 2, "max": 8, "step": 1, "default": 4}
+  ],
+  "presets": [{"name": "HTC Kollektions-Lander"}]
+}
+{% endschema %}
+ 

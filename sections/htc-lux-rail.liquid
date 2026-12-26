@@ -1,0 +1,65 @@
+{%- liquid
+  assign source = section.settings.collection
+  if source == blank
+    assign source = collections.all
+  endif
+  assign h_key = 'htc.lux.' | append: section.settings.preset | append: '_title'
+  assign s_key = 'htc.lux.' | append: section.settings.preset | append: '_sub'
+  assign heading = h_key | t
+  assign sub = s_key | t
+  if section.settings.heading != blank
+    assign heading = section.settings.heading
+  endif
+  if section.settings.sub != blank
+    assign sub = section.settings.sub
+  endif
+-%}
+{%- if source.products.size > 0 -%}
+<section class="lux-sec" aria-labelledby="LuxRail-{{ section.id }}">
+  <div class="lux-sec__head">
+    <div class="lux-sec__ttl">
+      <h2 class="lux-title" id="LuxRail-{{ section.id }}">{{ heading | escape_once }}</h2>
+      <a class="lux-link" href="{{ source.url }}" aria-describedby="LuxRail-{{ section.id }}">{{ 'htc.lux.all' | t }}</a>
+    </div>
+    <div class="lux-sec__nav">
+      <button type="button" class="lux-arrow" data-lux-step="-1" aria-label="{{ 'htc.rail.prev' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button type="button" class="lux-arrow" data-lux-step="1" aria-label="{{ 'htc.rail.next' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+  </div>
+  <div class="lux-rail" role="group" tabindex="0" aria-labelledby="LuxRail-{{ section.id }}">
+    {%- for item in source.products limit: section.settings.limit offset: section.settings.offset -%}
+      {%- render 'nachtform-product-card', card_product: item, heading_tag: 'h3' -%}
+    {%- endfor -%}
+  </div>
+</section>
+<script>
+  (function () {
+    var rail = document.currentScript.previousElementSibling.querySelector('.lux-rail');
+    var steps = rail.parentNode.querySelectorAll('[data-lux-step]');
+    function sync() {
+      steps[0].disabled = rail.scrollLeft < 4;
+      steps[1].disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 4;
+    }
+    steps.forEach(function (b) {
+      b.addEventListener('click', function () { rail.scrollBy({ left: Number(b.dataset.luxStep) * rail.clientWidth * .75, behavior: 'smooth' }); });
+    });
+    rail.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  })();
+</script>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Produktreihe (ruhig)",
+  "settings": [
+    {"type": "collection", "id": "collection", "label": "Kollektion"},
+    {"type": "range", "id": "limit", "label": "Anzahl", "min": 4, "max": 12, "step": 1, "default": 8},
+    {"type": "range", "id": "offset", "label": "Erste Produkte überspringen", "min": 0, "max": 8, "step": 1, "default": 0},
+    {"type": "select", "id": "preset", "label": "Standardtext", "default": "new", "options": [{"value": "new", "label": "Neu"}, {"value": "soft", "label": "Soft Girl Strength"}]},
+    {"type": "text", "id": "heading", "label": "Eigene Überschrift"},
+    {"type": "text", "id": "sub", "label": "Eigener Untertitel"}
+  ],
+  "presets": [{"name": "Produktreihe (ruhig)"}]
+}
+{% endschema %}

@@ -1,0 +1,10 @@
+{%- comment -%}
+  The sale tag beside the price: the saving, as the store writes money. It shows only when the chosen
+  variant has a compare-at price above its price, and ss2.js keeps it right as the shopper picks.
+  Accepts: variant, label (the word before the amount, such as Save. Empty draws no tag).
+{%- endcomment -%}
+{%- if label != blank -%}
+  {%- assign on_sale = false -%}
+  {%- if variant.compare_at_price > variant.price -%}{%- assign on_sale = true -%}{%- endif -%}
+  <em class="ss2-bx-save" data-ss2-save data-label="{{ label | escape }}"{% unless on_sale %} hidden{% endunless %}>{% if on_sale %}{{ label | escape }} {{ variant.compare_at_price | minus: variant.price | money }}{% endif %}</em>
+{%- endif -%}

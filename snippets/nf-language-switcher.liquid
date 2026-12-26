@@ -1,0 +1,31 @@
+{%- comment -%}
+  Sprachumschalter DE/EN. Links zeigen auf dieselbe Seite in der anderen Sprache.
+  Ein Klick merkt sich die Wahl (localStorage nf_lang), damit die automatische Weiterleitung sie nicht überschreibt.
+{%- endcomment -%}
+{%- liquid
+  assign current_root = request.locale.root_url
+  assign path = request.path
+  if current_root != '/'
+    assign path = request.path | remove_first: current_root
+  endif
+  if path == blank
+    assign path = '/'
+  endif
+-%}
+{%- if localization.available_languages.size > 1 -%}
+  <nav class="nf-lang" aria-label="{% if request.locale.iso_code == 'de' %}Sprache{% else %}Language{% endif %}">
+    {%- for language in localization.available_languages -%}
+      {%- liquid
+        assign lang_root = language.root_url | default: '/'
+        if lang_root == '/'
+          assign lang_url = path
+        elsif path == '/'
+          assign lang_url = lang_root
+        else
+          assign lang_url = lang_root | append: path
+        endif
+      -%}
+      <a href="{{ lang_url }}" hreflang="{{ language.iso_code }}" lang="{{ language.iso_code }}" data-nf-lang="{{ language.iso_code }}"{% if language.iso_code == request.locale.iso_code %} aria-current="true"{% endif %}>{{ language.iso_code | upcase }}</a>
+    {%- endfor -%}
+  </nav>
+{%- endif -%}

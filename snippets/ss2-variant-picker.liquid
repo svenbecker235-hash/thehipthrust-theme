@@ -1,0 +1,103 @@
+{%- comment -%}
+  The variant picker: one slim track per option, or a select styled like one when the values
+  are many or long. A value no variant in stock has is crossed out and can't be picked. A value in
+  stock only beside other picks stays clickable, quieter: ss2.js moves to the nearest variant that
+  has it, and sets the form's id, the price and the button.
+  Accepts: product, variant (the chosen one), id (for labels), label (the option name when Shopify gives none), sold_out, notes (the option_note blocks: each option shows its own under its values),
+  dots (true draws an option as round dots when every value has its own colour or its own photo: the studio layout).
+{%- endcomment -%}
+{%- for option in product.options_with_values -%}
+  {%- liquid
+    assign at = forloop.index0
+    assign name = option.name | default: label
+    assign current = variant.options[at]
+    assign count = option.values.size
+    assign longest = 0
+    for value in option.values
+      assign length = value.name | size
+      if length > longest
+        assign longest = length
+      endif
+    endfor
+    assign room = 24
+    if count == 3
+      assign room = 12
+    elsif count == 4
+      assign room = 8
+    endif
+    assign track = true
+    if count > 4 or longest > room
+      assign track = false
+    endif
+    assign stock_values = '|'
+    assign open_values = '|'
+    for value in option.values
+      for v in product.variants
+        if v.options[at] == value.name and v.available
+          assign stock_values = stock_values | append: value.name | append: '|'
+          assign same = true
+          for other in v.options
+            if forloop.index0 != at and other != variant.options[forloop.index0]
+              assign same = false
+            endif
+          endfor
+          if same
+            assign open_values = open_values | append: value.name | append: '|'
+          endif
+        endif
+      endfor
+    endfor
+  -%}
+  {%- comment -%} stock_values: the values some variant in stock has. open_values: those in stock with the other options as they are now. {%- endcomment -%}
+  <div class="ss2-pick" data-ss2-option="{{ at }}">
+    <span class="ss2-pick__label" id="ss2-pick-{{ id }}-{{ at }}">{% if name != blank %}{{ name | escape }}: {% endif %}<b data-ss2-pick-now>{{ current | escape }}</b></span>
+    {%- comment -%}
+      Dots: one round swatch per value, in the colour the store gave it, or cut from that value's own photo.
+      A value with neither, or two values with one photo, and the option keeps its track or its list.
+    {%- endcomment -%}
+    {%- assign dotted = false -%}
+    {%- if dots and count > 1 and count <= 8 -%}
+      {%- assign dotted = true -%}
+      {%- assign seen = '|' -%}
+      {%- capture swatches -%}
+        {%- for value in option.values -%}
+          {%- assign key = '|' | append: value.name | append: '|' -%}
+          {%- assign dot = value.swatch.color -%}
+          {%- assign photo = nil -%}
+          {%- if dot == blank -%}
+            {%- for v in product.variants -%}{%- if photo == nil and v.options[at] == value.name and v.featured_image != blank -%}{%- assign photo = v.featured_image -%}{%- endif -%}{%- endfor -%}
+            {%- assign photo_key = '|' | append: photo.id | append: photo.src | append: '|' -%}
+            {%- if photo == nil or seen contains photo_key -%}{%- assign dotted = false -%}{%- endif -%}
+            {%- assign seen = seen | append: photo_key -%}
+          {%- endif -%}
+          <button class="ss2-pick__chip ss2-pick__chip--dot{% if stock_values contains key %}{% unless open_values contains key %} is-off{% endunless %}{% endif %}" type="button" role="radio" data-value="{{ value.name | escape }}" aria-label="{{ value.name | escape }}" title="{{ value.name | escape }}" aria-checked="{% if value.name == current %}true{% else %}false{% endif %}" tabindex="{% if value.name == current %}0{% else %}-1{% endif %}"{% unless stock_values contains key %} disabled{% endunless %}{% if dot != blank %} style="--a: {{ dot | escape }}"{% endif %}>
+            {%- if dot != blank -%}<i class="ss2-pick__sw"></i>{%- elsif photo != nil -%}{%- render 'ss2-image', image: photo, alt: '', class: 'ss2-pick__sw', width: 120, sizes: '34px' -%}{%- endif -%}
+          </button>
+        {%- endfor -%}
+      {%- endcapture -%}
+    {%- endif -%}
+    {%- if dotted -%}
+      <div class="ss2-pick__row ss2-pick__row--dots" role="radiogroup" aria-labelledby="ss2-pick-{{ id }}-{{ at }}">{{ swatches }}</div>
+    {%- elsif track -%}
+      {%- assign chosen_at = 0 -%}
+      {%- for value in option.values -%}{%- if value.name == current -%}{%- assign chosen_at = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+      <div class="ss2-pick__row" role="radiogroup" aria-labelledby="ss2-pick-{{ id }}-{{ at }}" style="--n: {{ count }}; --i: {{ chosen_at }}">
+        {%- for value in option.values -%}
+          {%- assign key = '|' | append: value.name | append: '|' -%}
+          {%- assign dot = value.swatch.color -%}
+          <button class="ss2-pick__chip{% if stock_values contains key %}{% unless open_values contains key %} is-off{% endunless %}{% endif %}" type="button" role="radio" data-value="{{ value.name | escape }}" aria-checked="{% if value.name == current %}true{% else %}false{% endif %}" tabindex="{% if value.name == current %}0{% else %}-1{% endif %}"{% unless stock_values contains key %} disabled{% endunless %}{% if dot != blank %} style="--a: {{ dot | escape }}"{% endif %}>
+            {%- if dot != blank -%}<i class="ss2-pick__dot"></i>{%- endif -%}{{ value.name | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <select class="ss2-pick__select" aria-labelledby="ss2-pick-{{ id }}-{{ at }}">
+        {%- for value in option.values -%}
+          {%- assign key = '|' | append: value.name | append: '|' -%}
+          <option value="{{ value.name | escape }}"{% if value.name == current %} selected{% endif %}{% unless stock_values contains key %} disabled{% endunless %}>{{ value.name | escape }}{% unless stock_values contains key %} · {{ sold_out | escape }}{% endunless %}</option>
+        {%- endfor -%}
+      </select>
+    {%- endif -%}
+    {%- render 'ss2-buy-option-notes', notes: notes, variant: variant, option: option -%}
+  </div>
+{%- endfor -%}

@@ -1,0 +1,199 @@
+{% schema %}
+{
+  "name": "AI options",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "text", "id": "kicker", "label": "Line above the heading"},
+    {"type": "text", "id": "heading", "label": "Heading"},
+    {"type": "text", "id": "text", "label": "Line under the options", "info": "What every option shares."},
+    {"type": "image_picker", "id": "auto_stand", "label": "Standing cut-out", "info": "Set by the page: the product's cut-out, cut to its outline. The studio layout stands it on a wall."}
+  ],
+  "blocks": [
+    {"type": "option", "name": "Option", "limit": 6, "settings": [
+      {"type": "text", "id": "value", "label": "Option value", "info": "Written as the product names it, such as Lemon. A value the product does not have is left out."},
+      {"type": "text", "id": "note", "label": "A line about it"},
+      {"type": "text", "id": "colour", "label": "Its colour", "info": "A hex code such as #f4c542. The wall turns a pale shade of it. Left empty, the option's swatch is used."},
+      {"type": "image_picker", "id": "image", "label": "Cut-out in this option", "info": "The product in this option with no background, cut to its outline."}
+    ] },
+    {"type": "point", "name": "Fold-out", "limit": 3, "settings": [
+      {"type": "text", "id": "title", "label": "Title"},
+      {"type": "text", "id": "text", "label": "Text"}
+    ] }
+  ],
+  "max_blocks": 9,
+  "enabled_on": {"templates": ["product"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%}
+  AI Pages v2. Options: one of the product's options on a stage. A tab for each value, a glass panel with a line about it,
+  and a studio wall that floods to the value's own colour from where the shopper pressed. A pick here picks in the buy box,
+  and a pick there moves the stage (ss2-studio.js).
+  It is drawn in Default's studio look and has no other layout, so only a studio page holds it (AiPagesV2::Studio::ONLY).
+  A value with a cut-out of its own stands on the wall, and the values trade places. With none, the page's one cut-out stands.
+  A value the product does not have is left out. A product with no options shows every value as written.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- liquid
+  # Every value the product has, with the name of its option and its swatch: |Lemon|
+  assign known = '|'
+  for option in product.options_with_values
+    for value in option.values
+      assign known = known | append: value.name | append: '|'
+    endfor
+  endfor
+  assign shown = 0
+  assign stood = 0
+  assign first_colour = ''
+  assign group = ''
+  for block in section.blocks
+    if block.type != 'option'
+      continue
+    endif
+    assign key = '|' | append: block.settings.value | append: '|'
+    unless known contains key or product.has_only_default_variant
+      continue
+    endunless
+    assign shown = shown | plus: 1
+    if block.settings.image != blank
+      assign stood = stood | plus: 1
+    endif
+    if shown == 1
+      capture first_colour
+        render 'ss2-st-colour', colour: block.settings.colour
+      endcapture
+      for option in product.options_with_values
+        for value in option.values
+          if value.name == block.settings.value
+            assign group = option.name
+            if first_colour == blank and value.swatch.color != blank
+              assign first_colour = value.swatch.color
+            endif
+          endif
+        endfor
+      endfor
+    endif
+  endfor
+  assign points = 0
+  for block in section.blocks
+    if block.type == 'point' and block.settings.title != blank
+      assign points = points | plus: 1
+    endif
+  endfor
+-%}
+{%- if shown > 1 -%}
+<section class="ss2 ss2-st">
+  <div class="ss2-wrap">
+    <div class="ss2-st-set ss2-st-stage ss2-rv{% if stood < 2 %} ss2-st-stage--one{% endif %}{% if stood < 2 and s.auto_stand == blank %} ss2-st-stage--bare{% endif %}" data-ss2-st-stage{% if first_colour != blank %} style="--c0: color-mix(in oklab, {{ first_colour | escape }} 44%, #ffffff)"{% endif %}>
+      <span class="ss2-st-flood"></span>
+      <div class="ss2-st-stage__copy">
+        {%- if s.kicker != blank or s.heading != blank -%}
+          <header class="ss2-st-stage__head">
+            {%- if s.kicker != blank -%}<p class="ss2-st-over">{{ s.kicker | escape }}</p>{%- endif -%}
+            {%- if s.heading != blank -%}{%- render 'ss2-heading', text: s.heading, tag: 'h2', class: 'ss2-h2 ss2-st-h' -%}{%- endif -%}
+          </header>
+        {%- endif -%}
+        <div class="ss2-st-tabs" role="group"{% if group != blank %} aria-label="{{ group | escape }}"{% endif %}>
+          {%- assign at = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- liquid
+              if block.type != 'option'
+                continue
+              endif
+              assign key = '|' | append: block.settings.value | append: '|'
+              unless known contains key or product.has_only_default_variant
+                continue
+              endunless
+              assign at = at | plus: 1
+              capture colour
+                render 'ss2-st-colour', colour: block.settings.colour
+              endcapture
+              if colour == blank
+                for option in product.options_with_values
+                  for value in option.values
+                    if value.name == block.settings.value and value.swatch.color != blank
+                      assign colour = value.swatch.color
+                    endif
+                  endfor
+                endfor
+              endif
+            -%}
+            <button type="button" aria-pressed="{% if at == 1 %}true{% else %}false{% endif %}" data-value="{{ block.settings.value | escape }}"{% if colour != blank %} data-colour="color-mix(in oklab, {{ colour | escape }} 44%, #ffffff)"{% endif %} {{ block.shopify_attributes }}>{%- if colour != blank -%}<i class="ss2-st-swatch" style="--c: {{ colour | escape }}"></i>{%- endif -%}{{ block.settings.value | escape }}</button>
+          {%- endfor -%}
+        </div>
+        <div class="ss2-st-pick ss2-st-glass ss2-st-glass--pale">
+          <div>
+            {%- assign at = 0 -%}
+            {%- for block in section.blocks -%}
+              {%- liquid
+                if block.type != 'option'
+                  continue
+                endif
+                assign key = '|' | append: block.settings.value | append: '|'
+                unless known contains key or product.has_only_default_variant
+                  continue
+                endunless
+                assign at = at | plus: 1
+              -%}
+              <div{% if at == 1 %} class="is-on"{% endif %} data-ss2-st-note="{{ block.settings.value | escape }}">
+                {%- if group != blank -%}<small>{{ group | escape }}</small>{%- endif -%}
+                <strong>{{ block.settings.value | escape }}</strong>
+                {%- if block.settings.note != blank -%}<p>{{ block.settings.note | escape }}</p>{%- endif -%}
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+        {%- if points > 0 -%}
+          <ul class="ss2-st-plus">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'point' and block.settings.title != blank -%}
+                <li {{ block.shopify_attributes }}>
+                  <button type="button" aria-expanded="false"><i></i>{{ block.settings.title | escape }}</button>
+                  {%- if block.settings.text != blank -%}<div class="ss2-st-more"><div><p>{{ block.settings.text | escape }}</p></div></div>{%- endif -%}
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+        {%- if s.text != blank -%}<p class="ss2-st-stage__foot">{{ s.text | escape }}</p>{%- endif -%}
+      </div>
+      <div class="ss2-st-stage__objs">
+        {%- if stood > 1 -%}
+          {%- assign at = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- liquid
+              if block.type != 'option' or block.settings.image == blank
+                continue
+              endif
+              assign key = '|' | append: block.settings.value | append: '|'
+              unless known contains key or product.has_only_default_variant
+                continue
+              endunless
+              assign at = at | plus: 1
+              assign place = 'is-off'
+              if at == 1
+                assign place = 'is-lead'
+              elsif at == 2
+                assign place = 'is-right'
+              elsif at == stood
+                assign place = 'is-left'
+              endif
+            -%}
+            {%- render 'ss2-st-obj', image: block.settings.image, alt: block.settings.value, place: place, value: block.settings.value -%}
+          {%- endfor -%}
+        {%- elsif s.auto_stand != blank -%}
+          {%- render 'ss2-st-obj', image: s.auto_stand, alt: product.title, place: 'is-lead' -%}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

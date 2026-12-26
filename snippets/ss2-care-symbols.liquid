@@ -1,0 +1,13 @@
+{%- comment -%}
+  The care symbols on a garment's label, drawn by hand.
+  Accepts: wash (none, 30, 40, 60), bleach (none, no), tumble (none, no, low), dry (none, flat, line), iron (none, low, medium, no), label.
+{%- endcomment -%}
+<div class="ss2-ctag__care" role="img" aria-label="{{ label | escape }}">
+  {%- if wash != blank and wash != 'none' -%}<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 9.5l2.7 15h19.6l2.7-15M4.2 13c1.97-1.6 3.93-1.6 5.9 0s3.93 1.6 5.9 0 3.93-1.6 5.9 0 3.93 1.6 5.9 0M8.5 28.5h15"/><text x="16" y="22" text-anchor="middle" font-size="8" font-weight="600" fill="currentColor" stroke="none">{{ wash }}</text></svg>{%- endif -%}
+  {%- if bleach == 'no' -%}<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4.5l12.5 22h-25zM6.5 7l19 22M25.5 7l-19 22"/></svg>{%- endif -%}
+  {%- if tumble == 'no' -%}<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="1.2"/><circle cx="16" cy="16" r="7.2"/><path d="M3 3l26 26M29 3L3 29"/></svg>
+  {%- elsif tumble == 'low' -%}<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="1.2"/><circle cx="16" cy="16" r="7.2"/><circle cx="16" cy="16" r="1.25" fill="currentColor" stroke="none"/></svg>{%- endif -%}
+  {%- if dry == 'flat' -%}<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="1.2"/><path d="M10 16h12"/></svg>
+  {%- elsif dry == 'line' -%}<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="1.2"/><path d="M5.5 10.5c3.5 3.3 17.5 3.3 21 0"/></svg>{%- endif -%}
+  {%- if iron != blank and iron != 'none' -%}<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 24.5c.7-5 4.2-8.3 9.3-8.3h13.9l1.8 8.3zM26.7 16.2l-1-4.6a2 2 0 00-2-1.6H12"/>{%- if iron == 'no' -%}<path d="M4 9l24 18M28 9L4 27"/>{%- elsif iron == 'medium' -%}<circle cx="14.5" cy="20.6" r="1.25" fill="currentColor" stroke="none"/><circle cx="20.5" cy="20.6" r="1.25" fill="currentColor" stroke="none"/>{%- else -%}<circle cx="17.5" cy="20.6" r="1.25" fill="currentColor" stroke="none"/>{%- endif -%}</svg>{%- endif -%}
+</div>

@@ -1,0 +1,78 @@
+{% schema %}
+{
+  "name": "AI certificates",
+  "tag": "div",
+  "class": "ss2-section",
+  "settings": [
+    {"type": "checkbox", "id": "auto_studio", "label": "Studio layout", "info": "Set by the page. It draws this section in Default's studio look.", "default": false},
+    {"type": "select", "id": "tone", "label": "Background", "default": "plain", "options": [{"value": "plain", "label": "Page"}, {"value": "soft", "label": "Soft grey"}]},
+    {"type": "text", "id": "kicker", "label": "Kicker", "info": "Small capitals above the heading."},
+    {"type": "text", "id": "heading", "label": "Heading", "info": "Put *stars* around words to set them in the gradient."},
+    {"type": "text", "id": "text", "label": "Text under the heading"},
+    {"type": "text", "id": "foot", "label": "Line under the row", "info": "For example Want to see the papers? Write to"},
+    {"type": "text", "id": "email", "label": "Email address"},
+    {"type": "text", "id": "foot_end", "label": "End of the line", "info": "For example and we send them."},
+    {"type": "text", "id": "note", "label": "Quiet line"}
+  ],
+  "blocks": [
+    {"type": "mark", "name": "Mark", "limit": 4, "settings": [
+      {"type": "select", "id": "icon", "label": "Icon", "options": [{"value": "none", "label": "None"}, {"value": "count", "label": "Box with a number"}, {"value": "no-sugar", "label": "Crossed out"}, {"value": "sachet", "label": "Sachet"}, {"value": "drop", "label": "Drop"}, {"value": "glass", "label": "Glass"}, {"value": "bottle", "label": "Bottle"}, {"value": "clock", "label": "Clock"}, {"value": "cold", "label": "Cold"}, {"value": "sun", "label": "Sun"}, {"value": "moon", "label": "Moon"}, {"value": "flame", "label": "Flame"}, {"value": "straw", "label": "Lid with straw"}, {"value": "loop", "label": "Loop"}, {"value": "leaf", "label": "Leaf"}, {"value": "box", "label": "Box"}, {"value": "truck", "label": "Delivery"}, {"value": "shield", "label": "Shield"}, {"value": "return", "label": "Return"}, {"value": "heart", "label": "Heart"}, {"value": "bolt", "label": "Energy"}, {"value": "feather", "label": "Light"}, {"value": "ruler", "label": "Size"}, {"value": "recycle", "label": "Recycled"}, {"value": "star", "label": "Star"}, {"value": "check", "label": "Tick"}, {"value": "hand", "label": "Hand"}, {"value": "pin", "label": "Place"}, {"value": "flask", "label": "Lab"}], "default": "check"},
+      {"type": "text", "id": "name", "label": "Name", "default": "A quality mark"},
+      {"type": "text", "id": "text", "label": "What it means"}
+    ] }
+  ],
+  "max_blocks": 4,
+  "presets": [{"name": "AI certificates", "blocks": [{"type": "mark"}, {"type": "mark"}, {"type": "mark"}, {"type": "mark"}]}],
+  "enabled_on": {"templates": ["product", "index", "page"]}
+}
+{% endschema %}
+{%- liquid
+  assign enable_section = shop.metafields['app--6564759--section_store'].plus_active
+-%}
+{%- if enable_section -%}{%- comment -%} A studio page draws the studio's own icons. {%- endcomment -%}
+{%- assign iset = '' -%}{%- if section.settings.auto_studio -%}{%- assign iset = 'studio' -%}{%- endif -%}
+{%- comment -%} AI Pages v2. Certificates: quality marks as one ruled row with no seals, and a line that offers to send the papers. {%- endcomment -%}
+{%- assign s = section.settings -%}
+
+{%- if s.auto_studio -%}
+<section class="ss2 ss2-st ss2-st--open">
+  <div class="ss2-wrap">
+    <div class="ss2-st-seals ss2-rv">
+      <div class="ss2-st-seals__lead">
+        {%- render 'ss2-st-head', heading: s.heading, text: s.text -%}
+        {%- if s.foot != blank or s.note != blank -%}
+          <p class="ss2-st-seals__foot"><span>{{ s.foot | escape }}{% if s.email != blank %} <b>{{ s.email | escape }}</b>{% endif %}{% if s.foot_end != blank %} {{ s.foot_end | escape }}{% endif %}</span>{% if s.note != blank %}<span class="ss2-st-fine">{{ s.note | escape }}</span>{% endif %}</p>
+        {%- endif -%}
+      </div>
+      <ul class="ss2-st-seals__list">
+        {%- for block in section.blocks limit: 4 -%}
+          <li style="--row: {{ forloop.index0 }}" {{ block.shopify_attributes }}>
+            <span class="ss2-st-seal"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5"/><circle cx="32" cy="32" r="25"/></svg>{%- render 'ss2-gicon', set: iset, name: block.settings.icon, size: 26 -%}</span>
+            <b>{{ block.settings.name | escape }}</b>
+            <span>{{ block.settings.text | escape }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </div>
+</section>
+{%- else -%}
+<section class="ss2 ss2-sec{% if s.tone == 'soft' %} ss2-sec--soft{% endif %}">
+  <div class="ss2-wrap">
+    {%- render 'ss2-head', kicker: s.kicker, heading: s.heading, text: s.text, layout: 'row', reveal: true -%}
+    <ul class="ss2-certs ss2-rv" style="--n: {{ section.blocks.size | at_most: 4 }}">
+      {%- for block in section.blocks limit: 4 -%}
+        <li {{ block.shopify_attributes }}>{%- render 'ss2-gicon', set: iset, name: block.settings.icon, size: 30 -%}<b>{{ block.settings.name | escape }}</b><span>{{ block.settings.text | escape }}</span></li>
+      {%- endfor -%}
+    </ul>
+    {%- if s.foot != blank or s.note != blank -%}
+      <p class="ss2-certs__foot"><span>{{ s.foot | escape }}{% if s.email != blank %} <b>{{ s.email | escape }}</b>{% endif %}{% if s.foot_end != blank %} {{ s.foot_end | escape }}{% endif %}</span>{% if s.note != blank %}<span class="ss2-eg">{{ s.note | escape }}</span>{% endif %}</p>
+    {%- endif -%}
+  </div>
+</section>
+{%- endif -%}{%- elsif request.design_mode -%}
+<div style="padding: 48px 24px; text-align: center; font-family: sans-serif; color: #616161; background: #f6f6f7; border: 1px dashed #c9cccf; border-radius: 8px;">
+  This section requires an active Section Store Plus&#10133; subscription.
+  <a href="https://admin.shopify.com/store/i1sw1d-kx/apps/section-factory/app_blocks/subscription" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: #2c6ecb; font-size: 13px;">Subscribe to Plus</a>
+</div>
+{%- endif -%}

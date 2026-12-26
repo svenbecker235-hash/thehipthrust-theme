@@ -1,0 +1,665 @@
+{{ 'wh-pdp.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign unit_price_cents = current_variant.price
+  assign leo_upsell = all_products['the-hip-thrust-club-leo-crop-top']
+  assign rec_handles = 'the-hip-thrust-club-leo-crop-top,sweetheart-oversized-pump-cover,soft-girl-heavy-weights-butterlemon-pump-cover,girls-who-lift-boxy-pump-cover' | split: ','
+  assign g1 = section.settings.gallery_1
+  assign g2 = section.settings.gallery_2
+  assign g3 = section.settings.gallery_3
+  assign g4 = section.settings.gallery_4
+  assign g5 = section.settings.gallery_5
+  assign g6 = section.settings.gallery_6
+  assign g7 = section.settings.gallery_7
+  assign g8 = section.settings.gallery_8
+  assign wh_lang = request.locale.iso_code | split: '-' | first
+  if wh_lang == 'de' and section.settings.gallery_7_de != blank
+    assign g7 = section.settings.gallery_7_de
+  endif
+  if wh_lang == 'de' and section.settings.gallery_8_de != blank
+    assign g8 = section.settings.gallery_8_de
+  endif
+-%}
+
+<div class="wh-pdp" data-wh-pdp data-unit-cents="{{ unit_price_cents }}" data-currency="{{ cart.currency.iso_code }}">
+
+  <!-- 1. HERO & BUY BOX -->
+  <section class="wh-sec wh-sec--tight" id="wh-top">
+    <div class="wh-wrap">
+      <div class="wh-hero-grid">
+
+        <!-- Left: 8-Image Gallery + 3 Feature Cards -->
+        <div>
+          <div class="wh-gal-main">
+            <img id="wh-main-img" src="{{ g1 }}" alt="{{ product.title | escape }}" width="1024" height="1024">
+            <button type="button" class="wh-gal-nav wh-gal-nav--prev" aria-label="{{ 'wh_pdp.gal_prev' | t | escape }}" data-gal-prev>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="wh-gal-nav wh-gal-nav--next" aria-label="{{ 'wh_pdp.gal_next' | t | escape }}" data-gal-next>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <div class="wh-gal-count" id="wh-gal-count">1 / 8</div>
+          </div>
+
+          <div class="wh-gal-thumbs" role="tablist" aria-label="{{ 'wh_pdp.gal_label' | t | escape }}">
+            {%- assign g_urls = g1 | append: '||' | append: g2 | append: '||' | append: g3 | append: '||' | append: g4 | append: '||' | append: g5 | append: '||' | append: g6 | append: '||' | append: g7 | append: '||' | append: g8 | split: '||' -%}
+            {%- for url in g_urls -%}
+              <button type="button" class="wh-gal-thumb{% if forloop.first %} is-active{% endif %}" data-gal-idx="{{ forloop.index0 }}" data-gal-src="{{ url }}" aria-label="Bild {{ forloop.index }}">
+                <img src="{{ url }}" alt="Wild Heart view {{ forloop.index }}" loading="lazy" width="160" height="160">
+              </button>
+            {%- endfor -%}
+          </div>
+
+          <div class="wh-feat-cards">
+            <div class="wh-feat-card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 8-4.5-.5-8-3-8-8V7l8-4z"/></svg>
+              <strong>{{ 'wh_pdp.feat1_t' | t }}</strong>
+              <span>{{ 'wh_pdp.feat1_s' | t }}</span>
+            </div>
+            <div class="wh-feat-card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4l4 2h4l4-2 3 5-3 2v9H6v-9L3 9l3-5z"/></svg>
+              <strong>{{ 'wh_pdp.feat2_t' | t }}</strong>
+              <span>{{ 'wh_pdp.feat2_s' | t }}</span>
+            </div>
+            <div class="wh-feat-card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.5-9-9.5C1.5 7.5 4.5 4 8 4c2 0 3.4 1.1 4 2.5C12.6 5.1 14 4 16 4c3.5 0 6.5 3.5 5 7.5-2 5-9 9.5-9 9.5z"/></svg>
+              <strong>{{ 'wh_pdp.feat3_t' | t }}</strong>
+              <span>{{ 'wh_pdp.feat3_s' | t }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Real Shopify Buy Box -->
+        <div class="wh-buybox" id="wh-buybox">
+          <div class="wh-eyebrow">Soft Girl Strength · Pump Cover</div>
+          <h1 class="wh-h1">{{ product.title | escape }}</h1>
+          <p class="wh-lead">{{ 'wh_pdp.lead' | t }}</p>
+
+          <div class="wh-price-row">
+            <div class="wh-price" id="wh-unit-price">{{ current_variant.price | money }}</div>
+            <div class="wh-tax">{{ 'wh_pdp.tax' | t }}</div>
+          </div>
+
+          <ul class="wh-bullets">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg><span><strong>{{ 'wh_pdp.b1a_s' | t }}</strong>{{ 'wh_pdp.b1a' | t }}</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg><span><strong>{{ 'wh_pdp.b2a_s' | t }}</strong>{{ 'wh_pdp.b2a' | t }}</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg><span><strong>{{ 'wh_pdp.b3a_s' | t }}</strong>{{ 'wh_pdp.b3a' | t }}</span></li>
+          </ul>
+
+          {%- form 'product', product, id: 'wh-product-form' -%}
+            <input type="hidden" name="id" id="wh-variant-id" value="{{ current_variant.id }}">
+            <input type="hidden" name="quantity" id="wh-qty-input" value="1">
+
+            <div class="wh-label-row">
+              <span>{{ 'wh_pdp.size_choose' | t }} <strong id="wh-selected-size">{{ current_variant.option2 | default: current_variant.title }}</strong></span>
+              <a href="#wh-size-fit" class="wh-size-link">{{ 'wh_pdp.size_chart_link' | t }}</a>
+            </div>
+
+            <div class="wh-sizes" role="radiogroup" aria-label="{{ 'wh_pdp.size_aria' | t | escape }}">
+              {%- for variant in product.variants -%}
+                {%- assign sz = variant.option2 | default: variant.option1 | default: variant.title -%}
+                <button
+                  type="button"
+                  class="wh-size-btn{% if variant.id == current_variant.id %} is-active{% endif %}"
+                  data-variant-id="{{ variant.id }}"
+                  data-size-label="{{ sz | escape }}"
+                  {% unless variant.available %}disabled{% endunless %}
+                >{{ sz }}</button>
+              {%- endfor -%}
+            </div>
+
+
+            <button type="submit" class="wh-atc" id="wh-atc-btn">
+              {{ 'wh_pdp.atc' | t }} <span id="wh-atc-total">{{ current_variant.price | money }}</span>
+            </button>
+          {%- endform -%}
+
+          <div class="wh-trust-strip">
+            <div><strong>{{ 'wh_pdp.trust1_t_s' | t }}</strong>{{ 'wh_pdp.trust1_t' | t }}</div>
+            <div><strong>{{ 'wh_pdp.trust2_t_s' | t }}</strong>{{ 'wh_pdp.trust2_t' | t }}</div>
+            <div><strong>{{ 'wh_pdp.trust3_t_s' | t }}</strong>{{ 'wh_pdp.trust3_t' | t }}</div>
+          </div>
+
+
+          <div class="wh-acc">
+            <details open>
+              <summary>{{ 'wh_pdp.acc1_t' | t }}</summary>
+              <div class="wh-acc-body">
+                {{ 'wh_pdp.acc1_b' | t }}
+              </div>
+            </details>
+            <details>
+              <summary>{{ 'wh_pdp.acc2_t' | t }}</summary>
+              <div class="wh-acc-body">
+                {{ 'wh_pdp.acc2_b' | t }}
+              </div>
+            </details>
+            <details>
+              <summary>{{ 'wh_pdp.acc3_t' | t }}</summary>
+              <div class="wh-acc-body">
+                {{ 'wh_pdp.acc3_b' | t }}
+              </div>
+            </details>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. FROSTED GLASS PANEL -->
+  <section class="wh-sec">
+    <div class="wh-wrap">
+      <div class="wh-glass-wrap">
+        <img class="wh-glass-bg" src="{{ section.settings.img_glass }}" alt="Wild Heart Oversized Pump Cover Lifestyle" loading="lazy" width="1440" height="810">
+        <div class="wh-glass-card">
+          <div class="wh-eyebrow" style="background:rgba(255,245,233,0.14);color:#FFF5E9;">Soft Girl. Heavy Weights.</div>
+          <h2 class="wh-h2">{{ 'wh_pdp.glass_h' | t }}</h2>
+          <p>{{ 'wh_pdp.glass_p' | t }}</p>
+          <div class="wh-glass-pills">
+            <span>{{ 'wh_pdp.glass_p1' | t }}</span>
+            <span>{{ 'wh_pdp.glass_p2' | t }}</span>
+            <span>{{ 'wh_pdp.glass_p3' | t }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SIZE & FIT + REAL WILD HEART SIZE CHART -->
+  <section class="wh-sec" id="wh-size-fit">
+    <div class="wh-wrap">
+      <div class="wh-fit-grid">
+        <div class="wh-fit-img">
+          <img src="{{ section.settings.img_size_fit }}" alt="Wild Heart Oversized Boxy Fit Silhouette" loading="lazy" width="900" height="1200">
+        </div>
+        <div>
+          <div class="wh-eyebrow">{{ 'wh_pdp.fit_eye' | t }}</div>
+          <h2 class="wh-h2">{{ 'wh_pdp.fit_h1_a' | t }}<em>{{ 'wh_pdp.fit_h1_em' | t }}</em>{{ 'wh_pdp.fit_h1_b' | t }}</h2>
+          <p class="wh-lead">{{ 'wh_pdp.fit_lead' | t }}</p>
+
+          <div class="wh-fit-scale">
+            <div style="font-size:13px;font-weight:700;">{{ 'wh_pdp.fit_scale_t' | t }}</div>
+            <div class="wh-fit-bar"><span aria-hidden="true"></span></div>
+            <div class="wh-fit-labels"><span>{{ 'wh_pdp.fit_tight' | t }}</span><span>Regular</span><strong>{{ 'wh_pdp.fit_over' | t }}</strong></div>
+          </div>
+
+          <div class="wh-table-wrap">
+            <table class="wh-table" aria-label="{{ 'wh_pdp.tbl_aria' | t | escape }}">
+              <thead>
+                <tr>
+                  <th>{{ 'wh_pdp.tbl_size' | t }}</th>
+                  <th>{{ 'wh_pdp.tbl_len' | t }}</th>
+                  <th>{{ 'wh_pdp.tbl_chest' | t }}</th>
+                  <th>{{ 'wh_pdp.tbl_shoulder' | t }}</th>
+                  <th>{{ 'wh_pdp.tbl_sleeve' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>S</td><td>{%- if wh_lang == 'de' -%}69,0{%- else -%}27.2″ / 69.0 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}56,0{%- else -%}22.0″ / 56.0 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}56,5{%- else -%}22.2″ / 56.5 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}23,5{%- else -%}9.3″ / 23.5 cm{%- endif -%}</td></tr>
+                <tr><td>M</td><td>{%- if wh_lang == 'de' -%}72,0{%- else -%}28.3″ / 72.0 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}58,5{%- else -%}23.0″ / 58.5 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}58,0{%- else -%}22.8″ / 58.0 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}24,0{%- else -%}9.4″ / 24.0 cm{%- endif -%}</td></tr>
+                <tr><td>L</td><td>{%- if wh_lang == 'de' -%}75,0{%- else -%}29.5″ / 75.0 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}61,0{%- else -%}24.0″ / 61.0 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}60,0{%- else -%}23.6″ / 60.0 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}24,5{%- else -%}9.6″ / 24.5 cm{%- endif -%}</td></tr>
+                <tr><td>XL</td><td>{%- if wh_lang == 'de' -%}78,0{%- else -%}30.7″ / 78.0 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}64,0{%- else -%}25.2″ / 64.0 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}61,5{%- else -%}24.2″ / 61.5 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}25,0{%- else -%}9.8″ / 25.0 cm{%- endif -%}</td></tr>
+                <tr><td>2XL</td><td>{%- if wh_lang == 'de' -%}81,0{%- else -%}31.9″ / 81.0 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}67,0{%- else -%}26.4″ / 67.0 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}63,5{%- else -%}25.0″ / 63.5 cm{%- endif -%}</td><td>{%- if wh_lang == 'de' -%}25,5{%- else -%}10.0″ / 25.5 cm{%- endif -%}</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="wh-fit-finder">
+            <div style="font-size:13px;font-weight:700;">{{ 'wh_pdp.ff_t' | t }}</div>
+            <div class="wh-fit-finder-row">
+              <select id="wh-ff-height" aria-label="{{ 'wh_pdp.ff_h_aria' | t | escape }}">
+                <option value="0">{{ 'wh_pdp.ff_h0' | t }}</option>
+                <option value="1" selected>{{ 'wh_pdp.ff_h1' | t }}</option>
+                <option value="2">{{ 'wh_pdp.ff_h2' | t }}</option>
+                <option value="3">{{ 'wh_pdp.ff_h3' | t }}</option>
+              </select>
+              <select id="wh-ff-pref" aria-label="{{ 'wh_pdp.ff_p_aria' | t | escape }}">
+                <option value="0">{{ 'wh_pdp.ff_p0' | t }}</option>
+                <option value="1" selected>{{ 'wh_pdp.ff_p1' | t }}</option>
+                <option value="2">{{ 'wh_pdp.ff_p2' | t }}</option>
+              </select>
+              <div class="wh-fit-result" id="wh-ff-out">{{ 'wh_pdp.ff_out' | t }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SPÜRBAR SCHWER (FABRIC & CRAFT) -->
+  <section class="wh-sec" style="background:var(--wh-card-light);border-top:1px solid var(--wh-border);border-bottom:1px solid var(--wh-border);">
+    <div class="wh-wrap">
+      <div style="max-width:680px;">
+        <div class="wh-eyebrow">{{ 'wh_pdp.heavy_eye' | t }}</div>
+        <h2 class="wh-h2">{{ 'wh_pdp.heavy_h_a' | t }}<em>{{ 'wh_pdp.heavy_h_em' | t }}</em>{{ 'wh_pdp.heavy_h_b' | t }}</h2>
+        <p class="wh-lead">{{ 'wh_pdp.heavy_lead' | t }}</p>
+      </div>
+
+      <div class="wh-heavy-visuals">
+        <div class="wh-macro-box">
+          <img src="{{ section.settings.img_macro }}" alt="Macro shot of 280 gsm combed cotton" loading="lazy" width="1280" height="720">
+        </div>
+        <div class="wh-cutout-box">
+          <img src="{{ section.settings.img_cutout }}" alt="Wild Heart pump cover back view, cut out" loading="lazy" width="600" height="470">
+        </div>
+      </div>
+
+      <div class="wh-cards-3">
+        <div class="wh-info-card">
+          <div class="wh-num">{{ 'wh_pdp.num_gsm' | t }}</div>
+          <h3 class="wh-h3">{{ 'wh_pdp.card1_h' | t }}</h3>
+          <p>{{ 'wh_pdp.card1_p' | t }}</p>
+        </div>
+        <div class="wh-info-card">
+          <div class="wh-num">2×</div>
+          <h3 class="wh-h3">{{ 'wh_pdp.card2_h' | t }}</h3>
+          <p>{{ 'wh_pdp.card2_p' | t }}</p>
+        </div>
+        <div class="wh-info-card">
+          <div class="wh-num">100 %</div>
+          <h3 class="wh-h3">{{ 'wh_pdp.card3_h' | t }}</h3>
+          <p>{{ 'wh_pdp.card3_p' | t }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. WILD HEART IM DETAIL (PRINT STORY) -->
+  <section class="wh-sec">
+    <div class="wh-wrap">
+      <div class="wh-story-grid">
+        <div class="wh-story-photos">
+          <img src="{{ g1 }}" alt="Wild Heart back print detail" loading="lazy" width="600" height="600">
+          <img src="{{ g3 }}" alt="Wild Heart rib collar & chest logo detail" loading="lazy" width="600" height="600">
+        </div>
+        <div>
+          <div class="wh-eyebrow">{{ 'wh_pdp.story_eye' | t }}</div>
+          <h2 class="wh-h2">{{ 'wh_pdp.story_h_a' | t }}<em>{{ 'wh_pdp.story_h_em' | t }}</em>{{ 'wh_pdp.story_h_b' | t }}</h2>
+          <p class="wh-lead">{{ 'wh_pdp.story_lead' | t }}</p>
+          <div class="wh-story-list">
+            <div class="wh-story-item">
+              <strong>{{ 'wh_pdp.story1_t' | t }}</strong>
+              <p>{{ 'wh_pdp.story1_p' | t }}</p>
+            </div>
+            <div class="wh-story-item">
+              <strong>{{ 'wh_pdp.story2_t' | t }}</strong>
+              <p>{{ 'wh_pdp.story2_p' | t }}</p>
+            </div>
+            <div class="wh-story-item">
+              <strong>{{ 'wh_pdp.story3_t' | t }}</strong>
+              <p>{{ 'wh_pdp.story3_p' | t }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. GEMACHT FÜR JEDEN MOMENT -->
+  <section class="wh-sec" style="padding-top:24px;">
+    <div class="wh-wrap">
+      <div style="text-align:center;max-width:640px;margin:0 auto;">
+        <div class="wh-eyebrow">{{ 'wh_pdp.mom_eye' | t }}</div>
+        <h2 class="wh-h2">{{ 'wh_pdp.mom_h_a' | t }}<em>{{ 'wh_pdp.mom_h_em' | t }}</em>{{ 'wh_pdp.mom_h_b' | t }}</h2>
+      </div>
+      <div class="wh-moments-grid">
+        <div class="wh-moment">
+          <img src="{{ section.settings.img_moment_1 }}" alt="Wild Heart during training" loading="lazy" width="768" height="1024">
+          <div class="wh-moment-cap">
+            <h3>{{ 'wh_pdp.mom1_h' | t }}</h3>
+            <p>{{ 'wh_pdp.mom1_p' | t }}</p>
+          </div>
+        </div>
+        <div class="wh-moment">
+          <img src="{{ section.settings.img_moment_2 }}" alt="Wild Heart in everyday wear" loading="lazy" width="768" height="1024">
+          <div class="wh-moment-cap">
+            <h3>{{ 'wh_pdp.mom2_h' | t }}</h3>
+            <p>{{ 'wh_pdp.mom2_p' | t }}</p>
+          </div>
+        </div>
+        <div class="wh-moment">
+          <img src="{{ section.settings.img_moment_3 }}" alt="Wild Heart off duty" loading="lazy" width="768" height="1024">
+          <div class="wh-moment-cap">
+            <h3>{{ 'wh_pdp.mom3_h' | t }}</h3>
+            <p>{{ 'wh_pdp.mom3_p' | t }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. DEEP BURGUNDY STAT BAND -->
+  <section class="wh-stat-band">
+    <div class="wh-wrap">
+      <h2 class="wh-h2">{{ 'wh_pdp.stat_h_a' | t }}<em>{{ 'wh_pdp.stat_h_em' | t }}</em>{{ 'wh_pdp.stat_h_b' | t }}</h2>
+      <div class="wh-stat-grid">
+        <div class="wh-stat-col">
+          <div class="wh-stat-item">
+            <div class="wh-stat-val">{{ 'wh_pdp.stat_gsm' | t }}</div>
+            <div class="wh-stat-lbl">{{ 'wh_pdp.stat1_l' | t }}</div>
+          </div>
+          <div class="wh-stat-item">
+            <div class="wh-stat-val">100 %</div>
+            <div class="wh-stat-lbl">{{ 'wh_pdp.stat2_l' | t }}</div>
+          </div>
+        </div>
+
+        <div class="wh-stat-center">
+          <img src="{{ section.settings.img_stat_band }}" alt="Wild Heart pump cover with cotton bolls" loading="lazy" width="900" height="900">
+        </div>
+
+        <div class="wh-stat-col">
+          <div class="wh-stat-item">
+            <div class="wh-stat-val">S – 2XL</div>
+            <div class="wh-stat-lbl">{{ 'wh_pdp.stat3_l' | t }}</div>
+          </div>
+          <div class="wh-stat-item">
+            <div class="wh-stat-val">{{ 'wh_pdp.stat4_v' | t }}</div>
+            <div class="wh-stat-lbl">{{ 'wh_pdp.stat4_l' | t }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. EDITORIAL -->
+  <section class="wh-sec">
+    <div class="wh-wrap">
+      <div class="wh-editorial-grid">
+        <img src="{{ section.settings.img_editorial }}" alt="Why heavyweight cotton works in the gym" loading="lazy" width="900" height="900">
+        <div>
+          <div class="wh-eyebrow">{{ 'wh_pdp.ed_eye' | t }}</div>
+          <h2 class="wh-h2">{{ 'wh_pdp.ed_h_a' | t }}<em>{{ 'wh_pdp.ed_h_em' | t }}</em>{{ 'wh_pdp.ed_h_b' | t }}</h2>
+          <p class="wh-lead">{{ 'wh_pdp.ed_lead' | t }}</p>
+          <div class="wh-editorial-points">
+            <div><strong>{{ 'wh_pdp.ed1_t' | t }}</strong>{{ 'wh_pdp.ed1_p' | t }}</div>
+            <div><strong>{{ 'wh_pdp.ed2_t' | t }}</strong>{{ 'wh_pdp.ed2_p' | t }}</div>
+            <div><strong>{{ 'wh_pdp.ed3_t' | t }}</strong>{{ 'wh_pdp.ed3_p' | t }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. HTC VS. STANDARD COMPARISON -->
+  <section class="wh-sec" style="background:var(--wh-card-light);border-top:1px solid var(--wh-border);border-bottom:1px solid var(--wh-border);">
+    <div class="wh-wrap">
+      <div style="text-align:center;max-width:640px;margin:0 auto;">
+        <div class="wh-eyebrow">{{ 'wh_pdp.cmp_eye' | t }}</div>
+        <h2 class="wh-h2">{{ 'wh_pdp.cmp_h_a' | t }}<em>{{ 'wh_pdp.cmp_h_em' | t }}</em>{{ 'wh_pdp.cmp_h_b' | t }}</h2>
+      </div>
+      <div class="wh-comp-box">
+        <table class="wh-comp-table">
+          <thead>
+            <tr>
+              <th>{{ 'wh_pdp.cmp_feat' | t }}</th>
+              <th class="wh-comp-hl">HTC Wild Heart</th>
+              <th class="wh-comp-std">{{ 'wh_pdp.cmp_std' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{ 'wh_pdp.cmp1' | t }}</td>
+              <td class="wh-comp-hl"><span class="wh-chk">✓</span></td>
+              <td class="wh-comp-std"><span class="wh-crs">✕</span></td>
+            </tr>
+            <tr>
+              <td>{{ 'wh_pdp.cmp2' | t }}</td>
+              <td class="wh-comp-hl"><span class="wh-chk">✓</span></td>
+              <td class="wh-comp-std"><span class="wh-crs">✕</span></td>
+            </tr>
+            <tr>
+              <td>{{ 'wh_pdp.cmp3' | t }}</td>
+              <td class="wh-comp-hl"><span class="wh-chk">✓</span></td>
+              <td class="wh-comp-std"><span class="wh-crs">✕</span></td>
+            </tr>
+            <tr>
+              <td>{{ 'wh_pdp.cmp4' | t }}</td>
+              <td class="wh-comp-hl"><span class="wh-chk">✓</span></td>
+              <td class="wh-comp-std"><span class="wh-crs">✕</span></td>
+            </tr>
+            <tr>
+              <td>{{ 'wh_pdp.cmp5' | t }}</td>
+              <td class="wh-comp-hl"><span class="wh-chk">✓</span></td>
+              <td class="wh-comp-std"><span class="wh-crs">✕</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. FAQ -->
+  <section class="wh-sec" id="wh-faq">
+    <div class="wh-wrap">
+      <div style="text-align:center;max-width:640px;margin:0 auto;">
+        <div class="wh-eyebrow">{{ 'wh_pdp.faq_eye' | t }}</div>
+        <h2 class="wh-h2">{{ 'wh_pdp.faq_h_a' | t }}<em>{{ 'wh_pdp.faq_h_em' | t }}</em>{{ 'wh_pdp.faq_h_b' | t }}</h2>
+      </div>
+      <div class="wh-faq-list">
+        <details open>
+          <summary>{{ 'wh_pdp.faq1_q' | t }}</summary>
+          <p>{{ 'wh_pdp.faq1_a' | t }}</p>
+        </details>
+        <details>
+          <summary>{{ 'wh_pdp.faq2_q' | t }}</summary>
+          <p>{{ 'wh_pdp.faq2_a' | t }}</p>
+        </details>
+        <details>
+          <summary>{{ 'wh_pdp.faq3_q' | t }}</summary>
+          <p>{{ 'wh_pdp.faq3_a' | t }}</p>
+        </details>
+        <details>
+          <summary>{{ 'wh_pdp.faq4_q' | t }}</summary>
+          <p>{{ 'wh_pdp.faq4_a' | t }}</p>
+        </details>
+        <details>
+          <summary>{{ 'wh_pdp.faq5_q' | t }}</summary>
+          <p>{{ 'wh_pdp.faq5_a' | t }}</p>
+        </details>
+        <details>
+          <summary>{{ 'wh_pdp.faq6_q' | t }}</summary>
+          <p>{{ 'wh_pdp.faq6_a' | t }}</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. DAS PASST DAZU -->
+  <section class="wh-sec" style="padding-top:12px;">
+    <div class="wh-wrap">
+      <div style="text-align:center;max-width:640px;margin:0 auto;">
+        <div class="wh-eyebrow">{{ 'wh_pdp.rec_eye' | t }}</div>
+        <h2 class="wh-h2">{{ 'wh_pdp.rec_h_a' | t }}<em>{{ 'wh_pdp.rec_h_em' | t }}</em>{{ 'wh_pdp.rec_h_b' | t }}</h2>
+      </div>
+      <div class="wh-rec-grid">
+        {%- for h in rec_handles -%}
+          {%- assign rp = all_products[h] -%}
+          {%- if rp != blank -%}
+            <a class="wh-rec-card" href="{{ rp.url }}">
+              {%- if rp.featured_image -%}
+                <img src="{{ rp.featured_image | image_url: width: 640 }}" alt="{{ rp.title | escape }}" loading="lazy" width="400" height="500">
+              {%- endif -%}
+              <div class="wh-rec-meta">
+                <strong>{{ rp.title | escape }}</strong>
+                <span>{{ rp.price | money }}</span>
+              </div>
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. STICKY BUY BAR -->
+  <div class="wh-sticky" id="wh-sticky" aria-hidden="true">
+    <div class="wh-sticky-inner">
+      <div class="wh-sticky-prod">
+        <img src="{{ g1 }}" alt="" width="46" height="46">
+        <div>
+          <strong>{{ product.title | escape }}</strong>
+          <span>{{ current_variant.price | money }}</span>
+        </div>
+      </div>
+      <div class="wh-sticky-actions">
+        <select id="wh-sticky-size" aria-label="{{ 'wh_pdp.sticky_aria' | t | escape }}">
+          {%- for variant in product.variants -%}
+            {%- assign sz = variant.option2 | default: variant.option1 | default: variant.title -%}
+            <option value="{{ variant.id }}" {% if variant.id == current_variant.id %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>{{ sz }}</option>
+          {%- endfor -%}
+        </select>
+        <button type="button" id="wh-sticky-atc">{{ 'wh_pdp.sticky_atc' | t }}</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  var root = document.querySelector('[data-wh-pdp]');
+  if (!root) return;
+
+  var mainImg = document.getElementById('wh-main-img');
+  var countEl = document.getElementById('wh-gal-count');
+  var thumbs = Array.prototype.slice.call(root.querySelectorAll('.wh-gal-thumb'));
+  var curIdx = 0;
+  function showIdx(i) {
+    if (!thumbs.length) return;
+    curIdx = (i + thumbs.length) % thumbs.length;
+    var btn = thumbs[curIdx];
+    mainImg.src = btn.getAttribute('data-gal-src');
+    thumbs.forEach(function(t, k) { t.classList.toggle('is-active', k === curIdx); });
+    if (countEl) countEl.textContent = (curIdx + 1) + ' / ' + thumbs.length;
+  }
+  thumbs.forEach(function(t, k) { t.addEventListener('click', function() { showIdx(k); }); });
+  var prevBtn = root.querySelector('[data-gal-prev]');
+  var nextBtn = root.querySelector('[data-gal-next]');
+  if (prevBtn) prevBtn.addEventListener('click', function() { showIdx(curIdx - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function() { showIdx(curIdx + 1); });
+
+  var varInput = document.getElementById('wh-variant-id');
+  var sizeLabel = document.getElementById('wh-selected-size');
+  var stickySize = document.getElementById('wh-sticky-size');
+  var sizeBtns = Array.prototype.slice.call(root.querySelectorAll('.wh-size-btn'));
+  function setVariant(vid) {
+    varInput.value = vid;
+    sizeBtns.forEach(function(b) {
+      var active = b.getAttribute('data-variant-id') === String(vid);
+      b.classList.toggle('is-active', active);
+      if (active && sizeLabel) sizeLabel.textContent = b.getAttribute('data-size-label');
+    });
+    if (stickySize) stickySize.value = String(vid);
+  }
+  sizeBtns.forEach(function(b) {
+    b.addEventListener('click', function() { setVariant(b.getAttribute('data-variant-id')); });
+  });
+  if (stickySize) stickySize.addEventListener('change', function() { setVariant(stickySize.value); });
+
+  var unitCents = parseInt(root.getAttribute('data-unit-cents') || '3690', 10);
+  var currency = root.getAttribute('data-currency') || 'EUR';
+  var qtyInput = document.getElementById('wh-qty-input');
+  var totalEl = document.getElementById('wh-atc-total');
+  var bundles = Array.prototype.slice.call(root.querySelectorAll('.wh-bundle'));
+  function fmtMoney(cents) {
+    try {
+      return new Intl.NumberFormat(document.documentElement.lang || 'de-DE', { style: 'currency', currency: currency }).format(cents / 100);
+    } catch (e) {
+      return (cents / 100).toFixed(2).replace('.', ',') + ' €';
+    }
+  }
+  bundles.forEach(function(b) {
+    b.addEventListener('click', function() {
+      var q = parseInt(b.getAttribute('data-qty') || '1', 10);
+      qtyInput.value = String(q);
+      bundles.forEach(function(x) { x.classList.toggle('is-active', x === b); });
+      if (totalEl) totalEl.textContent = fmtMoney(unitCents * q);
+    });
+  });
+
+  var upsellBtn = document.getElementById('wh-upsell-btn');
+  var upsellSel = document.getElementById('wh-upsell-var');
+  if (upsellBtn && upsellSel) {
+    upsellBtn.addEventListener('click', function() {
+      upsellBtn.disabled = true;
+      upsellBtn.textContent = 'Wird hinzugefügt…';
+      fetch('/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ id: parseInt(upsellSel.value, 10), quantity: 1 })
+      }).then(function(r) {
+        if (!r.ok) throw new Error('err');
+        upsellBtn.textContent = '✓ Im Warenkorb';
+      }).catch(function() {
+        upsellBtn.textContent = '+ Hinzufügen';
+      }).finally(function() {
+        upsellBtn.disabled = false;
+      });
+    });
+  }
+
+  var sticky = document.getElementById('wh-sticky');
+  var buybox = document.getElementById('wh-buybox');
+  var stickyAtc = document.getElementById('wh-sticky-atc');
+  var form = document.getElementById('wh-product-form');
+  if (stickyAtc && form) {
+    stickyAtc.addEventListener('click', function() { form.submit(); });
+  }
+  if (sticky && buybox && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries) {
+      var show = !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0;
+      sticky.classList.toggle('is-visible', show);
+      sticky.setAttribute('aria-hidden', show ? 'false' : 'true');
+    }, { threshold: 0 });
+    io.observe(buybox);
+  }
+
+  var ffH = document.getElementById('wh-ff-height');
+  var ffP = document.getElementById('wh-ff-pref');
+  var ffOut = document.getElementById('wh-ff-out');
+  var sizes = ['S', 'M', 'L', 'XL', '2XL'];
+  function calcFit() {
+    if (!ffH || !ffP || !ffOut) return;
+    var idx = Math.min(4, Math.max(0, parseInt(ffH.value, 10) + parseInt(ffP.value, 10) - 1));
+    ffOut.textContent = {{ 'wh_pdp.ff_rec' | t | json }} + sizes[idx];
+  }
+  if (ffH && ffP) {
+    ffH.addEventListener('change', calcFit);
+    ffP.addEventListener('change', calcFit);
+    calcFit();
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Wild Heart PDP",
+  "settings": [
+    { "type": "url", "id": "gallery_1", "label": "Galerie 1 (Hero Rücken)" },
+    { "type": "url", "id": "gallery_2", "label": "Galerie 2 (Front Model)" },
+    { "type": "url", "id": "gallery_3", "label": "Galerie 3 (Kragen & Stoff)" },
+    { "type": "url", "id": "gallery_4", "label": "Galerie 4 (Gym Duo)" },
+    { "type": "url", "id": "gallery_5", "label": "Galerie 5 (Gym Rücken)" },
+    { "type": "url", "id": "gallery_6", "label": "Galerie 6 (Streetwear)" },
+    { "type": "url", "id": "gallery_7", "label": "Galerie 7 (Infografik DETAILS)" },
+    { "type": "url", "id": "gallery_8", "label": "Galerie 8 (Infografik WARUM HTC?)" },
+    { "type": "url", "id": "gallery_7_de", "label": "Galerie 7 DE (Infografik DETAILS, Deutsch)" },
+    { "type": "url", "id": "gallery_8_de", "label": "Galerie 8 DE (Infografik WARUM HTC?, Deutsch)" },
+    { "type": "url", "id": "img_glass", "label": "Glass-Panel Bild" },
+    { "type": "url", "id": "img_size_fit", "label": "Size & Fit Model" },
+    { "type": "url", "id": "img_macro", "label": "Stoff-Makro" },
+    { "type": "url", "id": "img_cutout", "label": "Freigestelltes Shirt" },
+    { "type": "url", "id": "img_moment_1", "label": "Moment 1 (Training)" },
+    { "type": "url", "id": "img_moment_2", "label": "Moment 2 (Alltag)" },
+    { "type": "url", "id": "img_moment_3", "label": "Moment 3 (Freizeit)" },
+    { "type": "url", "id": "img_stat_band", "label": "Stat-Band Shirt + Baumwolle" },
+    { "type": "url", "id": "img_editorial", "label": "Editorial Gym-Bild" }
+  ],
+  "presets": [
+    { "name": "Wild Heart PDP" }
+  ]
+}
+{% endschema %}
+

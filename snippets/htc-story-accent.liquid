@@ -1,0 +1,9 @@
+{%- doc -%}
+  Gibt einen Text aus, in dem Wörter zwischen *Sternchen* in der Akzentfarbe erscheinen.
+
+  @param {string} text - Der Text, z. B. "Dein *Gym-to-Street* Statement."
+{%- enddoc -%}
+{%- assign parts = text | split: '*' -%}
+{%- for part in parts -%}
+  {%- if forloop.index0 == 1 or forloop.index0 == 3 or forloop.index0 == 5 -%}<em class="htc-story__accent">{{ part | escape }}</em>{%- else -%}{{ part | escape }}{%- endif -%}
+{%- endfor -%}
