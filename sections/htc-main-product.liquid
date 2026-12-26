@@ -2,7 +2,15 @@
   assign current = product.selected_or_first_available_variant
   assign form_id = 'ProductForm-' | append: section.id
   assign rating = product.metafields.reviews.rating.value
-  assign rating_count = product.metafields.reviews.rating_count.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0
+  assign judgeme = product.metafields.judgeme.review_widget_data.value
+  assign judgeme_count = judgeme.number_of_reviews | default: 0 | plus: 0
+  assign judgeme_avg = judgeme.average_rating
+  assign review_count = rating_count
+  if review_count == 0
+    assign review_count = judgeme_count
+  endif
+  assign review_avg = rating.rating | default: judgeme_avg
   assign chart = product.metafields.nachtform.jogger_chart.value | default: product.metafields.nachtform.size_chart.value
   assign specs = product.metafields.nachtform.specs.value
   assign spec = specs[request.locale.iso_code] | default: specs.de | default: specs.en
@@ -50,17 +58,11 @@
 
   <div class="htc-buy">
     <h1 class="htc-pdp-title" id="ProductTitle-{{ section.id }}">{{ product.title | escape }}</h1>
-    <p class="htc-rating">
-      <a href="#htc-reviews">
-        {%- if rating != blank -%}
-          {{ 'modern.product.rating' | t: rating: rating.rating, count: rating_count }}
-        {%- elsif product.metafields.judgeme.badge != blank -%}
-          {{ product.metafields.judgeme.badge }}
-        {%- else -%}
-          {{ 'modern.product.reviews_link' | t }}
-        {%- endif -%}
-      </a>
-    </p>
+    {%- if review_count > 0 -%}
+      <p class="htc-rating">
+        <a href="#htc-reviews">{{ 'modern.product.rating' | t: rating: review_avg, count: review_count }}</a>
+      </p>
+    {%- endif -%}
     <p class="htc-price">
       {%- if current.compare_at_price > current.price -%}<s data-compare>{{ current.compare_at_price | money }}</s>{%- else -%}<s data-compare hidden></s>{%- endif -%}
       <span data-price class="{% if current.compare_at_price > current.price %}is-sale{% endif %}">{{ current.price | money }}</span>
