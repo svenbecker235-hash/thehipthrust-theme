@@ -555,7 +555,8 @@
       "max": "Max.",
       "apply": "Filters toepassen",
       "clear": "Filters wissen",
-      "sort": "Sort"
+      "sort": "Sort",
+      "filter": "Filter"
     },
     "product": {
       "rating": "{{ rating }} van 5 · {{ count }} reviews",

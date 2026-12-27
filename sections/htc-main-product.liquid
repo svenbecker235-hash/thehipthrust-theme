@@ -215,15 +215,17 @@
   <div class="htc-cart__body">
     {%- assign chart_row_count = chart.rows.size | default: 0 -%}
     {%- if chart.sizes.size > 0 and chart_row_count > 0 -%}
-      <table>
-        <caption>{{ 'modern.product.size_guide' | t }}</caption>
-        <thead><tr><th>{{ 'commerce.size_chart.size' | t }}</th>{%- for size in chart.sizes -%}<th>{{ size | escape }}</th>{%- endfor -%}</tr></thead>
-        <tbody>
-          {%- for row in chart.rows -%}
-            <tr><th>{{ row.key | escape }}</th>{%- for measure in row.cm -%}<td>{{ measure | escape }}</td>{%- endfor -%}</tr>
-          {%- endfor -%}
-        </tbody>
-      </table>
+      <div class="htc-sizechart">
+        <table>
+          <caption>{{ 'modern.product.size_guide' | t }}</caption>
+          <thead><tr><th>{{ 'commerce.size_chart.size' | t }}</th>{%- for size in chart.sizes -%}<th>{{ size | escape }}</th>{%- endfor -%}</tr></thead>
+          <tbody>
+            {%- for row in chart.rows -%}
+              <tr><th>{{ row.key | escape }}</th>{%- for measure in row.cm -%}<td>{{ measure | escape }}</td>{%- endfor -%}</tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+      </div>
     {%- elsif section.settings.size_guide_page != blank -%}
       <div class="rte">{{ section.settings.size_guide_page.content }}</div>
     {%- else -%}

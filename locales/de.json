@@ -555,7 +555,8 @@
       "max": "Max.",
       "apply": "Filter anwenden",
       "clear": "Filter zurücksetzen",
-      "sort": "Sortieren"
+      "sort": "Sortieren",
+      "filter": "Filtern"
     },
     "product": {
       "rating": "{{ rating }} von 5 · {{ count }} Bewertungen",

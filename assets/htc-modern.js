@@ -354,12 +354,20 @@
       })
       .catch(function () { window.location.href = url; });
   }
+  function syncFilterMenu() {
+    var menu = document.querySelector('.htc-filter-menu');
+    if (!menu) return;
+    if (window.matchMedia('(min-width: 640px)').matches) menu.setAttribute('open', '');
+    else menu.removeAttribute('open');
+  }
   function bindFilters() {
     filters = document.querySelector('[data-collection-filters]');
     if (!filters) return;
     filters.addEventListener('change', function () { applyFilters(); });
+    syncFilterMenu();
   }
   bindFilters();
+  window.addEventListener('resize', syncFilterMenu);
 
   var video = document.querySelector('[data-hero-video]');
   var pauseBtn = document.querySelector('[data-hero-pause]');

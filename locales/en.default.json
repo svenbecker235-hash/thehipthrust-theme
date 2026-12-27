@@ -555,7 +555,8 @@
       "max": "Max",
       "apply": "Apply filters",
       "clear": "Clear filters",
-      "sort": "Sort"
+      "sort": "Sort",
+      "filter": "Filter"
     },
     "product": {
       "rating": "{{ rating }} out of 5 · {{ count }} reviews",

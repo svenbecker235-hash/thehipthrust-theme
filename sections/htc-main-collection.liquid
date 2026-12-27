@@ -13,6 +13,8 @@
     </header>
 
     <form class="htc-toolbar" data-collection-filters>
+      <details class="htc-filter-menu">
+        <summary class="htc-filter-toggle">{{ 'modern.collection.filter' | t }}</summary>
       <div class="htc-filters">
         {%- for filter in collection.filters -%}
           <details>
@@ -39,6 +41,7 @@
           </details>
         {%- endfor -%}
       </div>
+      </details>
       <label>
         <span class="visually-hidden">{{ 'modern.collection.sort' | t }}</span>
         <select class="htc-sort" name="sort_by" data-collection-sort>
