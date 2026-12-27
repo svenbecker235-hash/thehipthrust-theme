@@ -543,7 +543,9 @@
     "cart": {
       "decrease": "Diminuisci quantità",
       "increase": "Aumenta quantità",
-      "close": "Close cart"
+      "close": "Close cart",
+      "upsell_heading": "Pairs with",
+      "upsell_add": "Add"
     },
     "hero": {
       "pause": "Metti in pausa il video"
@@ -573,7 +575,9 @@
       "material_fallback": "Material and care details are on the label and in the product details.",
       "trust_ship": "Free shipping from €60 in Germany",
       "trust_return": "14-day returns",
-      "trust_pay": "Pay securely with Shop Pay, Apple Pay and card"
+      "trust_pay": "Pay securely with Shop Pay, Apple Pay and card",
+      "price_note": "VAT not shown (small business, § 19 UStG), plus",
+      "shipping_word": "shipping"
     },
     "nav": {
       "bestsellers": "Bestsellers"

@@ -543,7 +543,9 @@
     "cart": {
       "decrease": "Menge verringern",
       "increase": "Menge erhöhen",
-      "close": "Warenkorb schließen"
+      "close": "Warenkorb schließen",
+      "upsell_heading": "Passt dazu",
+      "upsell_add": "Hinzufügen"
     },
     "hero": {
       "pause": "Video pausieren"
@@ -573,7 +575,9 @@
       "material_fallback": "Material und Pflegehinweise stehen auf dem Etikett und in den Produktdetails.",
       "trust_ship": "Gratisversand ab 60 € in Deutschland",
       "trust_return": "14 Tage Widerruf",
-      "trust_pay": "Sicher bezahlen mit Shop Pay, Apple Pay und Karte"
+      "trust_pay": "Sicher bezahlen mit Shop Pay, Apple Pay und Karte",
+      "price_note": "Keine Ausweisung der MwSt. (§ 19 UStG), zzgl.",
+      "shipping_word": "Versand"
     },
     "nav": {
       "bestsellers": "Bestseller"

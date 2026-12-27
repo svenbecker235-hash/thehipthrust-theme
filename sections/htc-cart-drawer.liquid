@@ -9,6 +9,56 @@
     endif
   endif
   assign upsell = section.settings.upsell_product | default: settings.cart_upsell_product
+  if upsell == blank
+    assign upsell_pools = 'bestsellers,pump-covers' | split: ','
+    for pool_handle in upsell_pools
+      assign pool = collections[pool_handle]
+      if pool != blank
+        for candidate in pool.products
+          assign candidate_in_cart = false
+          for item in cart.items
+            if item.product_id == candidate.id
+              assign candidate_in_cart = true
+            endif
+          endfor
+          if candidate.available and candidate_in_cart == false
+            assign upsell = candidate
+            break
+          endif
+        endfor
+      endif
+      if upsell != blank
+        break
+      endif
+    endfor
+  endif
+  if upsell == blank
+    for candidate in collections.all.products
+      assign candidate_in_cart = false
+      for item in cart.items
+        if item.product_id == candidate.id
+          assign candidate_in_cart = true
+        endif
+      endfor
+      if candidate.available and candidate_in_cart == false
+        assign upsell = candidate
+        break
+      endif
+    endfor
+  endif
+  assign upsell_heading = section.settings.upsell_heading
+  if upsell_heading == blank or upsell_heading == 'Passt dazu' or upsell_heading == 'Pairs with'
+    assign upsell_heading = 'modern.cart.upsell_heading' | t
+  endif
+  assign upsell_size_pos = 0
+  if upsell != blank
+    for opt in upsell.options_with_values
+      assign opt_name = opt.name | downcase
+      if opt_name == 'size' or opt_name == 'größe' or opt_name == 'groesse'
+        assign upsell_size_pos = opt.position
+      endif
+    endfor
+  endif
 -%}
 <dialog class="htc-sheet" id="HtcCartDrawer" data-cart-drawer aria-labelledby="HtcCartTitle">
   <div class="htc-cart" data-cart-root>
@@ -37,7 +87,8 @@
             <li class="htc-line" data-line="{{ item.key }}">
               <a href="{{ item.url }}">
                 {%- if item.image -%}
-                  {{ item.image | image_url: width: 200 | image_tag: widths: '84, 168', sizes: '84px', alt: item.image.alt | default: item.product.title, loading: 'lazy' }}
+                  {%- assign line_alt = item.image.alt | default: item.product.title -%}
+                  {{ item.image | image_url: width: 200 | image_tag: widths: '84, 168', sizes: '84px', alt: line_alt, loading: 'lazy' }}
                 {%- endif -%}
               </a>
               <div>
@@ -65,26 +116,50 @@
             <div class="htc-upsell" data-upsell>
               <div class="htc-upsell__row">
                 {%- if upsell.featured_image -%}
-                  {{ upsell.featured_image | image_url: width: 160 | image_tag: widths: '64, 128', sizes: '64px', alt: upsell.featured_image.alt | default: upsell.title, loading: 'lazy' }}
+                  {%- assign upsell_alt = upsell.featured_image.alt | default: upsell.title -%}
+                  {{ upsell.featured_image | image_url: width: 240 | image_tag: widths: '80, 160, 240', sizes: '80px', alt: upsell_alt, loading: 'lazy' }}
                 {%- endif -%}
                 <div>
-                  <p>{{ section.settings.upsell_heading | default: 'Passt dazu' }}</p>
+                  <p>{{ upsell_heading | escape }}</p>
                   <a href="{{ upsell.url }}">{{ upsell.title | escape }}</a>
                   <p>{{ upsell.price | money }}</p>
                 </div>
               </div>
               {%- unless upsell.has_only_default_variant -%}
                 <div class="htc-sizes" data-upsell-sizes>
-                  {%- for variant in upsell.variants -%}
-                    <label>
-                      <input type="radio" name="upsell-size" value="{{ variant.id }}" data-upsell-variant {% unless variant.available %}disabled{% endunless %}>
-                      <span>{{ variant.title | escape }}</span>
-                    </label>
-                  {%- endfor -%}
+                  {%- if upsell_size_pos > 0 -%}
+                    {%- assign size_i = upsell_size_pos | minus: 1 -%}
+                    {%- assign seen_sizes = '|' -%}
+                    {%- for variant in upsell.variants -%}
+                      {%- assign size_label = variant.options[size_i] -%}
+                      {%- assign size_token = '|' | append: size_label | append: '|' -%}
+                      {%- unless seen_sizes contains size_token -%}
+                        {%- assign seen_sizes = seen_sizes | append: size_label | append: '|' -%}
+                        {%- assign size_variant = variant -%}
+                        {%- for alt in upsell.variants -%}
+                          {%- if alt.options[size_i] == size_label and alt.available -%}
+                            {%- assign size_variant = alt -%}
+                            {%- break -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                        <label>
+                          <input type="radio" name="upsell-size" value="{{ size_variant.id }}" data-upsell-variant {% unless size_variant.available %}disabled{% endunless %}>
+                          <span>{{ size_label | escape }}</span>
+                        </label>
+                      {%- endunless -%}
+                    {%- endfor -%}
+                  {%- else -%}
+                    {%- for variant in upsell.variants -%}
+                      <label>
+                        <input type="radio" name="upsell-size" value="{{ variant.id }}" data-upsell-variant {% unless variant.available %}disabled{% endunless %}>
+                        <span>{{ variant.title | escape }}</span>
+                      </label>
+                    {%- endfor -%}
+                  {%- endif -%}
                 </div>
               {%- endunless -%}
-              <button type="button" class="htc-btn" data-upsell-add data-default-id="{{ upsell.selected_or_first_available_variant.id }}" data-needs-size="{% if upsell.has_only_default_variant %}false{% else %}true{% endif %}">
-                {%- if upsell.has_only_default_variant -%}{{ 'commerce.product.add_to_cart' | t }}{%- else -%}{{ 'commerce.product.choose_size' | t }}{%- endif -%}
+              <button type="button" class="htc-btn" data-upsell-add data-default-id="{{ upsell.selected_or_first_available_variant.id }}" data-needs-size="{% if upsell.has_only_default_variant %}false{% else %}true{% endif %}" data-add-label="{{ 'modern.cart.upsell_add' | t | escape }}">
+                {{ 'modern.cart.upsell_add' | t }}
               </button>
             </div>
           {%- endunless -%}

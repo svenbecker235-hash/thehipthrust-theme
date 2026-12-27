@@ -1,7 +1,12 @@
 {%- if product -%}
-  {{ 'htc-story.css' | asset_url | stylesheet_tag }}
-  {{ 'htc-lux-story.css' | asset_url | stylesheet_tag }}
-  {{ 'htc-iron-story.css' | asset_url | stylesheet_tag }}
+  <link rel="stylesheet" href="{{ 'htc-story.css' | asset_url }}" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="{{ 'htc-lux-story.css' | asset_url }}" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="{{ 'htc-iron-story.css' | asset_url }}" media="print" onload="this.media='all'">
+  <noscript>
+    {{ 'htc-story.css' | asset_url | stylesheet_tag }}
+    {{ 'htc-lux-story.css' | asset_url | stylesheet_tag }}
+    {{ 'htc-iron-story.css' | asset_url | stylesheet_tag }}
+  </noscript>
   <script src="{{ 'htc-story.js' | asset_url }}" defer></script>
   <script>document.documentElement.classList.add('htc-story-js');setTimeout(function(){if(!window.htcStoryReady){document.querySelectorAll('[data-htc-reveal],[data-htc-draw]').forEach(function(e){e.classList.add('is-in')})}},4000);</script>
   {%- liquid

@@ -105,9 +105,10 @@ body.htc-modern .htc-announce p { margin: 0; color: #FFFFFF; font-size: 12px; }
   background: #FFFFFF; border-bottom: 1px solid #111111;
 }
 .htc-header__bar {
-  display: grid; grid-template-columns: 44px 1fr auto;
-  align-items: center; min-height: var(--header-h); padding: 0 var(--gutter);
+  display: flex; align-items: center; gap: 8px;
+  min-height: 64px; height: 64px; padding: 0 var(--gutter);
 }
+.htc-header__bar .htc-wordmark { margin-inline: auto; }
 .htc-header__nav { display: none; }
 .htc-wordmark {
   display: flex; flex-direction: column; align-items: center; text-decoration: none;
@@ -127,21 +128,20 @@ body.htc-modern .htc-iconbtn {
   background: #1F3A5F; color: #FFFFFF; font-size: 12px; line-height: 16px; text-align: center; font-weight: 700;
 }
 .htc-header__tools { display: flex; justify-content: flex-end; }
-@media (min-width: 990px) {
-  .htc-header__bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 24px; }
+@media (min-width: 1024px) {
+  .htc-header__bar { gap: 24px; height: 68px; min-height: 68px; }
   body.htc-modern .htc-menu-btn { display: none; }
-  .htc-wordmark { grid-column: 1; justify-self: start; align-items: flex-start; }
+  .htc-header__bar .htc-wordmark { margin-inline: 0; align-items: flex-start; flex: 0 0 auto; }
   .htc-header__nav {
-    grid-column: 2; display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
-    gap: 12px; min-width: 0;
+    display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
+    gap: 12px; flex: 1 1 auto; min-width: 0;
   }
-  .htc-header__tools { grid-column: 3; }
   .htc-header__nav a {
     text-decoration: none; font-size: 12px; font-weight: 700; text-transform: uppercase;
     letter-spacing: .02em; white-space: nowrap; flex-shrink: 0;
   }
   .htc-header__nav a[aria-current="page"] { color: #1F3A5F; }
-  .htc-header__tools { justify-self: end; }
+  .htc-header__tools { flex: 0 0 auto; margin-left: 0; }
 }
 @media (min-width: 1280px) {
   .htc-header__nav { gap: 16px; }
@@ -374,8 +374,10 @@ body.htc-modern .htc-remove {
   min-height: 44px; margin-top: 8px; border: 0; background: none; color: #1F3A5F; text-decoration: underline; padding: 0; cursor: pointer;
 }
 .htc-upsell { display: grid; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #111111; }
-.htc-upsell__row { display: grid; grid-template-columns: 64px 1fr; gap: 10px; }
-.htc-upsell img { width: 64px; height: 80px; object-fit: cover; }
+.htc-upsell__row { display: grid; grid-template-columns: 80px 1fr; gap: 10px; }
+.htc-upsell img { width: 80px; height: 100px; object-fit: cover; }
+.htc-tax { margin: 0; font-size: 14px; }
+.htc-tax a { color: #1F3A5F; }
 .htc-pagecart { padding: 32px 0 64px; }
 
 .htc-footer { background: #111111; color: #FFFFFF; padding: 48px 16px 32px; }
@@ -417,5 +419,5 @@ body.htc-modern .button, body.htc-modern .button--primary {
 .club-questions details { border-top: 1px solid #111111; }
 .club-questions summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
 .nf-lang { display: none; }
-@media (min-width: 990px) { .nf-lang { display: flex; gap: 8px; font-size: 12px; } }
+@media (min-width: 1024px) { .nf-lang { display: flex; gap: 8px; font-size: 12px; } }
 .nf-lang a { text-decoration: none; }
