@@ -1,7 +1,13 @@
 <section class="htc-section" aria-labelledby="UgcTitle-{{ section.id }}">
   <div class="htc-wrap">
     <div class="htc-railhead">
-      <h2 class="htc-h2" id="UgcTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {%- liquid
+        assign ugc_heading = section.settings.heading
+        if ugc_heading == blank or ugc_heading == 'Im Club' or ugc_heading == 'In the club'
+          assign ugc_heading = 'modern.home.ugc' | t
+        endif
+      -%}
+      <h2 class="htc-h2" id="UgcTitle-{{ section.id }}">{{ ugc_heading | escape }}</h2>
       {%- if section.settings.link != blank -%}
         <a class="htc-link" href="{{ section.settings.link }}" rel="noopener" target="_blank">{{ section.settings.link_label | escape }}</a>
       {%- endif -%}

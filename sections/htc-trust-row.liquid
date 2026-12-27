@@ -1,10 +1,25 @@
-<section class="htc-section" aria-label="{{ section.settings.label | default: 'Vorteile' | escape }}">
+<section class="htc-section" aria-label="{{ 'modern.home.trust_label' | t | escape }}">
   <div class="htc-wrap">
     <ul class="htc-usp" role="list">
       {%- for block in section.blocks -%}
         <li {{ block.shopify_attributes }}>
-          <b>{{ block.settings.title | escape }}</b>
-          {{ block.settings.text | escape }}
+          {%- case forloop.index -%}
+            {%- when 1 -%}
+              <b>{{ 'modern.home.trust_1_title' | t }}</b>
+              {{ 'modern.home.trust_1_text' | t }}
+            {%- when 2 -%}
+              <b>{{ 'modern.home.trust_2_title' | t }}</b>
+              {{ 'modern.home.trust_2_text' | t }}
+            {%- when 3 -%}
+              <b>{{ 'modern.home.trust_3_title' | t }}</b>
+              {{ 'modern.home.trust_3_text' | t }}
+            {%- when 4 -%}
+              <b>{{ 'modern.home.trust_4_title' | t }}</b>
+              {{ 'modern.home.trust_4_text' | t }}
+            {%- else -%}
+              <b>{{ block.settings.title | escape }}</b>
+              {{ block.settings.text | escape }}
+          {%- endcase -%}
         </li>
       {%- endfor -%}
     </ul>

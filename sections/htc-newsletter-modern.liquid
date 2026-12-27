@@ -1,7 +1,17 @@
 <section class="htc-news" aria-labelledby="NewsTitle-{{ section.id }}">
   <div class="htc-wrap">
     <h2 class="htc-h2" id="NewsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-    {%- if section.settings.text != blank -%}<p>{{ section.settings.text | escape }}</p>{%- endif -%}
+    {%- liquid
+      assign news_text = section.settings.text
+      assign news_cta = section.settings.button_label
+      if news_text == 'Neue Drops bekommst du zuerst.' or news_text == blank
+        assign news_text = 'modern.home.news_text' | t
+      endif
+      if news_cta == blank or news_cta == 'Mitmachen' or news_cta == 'Join'
+        assign news_cta = 'modern.home.news_cta' | t
+      endif
+    -%}
+    {%- if news_text != blank -%}<p>{{ news_text | escape }}</p>{%- endif -%}
     {%- form 'customer', id: 'HtcNewsletterModern', class: 'htc-news__form' -%}
       <input type="hidden" name="contact[tags]" value="newsletter">
       {%- if form.posted_successfully? -%}
@@ -9,7 +19,7 @@
       {%- else -%}
         <label class="visually-hidden" for="HtcNewsEmailModern">{{ 'htc.news.label' | t }}</label>
         <input id="HtcNewsEmailModern" type="email" name="contact[email]" required autocomplete="email" placeholder="{{ 'htc.news.placeholder' | t }}">
-        <button class="htc-btn" type="submit">{{ section.settings.button_label | default: 'Mitmachen' | escape }}</button>
+        <button class="htc-btn" type="submit">{{ news_cta | escape }}</button>
         {%- if form.errors -%}<p role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
       {%- endif -%}
     {%- endform -%}

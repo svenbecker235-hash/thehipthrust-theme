@@ -1,8 +1,14 @@
 <section class="htc-section" aria-labelledby="TilesTitle-{{ section.id }}">
   <div class="htc-wrap">
-    {%- if section.settings.heading != blank -%}
+    {%- liquid
+      assign tiles_heading = section.settings.heading
+      if tiles_heading == blank or tiles_heading == 'Shop by Kategorie' or tiles_heading == 'Shop by category' or tiles_heading == 'Kategorien'
+        assign tiles_heading = 'modern.home.categories' | t
+      endif
+    -%}
+    {%- if tiles_heading != blank -%}
       <div class="htc-railhead">
-        <h2 class="htc-h2" id="TilesTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        <h2 class="htc-h2" id="TilesTitle-{{ section.id }}">{{ tiles_heading | escape }}</h2>
       </div>
     {%- endif -%}
     <div class="htc-tiles">

@@ -9,7 +9,13 @@
 {%- if source.products.size > 1 -%}
   <div class="shell">
     <section class="nf-recs" aria-labelledby="RecsTitle-{{ section.id }}">
-      <h2 class="nf-recs__title" id="RecsTitle-{{ section.id }}">{% if section.settings.heading != blank %}{{ section.settings.heading | escape }}{% else %}{{ 'modern.product.cross_sell' | t }}{% endif %}</h2>
+      {%- liquid
+        assign rec_heading = section.settings.heading
+        if rec_heading == blank or rec_heading == 'Kombiniere dazu' or rec_heading == 'Pair it with'
+          assign rec_heading = 'modern.product.cross_sell' | t
+        endif
+      -%}
+      <h2 class="nf-recs__title" id="RecsTitle-{{ section.id }}">{{ rec_heading | escape }}</h2>
       <div class="nf-recs__grid">
         {%- for item in source.products limit: 12 -%}
           {%- if item.id == product.id or shown >= max_items -%}{%- continue -%}{%- endif -%}

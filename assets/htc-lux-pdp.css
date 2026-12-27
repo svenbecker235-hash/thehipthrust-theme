@@ -51,7 +51,7 @@
 .lpdp__acc summary::-webkit-details-marker { display: none; }
 .lpdp__acc summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border: solid currentColor; border-width: 0 1.3px 1.3px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease; }
 .lpdp__acc details[open] summary::after { transform: translateY(2px) rotate(225deg); }
-.lpdp__body { padding: 0 0 20px; font-size: .97rem; line-height: 1.6; color: #5B454B; }
+.lpdp__body { padding: 0 0 20px; font-size: .97rem; line-height: 1.6; color: #111111; }
 .lpdp__body p { margin: 0 0 10px; }
 .lpdp__body > :last-child { margin-bottom: 0; }
 .lpdp__specs { margin: 0; display: grid; gap: 9px; }

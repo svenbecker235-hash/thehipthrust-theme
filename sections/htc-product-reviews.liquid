@@ -1,8 +1,27 @@
+{%- liquid
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0
+  assign judgeme = product.metafields.judgeme.review_widget_data.value
+  assign judgeme_count = judgeme.number_of_reviews | default: 0 | plus: 0
+  assign review_blocks = 0
+  for block in section.blocks
+    if block.type == 'review' and block.settings.text != blank
+      assign review_blocks = review_blocks | plus: 1
+    endif
+  endfor
+  assign show_reviews = false
+  if rating_count > 0 or judgeme_count > 0 or review_blocks > 0
+    assign show_reviews = true
+  endif
+  assign reviews_heading = section.settings.heading
+  if reviews_heading == blank or reviews_heading == 'Bewertungen' or reviews_heading == 'Reviews'
+    assign reviews_heading = 'modern.product.reviews_link' | t
+  endif
+-%}
+{%- if show_reviews -%}
 <section class="htc-reviews" id="htc-reviews" aria-labelledby="ReviewsTitle-{{ section.id }}">
   <div class="htc-wrap">
-    <h2 class="htc-h2" id="ReviewsTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-    {%- assign rating = product.metafields.reviews.rating.value -%}
-    {%- assign rating_count = product.metafields.reviews.rating_count.value -%}
+    <h2 class="htc-h2" id="ReviewsTitle-{{ section.id }}">{{ reviews_heading | escape }}</h2>
     {%- if rating != blank -%}
       <p class="htc-reviews__avg">{{ rating.rating }} / {{ rating.scale_max }}</p>
       <p>{{ 'modern.product.rating' | t: rating: rating.rating, count: rating_count }}</p>
@@ -20,11 +39,9 @@
         </article>
       {%- endif -%}
     {%- endfor -%}
-    {%- if rating == blank and product.metafields.judgeme.widget == blank and section.blocks.size == 0 -%}
-      <p>{{ 'modern.product.reviews_empty' | t }}</p>
-    {%- endif -%}
   </div>
 </section>
+{%- endif -%}
 {% schema %}
 {
   "name": "Bewertungen",

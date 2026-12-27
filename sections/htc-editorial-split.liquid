@@ -9,9 +9,19 @@
   <div class="htc-split__copy">
     {%- if section.settings.kicker != blank -%}<p class="htc-kicker">{{ section.settings.kicker | escape }}</p>{%- endif -%}
     <h2 class="htc-h2" id="SplitTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
-    {%- if section.settings.text != blank -%}<p class="htc-lead">{{ section.settings.text | escape }}</p>{%- endif -%}
-    {%- if section.settings.button_label != blank -%}
-      <p><a class="htc-btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label | escape }}</a></p>
+    {%- liquid
+      assign split_text = section.settings.text
+      assign split_cta = section.settings.button_label
+      if split_text == 'Ein Club für Frauen, die schwer heben und dabei gut aussehen.' or split_text == blank
+        assign split_text = 'modern.home.split_text' | t
+      endif
+      if split_cta == 'Neu im Club' or split_cta == 'New in the club' or split_cta == blank
+        assign split_cta = 'modern.home.new_in' | t
+      endif
+    -%}
+    {%- if split_text != blank -%}<p class="htc-lead">{{ split_text | escape }}</p>{%- endif -%}
+    {%- if split_cta != blank -%}
+      <p><a class="htc-btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ split_cta | escape }}</a></p>
     {%- endif -%}
   </div>
 </section>

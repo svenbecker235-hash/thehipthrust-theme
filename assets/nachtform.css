@@ -199,8 +199,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --ink-soft: #585054;
   --night-line: #473b46;
   --paper-line: #baaaa8;
-  --font-display: "Barlow Condensed", "Arial Narrow", Barlow, sans-serif;
-  --font-body: Barlow, Arial, sans-serif;
+  --font-display: Archivo, "Arial Narrow", sans-serif;
+  --font-body: Archivo, Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --gutter: clamp(20px, 5vw, 64px);
   --shell: 1440px;

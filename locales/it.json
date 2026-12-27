@@ -542,7 +542,8 @@
   "modern": {
     "cart": {
       "decrease": "Diminuisci quantità",
-      "increase": "Aumenta quantità"
+      "increase": "Aumenta quantità",
+      "close": "Close cart"
     },
     "hero": {
       "pause": "Metti in pausa il video"
@@ -564,8 +565,15 @@
       "fit": "Size & fit",
       "material": "Material & care",
       "shipping": "Shipping & returns",
-      "shipping_fallback": "Shipping and returns details are in the shop policies.",
-      "cross_sell": "Pair it with"
+      "shipping_fallback": "Shipping to Germany from €3.99, free from €60. 14-day returns.",
+      "cross_sell": "Pair it with",
+      "close_size_guide": "Close size guide",
+      "size_guide_text": "Measure a shirt that fits you well, laid flat. Width and length appear in the chart once they are saved for this product.",
+      "fit_fallback": "Compare the measurements with a shirt that already fits you well.",
+      "material_fallback": "Material and care details are on the label and in the product details.",
+      "trust_ship": "Free shipping from €60 in Germany",
+      "trust_return": "14-day returns",
+      "trust_pay": "Pay securely with Shop Pay, Apple Pay and card"
     },
     "nav": {
       "bestsellers": "Bestsellers"
@@ -573,6 +581,30 @@
     "card": {
       "sale": "Sale",
       "quick_add": "Quick add {{ title }}"
+    },
+    "announce": {
+      "default": "Free shipping from €60 (DE)"
+    },
+    "home": {
+      "categories": "Shop by category",
+      "hero_text": "Oversized pump covers, crop tops and hoodies for girls who lift heavy.",
+      "hero_cta": "Shop now",
+      "new_in": "New in the club",
+      "view_all": "View all",
+      "view_new": "All new arrivals",
+      "split_text": "A club for women who lift heavy and still look good.",
+      "ugc": "In the club",
+      "news_text": "New drops reach you first.",
+      "news_cta": "Join",
+      "trust_label": "Your benefits",
+      "trust_1_title": "Free shipping from €60",
+      "trust_1_text": "within Germany",
+      "trust_2_title": "4–10 business days",
+      "trust_2_text": "delivery in Germany",
+      "trust_3_title": "14-day returns",
+      "trust_3_text": "You pay the return shipping.",
+      "trust_4_title": "Secure checkout",
+      "trust_4_text": "Encrypted payment"
     }
   }
 }

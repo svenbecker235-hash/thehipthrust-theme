@@ -16,15 +16,15 @@
         "image_mobile": "shopify://shop_images/htc-camp3-locker-mobile.jpg",
         "kicker": "The Hip Thrust Club",
         "heading": "Soft aesthetic.\nSerious lifting.",
-        "text": "Oversized Pump Covers, Crop Tops und Hoodies für Mädels, die schwer heben.",
-        "button_label": "Jetzt shoppen",
+        "text": "Oversized pump covers, crop tops and hoodies for girls who lift heavy.",
+        "button_label": "Shop now",
         "button_link": "shopify://collections/all"
       }
     },
     "cats": {
       "type": "htc-category-tiles",
       "settings": {
-        "heading": "Shop by Kategorie"
+        "heading": "Shop by category"
       },
       "blocks": {
         "a": {
@@ -70,7 +70,7 @@
       "type": "htc-rail-modern",
       "settings": {
         "heading": "Bestseller",
-        "link_label": "Alle ansehen",
+        "link_label": "View all",
         "collection": "club-classics",
         "limit": 8
       }
@@ -81,16 +81,16 @@
         "image": "shopify://shop_images/htc-camp2-club.jpg",
         "kicker": "The Club",
         "heading": "Soft Girl. Heavy Weights.",
-        "text": "Ein Club für Frauen, die schwer heben und dabei gut aussehen.",
-        "button_label": "Neu im Club",
+        "text": "A club for women who lift heavy and still look good.",
+        "button_label": "New in the club",
         "button_link": "shopify://collections/neu"
       }
     },
     "new": {
       "type": "htc-rail-modern",
       "settings": {
-        "heading": "Neu im Club",
-        "link_label": "Alle Neuheiten",
+        "heading": "New in the club",
+        "link_label": "All new arrivals",
         "collection": "neu",
         "limit": 8
       }
@@ -98,7 +98,7 @@
     "ugc": {
       "type": "htc-ugc",
       "settings": {
-        "heading": "Im Club",
+        "heading": "In the club",
         "link_label": "Instagram",
         "link": "https://instagram.com/thehipthrust.club"
       },
@@ -109,31 +109,6 @@
         "d": { "type": "shot", "settings": { "image": "shopify://shop_images/htc-camp2-coffee.jpg", "caption": "Coffee Club" } }
       },
       "block_order": ["a", "b", "c", "d"]
-    },
-    "apps": {
-      "type": "apps",
-      "blocks": {
-        "instafeed_app_block_JJ46hF": {
-          "type": "shopify://apps/instafeed/blocks/app-block/c447db20-095d-4a10-9725-b5977662c9d5",
-          "settings": {
-            "title": "",
-            "title_color": "",
-            "title_size_v2": 0,
-            "alignment": "center",
-            "instafeed_margin_top": 0,
-            "instafeed_margin_bottom": 0,
-            "instafeed_margin_sides": 0,
-            "show_instagram_link": false,
-            "link_alignment": "left",
-            "link_color": "#000000",
-            "background_color": "",
-            "feed_id": "",
-            "html_area": ""
-          }
-        }
-      },
-      "block_order": ["instafeed_app_block_JJ46hF"],
-      "settings": {}
     },
     "usp": {
       "type": "htc-trust-row",
@@ -150,10 +125,10 @@
       "type": "htc-newsletter-modern",
       "settings": {
         "heading": "You belong here.",
-        "text": "Neue Drops bekommst du zuerst.",
-        "button_label": "Mitmachen"
+        "text": "New drops reach you first.",
+        "button_label": "Join"
       }
     }
   },
-  "order": ["hero", "cats", "best", "split", "new", "ugc", "apps", "usp", "news"]
+  "order": ["hero", "cats", "best", "split", "new", "ugc", "usp", "news"]
 }

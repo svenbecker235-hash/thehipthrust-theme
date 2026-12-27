@@ -4,6 +4,12 @@
   assign heading = section.settings.heading
   assign text = section.settings.text
   assign cta = section.settings.button_label
+  if text == 'Oversized Pump Covers, Crop Tops und Hoodies für Mädels, die schwer heben.' or text == blank
+    assign text = 'modern.home.hero_text' | t
+  endif
+  if cta == 'Jetzt shoppen' or cta == 'Shop now' or cta == blank
+    assign cta = 'modern.home.hero_cta' | t
+  endif
   assign link = section.settings.button_link | default: routes.all_products_collection_url
   assign first = false
   if section.index == 1

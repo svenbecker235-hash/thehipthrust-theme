@@ -15,19 +15,19 @@
         "trust_ship": {
           "type": "trust",
           "settings": {
-            "text": "Gratisversand ab 60 € in Deutschland"
+            "text": "Free shipping from €60 in Germany"
           }
         },
         "trust_return": {
           "type": "trust",
           "settings": {
-            "text": "14 Tage Widerruf"
+            "text": "14-day returns"
           }
         },
         "trust_pay": {
           "type": "trust",
           "settings": {
-            "text": "Sicher bezahlen mit Shop Pay, Apple Pay und Karte"
+            "text": "Pay securely with Shop Pay, Apple Pay and card"
           }
         }
       },
@@ -39,7 +39,7 @@
       "settings": {
         "size_guide_heading": "Größentabelle",
         "size_guide_text": "<p>Miss ein gut sitzendes Shirt flach. Weite und Länge stehen in der Tabelle, sobald sie für dieses Produkt hinterlegt ist.</p>",
-        "model_info": "Modelinfo im Editor ergänzen: Größe und Körpergröße.",
+        "model_info": "",
         "fit_text": "<p>Vergleiche die Maße mit einem Shirt, das dir gut passt.</p>",
         "material_text": "<p>Material und Pflegehinweise stehen auf dem Etikett und in den Produktdetails.</p>",
         "shipping_text": "<p>Versand nach Deutschland ab 3,99 €, gratis ab 60 €. 14 Tage Widerruf.</p>"
@@ -48,7 +48,7 @@
     "recommendations": {
       "type": "nachtform-product-recommendations",
       "settings": {
-        "heading": "Kombiniere dazu",
+        "heading": "Pair it with",
         "collection": "",
         "limit": 4
       }
@@ -269,7 +269,7 @@
     "reviews": {
       "type": "htc-product-reviews",
       "settings": {
-        "heading": "Bewertungen"
+        "heading": "Reviews"
       }
     }
   },

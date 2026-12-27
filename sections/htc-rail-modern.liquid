@@ -4,13 +4,22 @@
     assign source = collections.all
   endif
   assign heading = section.settings.heading
+  assign link_label = section.settings.link_label
+  if heading == 'Neu im Club' or heading == 'New in the club'
+    assign heading = 'modern.home.new_in' | t
+  endif
+  if link_label == blank or link_label == 'Alle ansehen' or link_label == 'View all'
+    assign link_label = 'modern.home.view_all' | t
+  elsif link_label == 'Alle Neuheiten' or link_label == 'All new arrivals'
+    assign link_label = 'modern.home.view_new' | t
+  endif
 -%}
 {%- if source.products.size > 0 -%}
 <section class="htc-section" aria-labelledby="RailTitle-{{ section.id }}">
   <div class="htc-wrap">
     <div class="htc-railhead">
       <h2 class="htc-h2" id="RailTitle-{{ section.id }}">{{ heading | escape }}</h2>
-      <a class="htc-link" href="{{ source.url }}">{{ section.settings.link_label | default: 'Alle ansehen' }}</a>
+      <a class="htc-link" href="{{ source.url }}">{{ link_label | escape }}</a>
     </div>
   </div>
   <div class="htc-rail" data-rail tabindex="0" aria-labelledby="RailTitle-{{ section.id }}" style="padding-inline: var(--gutter);">

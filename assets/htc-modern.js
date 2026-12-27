@@ -197,10 +197,16 @@
 
   var sticky = document.querySelector('[data-sticky-atc]');
   var atc = document.querySelector('[data-atc]');
-  if (sticky && atc && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      sticky.classList.toggle('is-visible', !entries[0].isIntersecting);
-    }).observe(atc);
+  function syncSticky() {
+    if (!sticky || !atc) return;
+    var show = window.matchMedia('(max-width: 989px)').matches && atc.getBoundingClientRect().bottom < 0;
+    sticky.classList.toggle('is-visible', show);
+  }
+  if (sticky && atc) {
+    sticky.classList.remove('is-visible');
+    window.addEventListener('scroll', syncSticky, { passive: true });
+    window.addEventListener('resize', syncSticky);
+    syncSticky();
   }
   var stickyAdd = document.querySelector('[data-sticky-add]');
   if (stickyAdd) {
@@ -281,7 +287,8 @@
 
   var track = document.querySelector('[data-gallery-track]');
   if (track) {
-    var slides = track.querySelectorAll('img');
+    var slides = track.querySelectorAll('.htc-gallery__slide');
+    if (!slides.length) slides = track.querySelectorAll('img');
     var dots = document.querySelector('[data-gallery-dots]');
     var count = document.querySelector('[data-gallery-count]');
     if (dots) {

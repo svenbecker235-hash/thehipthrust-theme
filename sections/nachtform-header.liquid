@@ -1,9 +1,6 @@
 {% liquid
   assign brand_name = settings.brand_name | default: shop.name
-  assign announce = section.settings.announcement_en
-  if request.locale.iso_code == 'de'
-    assign announce = section.settings.announcement
-  endif
+  assign announce = 'modern.announce.default' | t
   if localization.country.iso_code == 'US' and section.settings.announcement_us != blank
     assign announce = section.settings.announcement_us
   endif
@@ -70,7 +67,7 @@
   "name": "Kopfzeile",
   "settings": [
     {"type": "text", "id": "announcement", "label": "Ankündigungsleiste (Deutsch)", "default": "Gratisversand ab 60 € (DE)"},
-    {"type": "text", "id": "announcement_en", "label": "Ankündigungsleiste (Englisch)", "default": "Shipping worldwide"},
+    {"type": "text", "id": "announcement_en", "label": "Ankündigungsleiste (Englisch)", "default": "Free shipping from €60 (DE)"},
     {"type": "text", "id": "announcement_us", "label": "Ankündigungsleiste (USA)", "default": "Free shipping on US orders over $100"},
     {"type": "link_list", "id": "menu", "label": "Hauptmenü (optional)"}
   ]
