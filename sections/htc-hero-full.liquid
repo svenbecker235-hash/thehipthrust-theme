@@ -1,6 +1,6 @@
 {%- liquid
   assign img = section.settings.image
-  assign img_m = section.settings.image_mobile | default: img
+  assign img_m = section.settings.image_mobile
   assign heading = section.settings.heading
   assign text = section.settings.text
   assign cta = section.settings.button_label
@@ -21,26 +21,31 @@
       assign mp4 = s.url
     endif
   endfor
+  assign hero_alt = 'Two models in a dark studio wearing the Talk Less Thrust More hoodie and the Leo crop top'
 -%}
 {%- if first and img != blank -%}
-  <link rel="preload" as="image" href="{{ img_m | image_url: width: 480 }}" imagesrcset="{{ img_m | image_url: width: 380 }} 380w, {{ img_m | image_url: width: 480 }} 480w, {{ img_m | image_url: width: 600 }} 600w, {{ img_m | image_url: width: 800 }} 800w" imagesizes="100vw" media="(max-width: 749px)" fetchpriority="high">
-  <link rel="preload" as="image" href="{{ img | image_url: width: 1600 }}" imagesrcset="{{ img | image_url: width: 800 }} 800w, {{ img | image_url: width: 1200 }} 1200w, {{ img | image_url: width: 1600 }} 1600w, {{ img | image_url: width: 2000 }} 2000w" imagesizes="100vw" media="(min-width: 750px)" fetchpriority="high">
+  <link rel="preload" as="image" href="{{ img_m | default: img | image_url: width: 800 }}" imagesrcset="{{ img_m | default: img | image_url: width: 480 }} 480w, {{ img_m | default: img | image_url: width: 800 }} 800w, {{ img_m | default: img | image_url: width: 1200 }} 1200w" imagesizes="100vw" media="(max-width: 767px)" fetchpriority="high">
+  <link rel="preload" as="image" href="{{ img | image_url: width: 1600 }}" imagesrcset="{{ img | image_url: width: 1200 }} 1200w, {{ img | image_url: width: 1600 }} 1600w, {{ img | image_url: width: 2000 }} 2000w" imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high">
 {%- endif -%}
 <section class="htc-hero" aria-labelledby="HeroTitle-{{ section.id }}">
   <div class="htc-hero__media">
-    {%- if img != blank -%}
-      <picture>
-        <source media="(max-width: 749px)" srcset="{{ img_m | image_url: width: 380 }} 380w, {{ img_m | image_url: width: 480 }} 480w, {{ img_m | image_url: width: 600 }} 600w, {{ img_m | image_url: width: 800 }} 800w, {{ img_m | image_url: width: 1200 }} 1200w" sizes="100vw">
-        {%- assign hero_alt = img.alt | default: heading -%}
+    <picture>
+      {%- if img_m != blank -%}
+        <source media="(max-width: 767px)" srcset="{{ img_m | image_url: width: 480 }} 480w, {{ img_m | image_url: width: 800 }} 800w, {{ img_m | image_url: width: 1080 }} 1080w" sizes="100vw" width="{{ img_m.width }}" height="{{ img_m.height }}">
+      {%- else -%}
+        <source media="(max-width: 767px)" srcset="{{ 'htc-v2-01-hero-mobile.webp' | asset_url }}" width="1080" height="1620">
+      {%- endif -%}
+      {%- if img != blank -%}
+        {%- assign hero_alt = img.alt | default: hero_alt -%}
         {%- if first -%}
-          {{ img | image_url: width: 2000 | image_tag: widths: '800, 1200, 1600, 2000', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: hero_alt }}
+          {{ img | image_url: width: 2000 | image_tag: widths: '1200, 1600, 2000, 2752', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: hero_alt }}
         {%- else -%}
-          {{ img | image_url: width: 2000 | image_tag: widths: '800, 1200, 1600, 2000', sizes: '100vw', loading: 'lazy', alt: hero_alt }}
+          {{ img | image_url: width: 2000 | image_tag: widths: '1200, 1600, 2000, 2752', sizes: '100vw', loading: 'lazy', alt: hero_alt }}
         {%- endif -%}
-      </picture>
-    {%- else -%}
-      {{ 'lifestyle-1' | placeholder_svg_tag }}
-    {%- endif -%}
+      {%- else -%}
+        <img src="{{ 'htc-v2-01-hero-desktop.webp' | asset_url }}" alt="{{ hero_alt | escape }}" width="2752" height="1536" loading="eager" fetchpriority="high" decoding="async">
+      {%- endif -%}
+    </picture>
     {%- if mp4 != blank -%}
       <video muted loop playsinline preload="none" data-hero-video data-src="{{ mp4 }}" aria-hidden="true"></video>
     {%- endif -%}

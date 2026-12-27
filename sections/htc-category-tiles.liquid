@@ -17,8 +17,21 @@
           assign tile_img = block.settings.image
           assign tile_link = block.settings.link
           assign tile_label = block.settings.label
-          if tile_img == blank and block.settings.collection != blank
-            assign tile_img = block.settings.collection.featured_image | default: block.settings.collection.products.first.featured_image
+          assign tile_asset = ''
+          assign tile_alt = tile_label
+          assign tile_handle = block.settings.collection.handle | default: block.settings.collection
+          if tile_handle == 'pump-covers' or tile_label == 'Pump Covers'
+            assign tile_asset = 'htc-v2-02-cat-pump-covers.webp'
+            assign tile_alt = 'Model wearing the white oversized pump cover with the club back print'
+          elsif tile_handle == 'crop-tops' or tile_label == 'Crop Tops'
+            assign tile_asset = 'htc-v2-03-cat-crop-tops.webp'
+            assign tile_alt = 'Model wearing the white Leo crop top'
+          elsif tile_handle == 'hoodies-sweater' or tile_label == 'Hoodies'
+            assign tile_asset = 'htc-v2-04-cat-hoodies.webp'
+            assign tile_alt = 'Model wearing the medium gray Cozy Club heavy boxy hoodie'
+          elsif tile_handle == 'longsleeves' or tile_label == 'Longsleeves'
+            assign tile_asset = 'htc-v2-05-cat-longsleeves.webp'
+            assign tile_alt = 'Model wearing the white Hip Thrust Club longsleeve'
           endif
           if tile_link == blank and block.settings.collection != blank
             assign tile_link = block.settings.collection.url
@@ -28,8 +41,11 @@
           endif
         -%}
         <a class="htc-tile" href="{{ tile_link | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
-          {%- if tile_img -%}
-            {{ tile_img | image_url: width: 900 | image_tag: widths: '320, 480, 720, 900', sizes: '(max-width: 749px) 50vw, 25vw', alt: tile_img.alt | default: tile_label, loading: 'lazy' }}
+          {%- if tile_img != blank -%}
+            {%- assign tile_picker_alt = tile_img.alt | default: tile_label -%}
+            {{ tile_img | image_url: width: 900 | image_tag: widths: '320, 480, 720, 900', sizes: '(max-width: 749px) 50vw, 25vw', alt: tile_picker_alt, loading: 'lazy', decoding: 'async' }}
+          {%- elsif tile_asset != blank -%}
+            <img src="{{ tile_asset | asset_url }}" alt="{{ tile_alt | escape }}" width="1000" height="1250" loading="lazy" decoding="async">
           {%- else -%}
             {{ 'collection-1' | placeholder_svg_tag }}
           {%- endif -%}

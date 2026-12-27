@@ -169,7 +169,10 @@ body.htc-modern .htc-iconbtn {
 
 .htc-hero { position: relative; height: 70vh; min-height: 70vh; color: #FFFFFF; background: #111111; }
 .htc-hero__media, .htc-hero__media img, .htc-hero__media video, .htc-hero__media svg {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center;
+}
+@media (max-width: 767px) {
+  .htc-hero__media img { object-position: center top; }
 }
 .htc-hero__media::after {
   content: ""; position: absolute; inset: 0;
@@ -193,10 +196,13 @@ body.htc-modern .htc-hero .htc-btn { margin-top: 16px; align-self: flex-start; }
 .htc-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (min-width: 750px) { .htc-tiles { grid-template-columns: repeat(4, 1fr); gap: 10px; } }
 .htc-tile { position: relative; display: block; aspect-ratio: 4/5; overflow: hidden; text-decoration: none; background: #FFFFFF; }
-.htc-tile img, .htc-tile svg { width: 100%; height: 100%; object-fit: cover; }
+.htc-tile img, .htc-tile svg { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.htc-tile::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 25%;
+  background: linear-gradient(transparent, rgba(17,17,17,.82)); pointer-events: none;
+}
 .htc-tile span {
-  position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 12px 12px;
-  background: linear-gradient(transparent, rgba(17,17,17,.72));
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 24px 12px 12px;
   color: #FFFFFF; font-weight: 800; font-size: 16px; text-transform: uppercase; letter-spacing: .04em;
 }
 
@@ -240,13 +246,13 @@ body.htc-modern .htc-quick {
 .htc-split { display: grid; }
 @media (min-width: 900px) { .htc-split { grid-template-columns: 1.1fr .9fr; min-height: 64vh; } }
 .htc-split__media { min-height: 48vh; }
-.htc-split__media img { width: 100%; height: 100%; object-fit: cover; }
+.htc-split__media img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .htc-split__copy { display: flex; flex-direction: column; justify-content: center; padding: 48px var(--gutter); background: #FFFFFF; }
 
 .htc-ugc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (min-width: 750px) { .htc-ugc { grid-template-columns: repeat(4, 1fr); gap: 10px; } }
 .htc-ugc figure { margin: 0; aspect-ratio: 4/5; overflow: hidden; }
-.htc-ugc img { width: 100%; height: 100%; object-fit: cover; }
+.htc-ugc img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .htc-usp { display: grid; gap: 16px; list-style: none; margin: 0; padding: 0; }
 @media (min-width: 750px) { .htc-usp { grid-template-columns: repeat(4, 1fr); } }
 .htc-usp li { padding: 16px 0; border-top: 1px solid #111111; }

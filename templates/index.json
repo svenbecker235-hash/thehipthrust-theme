@@ -12,8 +12,6 @@
     "hero": {
       "type": "htc-hero-full",
       "settings": {
-        "image": "shopify://shop_images/htc-camp3-locker-wide.jpg",
-        "image_mobile": "shopify://shop_images/htc-camp3-locker-mobile.jpg",
         "kicker": "The Hip Thrust Club",
         "heading": "Soft aesthetic.\nSerious lifting.",
         "text": "Oversized pump covers, crop tops and hoodies for girls who lift heavy.",
@@ -30,7 +28,6 @@
         "a": {
           "type": "tile",
           "settings": {
-            "image": "shopify://shop_images/htc-camp2-pump.jpg",
             "label": "Pump Covers",
             "collection": "pump-covers",
             "link": "shopify://collections/pump-covers"
@@ -39,7 +36,6 @@
         "b": {
           "type": "tile",
           "settings": {
-            "image": "shopify://shop_images/htc-camp2-crop.jpg",
             "label": "Crop Tops",
             "collection": "crop-tops",
             "link": "shopify://collections/crop-tops"
@@ -48,7 +44,6 @@
         "c": {
           "type": "tile",
           "settings": {
-            "image": "shopify://shop_images/htc-camp2-hoodie.jpg",
             "label": "Hoodies",
             "collection": "hoodies-sweater",
             "link": "shopify://collections/hoodies-sweater"
@@ -57,7 +52,6 @@
         "d": {
           "type": "tile",
           "settings": {
-            "image": "shopify://shop_images/htc-camp2-long.jpg",
             "label": "Longsleeves",
             "collection": "longsleeves",
             "link": "shopify://collections/longsleeves"
@@ -78,7 +72,6 @@
     "split": {
       "type": "htc-editorial-split",
       "settings": {
-        "image": "shopify://shop_images/htc-camp2-club.jpg",
         "kicker": "The Club",
         "heading": "Soft Girl. Heavy Weights.",
         "text": "A club for women who lift heavy and still look good.",
@@ -103,10 +96,10 @@
         "link": "https://instagram.com/thehipthrust.club"
       },
       "blocks": {
-        "a": { "type": "shot", "settings": { "image": "shopify://shop_images/htc-camp2-legday.jpg", "caption": "Legday im Club" } },
-        "b": { "type": "shot", "settings": { "image": "shopify://shop_images/htc-camp2-upper.jpg", "caption": "Upper Body" } },
-        "c": { "type": "shot", "settings": { "image": "shopify://shop_images/htc-camp2-rest.jpg", "caption": "Rest Day" } },
-        "d": { "type": "shot", "settings": { "image": "shopify://shop_images/htc-camp2-coffee.jpg", "caption": "Coffee Club" } }
+        "a": { "type": "shot", "settings": { "caption": "Legday im Club" } },
+        "b": { "type": "shot", "settings": { "caption": "Upper Body" } },
+        "c": { "type": "shot", "settings": { "caption": "Rest Day" } },
+        "d": { "type": "shot", "settings": { "caption": "Coffee Club" } }
       },
       "block_order": ["a", "b", "c", "d"]
     },
