@@ -128,13 +128,14 @@ body.htc-modern .htc-iconbtn {
 }
 .htc-header__tools { display: flex; justify-content: flex-end; }
 @media (min-width: 990px) {
-  .htc-header__bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; }
+  .htc-header__bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 24px; }
   body.htc-modern .htc-menu-btn { display: none; }
-  .htc-wordmark { justify-self: start; align-items: flex-start; }
+  .htc-wordmark { grid-column: 1; justify-self: start; align-items: flex-start; }
   .htc-header__nav {
-    display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
+    grid-column: 2; display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
     gap: 12px; min-width: 0;
   }
+  .htc-header__tools { grid-column: 3; }
   .htc-header__nav a {
     text-decoration: none; font-size: 12px; font-weight: 700; text-transform: uppercase;
     letter-spacing: .02em; white-space: nowrap; flex-shrink: 0;
