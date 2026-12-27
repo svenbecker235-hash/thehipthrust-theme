@@ -184,7 +184,16 @@ body.htc-modern .htc-iconbtn {
   padding: 48px var(--gutter) 32px;
 }
 .htc-hero__copy .htc-lead, .htc-hero .htc-kicker { color: #FFFFFF; }
-body.htc-modern .htc-hero .htc-btn { margin-top: 16px; align-self: flex-start; }
+body.htc-modern .htc-hero a.htc-btn {
+  margin-top: 16px; align-self: flex-start;
+  background-color: #FFFFFF; color: #111111; border: 1px solid #FFFFFF; border-radius: 0;
+}
+body.htc-modern .htc-hero a.htc-btn:hover {
+  background-color: #E5E5E5; border-color: #E5E5E5; color: #111111;
+}
+body.htc-modern .htc-hero a.htc-btn:focus-visible {
+  outline: 2px solid #FFFFFF; outline-offset: 2px;
+}
 .htc-hero__pause {
   position: absolute; right: var(--gutter); bottom: 16px; z-index: 2;
   width: 44px; height: 44px; border: 1px solid #FFFFFF; background: transparent; color: #FFFFFF;
