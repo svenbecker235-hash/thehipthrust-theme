@@ -1,14 +1,23 @@
 {%- if product -%}
-  <link rel="stylesheet" href="{{ 'htc-story.css' | asset_url }}" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="{{ 'htc-lux-story.css' | asset_url }}" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="{{ 'htc-iron-story.css' | asset_url }}" media="print" onload="this.media='all'">
   <noscript>
     {{ 'htc-story.css' | asset_url | stylesheet_tag }}
     {{ 'htc-lux-story.css' | asset_url | stylesheet_tag }}
     {{ 'htc-iron-story.css' | asset_url | stylesheet_tag }}
   </noscript>
-  <script src="{{ 'htc-story.js' | asset_url }}" defer></script>
-  <script>document.documentElement.classList.add('htc-story-js');setTimeout(function(){if(!window.htcStoryReady){document.querySelectorAll('[data-htc-reveal],[data-htc-draw]').forEach(function(e){e.classList.add('is-in')})}},4000);</script>
+  <script>
+    window.addEventListener('load', function () {
+      ['{{ 'htc-story.css' | asset_url }}', '{{ 'htc-lux-story.css' | asset_url }}', '{{ 'htc-iron-story.css' | asset_url }}'].forEach(function (href) {
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        document.head.appendChild(link);
+      });
+      var storyScript = document.createElement('script');
+      storyScript.src = '{{ 'htc-story.js' | asset_url }}';
+      storyScript.defer = true;
+      document.body.appendChild(storyScript);
+    });
+  </script>
   {%- liquid
     assign sticky_img = product.selected_or_first_available_variant.featured_image | default: product.featured_image
   -%}

@@ -577,7 +577,9 @@
       "trust_return": "14 Tage Widerruf",
       "trust_pay": "Sicher bezahlen mit Shop Pay, Apple Pay und Karte",
       "price_note": "Keine Ausweisung der MwSt. (§ 19 UStG), zzgl.",
-      "shipping_word": "Versand"
+      "shipping_word": "Versand",
+      "option_color": "Farbe",
+      "option_size": "Größe"
     },
     "nav": {
       "bestsellers": "Bestseller"

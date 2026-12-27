@@ -577,7 +577,9 @@
       "trust_return": "14-day returns",
       "trust_pay": "Pay securely with Shop Pay, Apple Pay and card",
       "price_note": "VAT not shown (small business, § 19 UStG), plus",
-      "shipping_word": "shipping"
+      "shipping_word": "shipping",
+      "option_color": "Colour",
+      "option_size": "Size"
     },
     "nav": {
       "bestsellers": "Bestsellers"

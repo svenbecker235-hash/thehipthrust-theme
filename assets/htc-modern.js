@@ -251,7 +251,10 @@
           btn.textContent = btn.getAttribute('data-choose');
           btn.setAttribute('aria-disabled', 'true');
         }
-        if (stickyBtn) stickyBtn.textContent = btn ? btn.getAttribute('data-choose') : stickyBtn.textContent;
+        if (stickyBtn) {
+          stickyBtn.textContent = btn ? btn.getAttribute('data-choose') : stickyBtn.textContent;
+          stickyBtn.setAttribute('aria-disabled', 'true');
+        }
         if (stickySize && btn) stickySize.textContent = btn.getAttribute('data-choose');
         return;
       }
@@ -272,7 +275,10 @@
         btn.disabled = !match.available;
         btn.removeAttribute('aria-disabled');
       }
-      if (stickyBtn && btn) stickyBtn.textContent = btn.textContent;
+      if (stickyBtn && btn) {
+        stickyBtn.textContent = btn.textContent;
+        stickyBtn.removeAttribute('aria-disabled');
+      }
       if (stickySize) {
         var sizeChecked = sizePicker && sizePicker.querySelector('[data-option]:checked');
         stickySize.textContent = sizeChecked ? sizeChecked.value : '';
@@ -289,24 +295,15 @@
   if (track) {
     var slides = track.querySelectorAll('.htc-gallery__slide');
     if (!slides.length) slides = track.querySelectorAll('img');
-    var dots = document.querySelector('[data-gallery-dots]');
     var count = document.querySelector('[data-gallery-count]');
-    if (dots) {
-      slides.forEach(function (_, i) {
-        var dot = document.createElement('i');
-        if (i === 0) dot.className = 'is-active';
-        dots.appendChild(dot);
-      });
-    }
-    track.addEventListener('scroll', function () {
+    var progress = document.querySelector('[data-gallery-progress]');
+    function syncGallery() {
       var i = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
       if (count) count.textContent = (i + 1) + ' / ' + slides.length;
-      if (dots) {
-        dots.querySelectorAll('i').forEach(function (dot, idx) {
-          dot.classList.toggle('is-active', idx === i);
-        });
-      }
-    }, { passive: true });
+      if (progress) progress.style.width = (((i + 1) / Math.max(slides.length, 1)) * 100) + '%';
+    }
+    syncGallery();
+    track.addEventListener('scroll', syncGallery, { passive: true });
   }
 
   var sizeGuide = document.querySelector('[data-size-guide]');

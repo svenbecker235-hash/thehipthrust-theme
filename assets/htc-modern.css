@@ -27,7 +27,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body.htc-modern { max-width: 100%; overflow-x: hidden; }
+html, body.htc-modern { max-width: 100%; overflow-x: clip; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -91,7 +91,11 @@ body.htc-modern button.htc-btn {
 }
 body.htc-modern .htc-btn--ghost { background: #FFFFFF; color: #111111; }
 body.htc-modern .htc-btn--full { width: 100%; }
-body.htc-modern .htc-btn[disabled], body.htc-modern .htc-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+body.htc-modern .htc-btn[disabled] { opacity: 1; cursor: not-allowed; background: #FFFFFF; color: #111111; border: 2px solid #111111; }
+body.htc-modern .htc-btn[aria-disabled="true"],
+body.htc-modern button.htc-btn[aria-disabled="true"] {
+  opacity: 1; cursor: pointer; background: #FFFFFF; color: #111111; border: 2px solid #111111;
+}
 
 body.htc-modern .htc-announce {
   background: #111111; color: #FFFFFF; text-align: center;
@@ -111,11 +115,12 @@ body.htc-modern .htc-announce p { margin: 0; color: #FFFFFF; font-size: 12px; }
 .htc-header__bar .htc-wordmark { margin-inline: auto; }
 .htc-header__nav { display: none; }
 .htc-wordmark {
-  display: flex; flex-direction: column; align-items: center; text-decoration: none;
-  font-family: Archivo, sans-serif; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1;
+  display: flex; flex-direction: row; align-items: baseline; gap: 0.28em;
+  text-decoration: none; white-space: nowrap;
+  font-family: Archivo, sans-serif; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; line-height: 1;
+  font-size: 0.875rem;
 }
-.htc-wordmark__v { font-size: 13px; }
-.htc-wordmark__s { font-size: 12px; font-weight: 700; }
+.htc-wordmark__v, .htc-wordmark__s { font-size: inherit; font-weight: 800; white-space: nowrap; }
 body.htc-modern .htc-iconbtn {
   width: 44px; height: 44px; min-width: 44px; min-height: 44px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -131,7 +136,7 @@ body.htc-modern .htc-iconbtn {
 @media (min-width: 1024px) {
   .htc-header__bar { gap: 24px; height: 68px; min-height: 68px; }
   body.htc-modern .htc-menu-btn { display: none; }
-  .htc-header__bar .htc-wordmark { margin-inline: 0; align-items: flex-start; flex: 0 0 auto; }
+  .htc-header__bar .htc-wordmark { margin-inline: 0; align-items: baseline; flex: 0 0 auto; font-size: 0.9375rem; letter-spacing: .03em; }
   .htc-header__nav {
     display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
     gap: 12px; flex: 1 1 auto; min-width: 0;
@@ -259,6 +264,9 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 }
 .htc-toolbar > label { flex: 1 1 auto; min-width: 0; }
 .htc-filters { display: flex; flex-wrap: nowrap; gap: 8px; flex: 0 0 auto; }
+@media (min-width: 990px) {
+  .htc-toolbar > label { flex: 0 0 auto; }
+}
 .htc-filters details { position: relative; }
 .htc-filters summary {
   list-style: none; min-height: 44px; padding: 10px 14px; border: 1px solid #111111; cursor: pointer; font-weight: 700;
@@ -269,7 +277,13 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
   background: #FFFFFF; border: 1px solid #111111; padding: 12px;
 }
 .htc-filters label { display: flex; gap: 8px; align-items: center; min-height: 44px; }
-.htc-sort { min-height: 44px; width: 100%; max-width: 100%; border: 1px solid #111111; background: #FFFFFF; padding: 0 12px; }
+.htc-sort {
+  min-height: 44px; width: auto; min-width: 148px; max-width: 58%;
+  border: 1px solid #111111; background: #FFFFFF; padding: 0 8px; font-size: 13px;
+}
+@media (min-width: 990px) {
+  .htc-sort { width: auto; min-width: 180px; max-width: 260px; padding: 0 12px; font-size: 16px; }
+}
 .htc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 8px; }
 @media (min-width: 990px) { .htc-grid { grid-template-columns: repeat(4, 1fr); gap: 24px 10px; } }
 .htc-empty { padding: 48px 0; }
@@ -289,11 +303,8 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 8px var(--gutter) 0; font-size: 12px;
 }
-.htc-gallery__dots {
-  display: flex; gap: 6px; max-width: 140px; overflow-x: auto; flex: 1 1 auto; min-width: 0;
-}
-.htc-gallery__dots i { width: 8px; height: 8px; border: 1px solid #111111; display: block; flex: 0 0 auto; }
-.htc-gallery__dots i.is-active { background: #1F3A5F; border-color: #1F3A5F; }
+.htc-gallery__progress { flex: 1 1 auto; height: 2px; background: #FFFFFF; border: 0; min-width: 0; }
+.htc-gallery__progress i { display: block; height: 2px; width: 0; background: #111111; }
 .htc-gallery__count { white-space: nowrap; flex-shrink: 0; }
 .htc-buy { display: flex; flex-direction: column; gap: 12px; padding: 0 var(--gutter); }
 .htc-pdp-title { font-size: 22px; font-weight: 800; letter-spacing: .02em; text-transform: none; line-height: 1.2; margin: 0; }
@@ -350,7 +361,7 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
   .htc-gallery__track { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: hidden; }
   .htc-gallery__slide { flex: none; width: 100%; }
   .htc-gallery__meta { display: none; }
-  .htc-buy { position: sticky; top: calc(var(--header-h) + 16px); align-self: start; padding: 0; }
+  .htc-buy { position: sticky; top: 88px; align-self: start; padding: 0; }
   .htc-sticky-atc { display: none !important; }
   .htc-pdp-title { font-size: 28px; }
 }
@@ -387,7 +398,7 @@ body.htc-modern .htc-remove {
 @media (min-width: 750px) { .htc-footer { padding-left: 32px; padding-right: 32px; } }
 @media (min-width: 750px) { .htc-footer__grid { grid-template-columns: 1.2fr 1fr 1fr; } }
 .htc-footer nav { display: flex; flex-direction: column; gap: 8px; }
-.htc-footer .htc-wordmark { align-items: flex-start; }
+.htc-footer .htc-wordmark { align-items: baseline; white-space: nowrap; }
 
 .htc-page, .route-page { padding: 32px 0 64px; }
 .route-page { width: min(100% - 32px, 1440px); margin-inline: auto; }

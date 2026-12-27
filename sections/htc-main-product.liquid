@@ -49,9 +49,6 @@
         {%- for media in product.media -%}
           {%- if media.media_type == 'image' -%}
             {%- assign slide_i = slide_i | plus: 1 -%}
-            {%- if slide_i == 1 -%}
-              <link rel="preload" as="image" href="{{ media | image_url: width: 800 }}" imagesrcset="{{ media | image_url: width: 380 }} 380w, {{ media | image_url: width: 480 }} 480w, {{ media | image_url: width: 600 }} 600w, {{ media | image_url: width: 800 }} 800w, {{ media | image_url: width: 1200 }} 1200w" imagesizes="(max-width: 767px) 100vw, 50vw" fetchpriority="high">
-            {%- endif -%}
             <div class="htc-gallery__slide">
               {%- assign slide_alt = media.alt | default: product.title -%}
               {%- if slide_i == 1 -%}
@@ -67,7 +64,7 @@
       {%- endif -%}
     </div>
     <div class="htc-gallery__meta">
-      <div class="htc-gallery__dots" data-gallery-dots aria-hidden="true"></div>
+      <div class="htc-gallery__progress" aria-hidden="true"><i data-gallery-progress></i></div>
       <span class="htc-gallery__count" data-gallery-count>1 / {{ slide_i | default: 1 }}</span>
     </div>
   </div>
@@ -102,10 +99,18 @@
           {%- if opt.position == size_pos -%}{%- assign is_size = true -%}{%- endif -%}
           {%- assign is_color = false -%}
           {%- if opt.position == color_pos -%}{%- assign is_color = true -%}{%- endif -%}
+          {%- assign opt_label = opt.name -%}
+          {%- if request.locale.iso_code == 'de' -%}
+            {%- if opt_down == 'color' or opt_down == 'colour' -%}
+              {%- assign opt_label = 'modern.product.option_color' | t -%}
+            {%- elsif opt_down == 'size' -%}
+              {%- assign opt_label = 'modern.product.option_size' | t -%}
+            {%- endif -%}
+          {%- endif -%}
           <fieldset class="htc-opt" data-option-group data-pos="{{ opt.position }}" {% if is_size %}data-size-picker id="SizePicker-{{ section.id }}"{% endif %}>
             <legend class="htc-opt__head">
               <span>
-                {{ opt.name | escape }}
+                {{ opt_label | escape }}
                 {%- if is_color -%}: <span class="htc-colorname" data-color-name>{{ color_now | escape }}</span>{%- endif -%}
               </span>
               {%- if is_size -%}
@@ -208,8 +213,8 @@
     </button>
   </div>
   <div class="htc-cart__body">
-    <div class="rte"><p>{{ 'modern.product.size_guide_text' | t }}</p></div>
-    {%- if chart.sizes.size > 0 -%}
+    {%- assign chart_row_count = chart.rows.size | default: 0 -%}
+    {%- if chart.sizes.size > 0 and chart_row_count > 0 -%}
       <table>
         <caption>{{ 'modern.product.size_guide' | t }}</caption>
         <thead><tr><th>{{ 'commerce.size_chart.size' | t }}</th>{%- for size in chart.sizes -%}<th>{{ size | escape }}</th>{%- endfor -%}</tr></thead>
@@ -222,6 +227,7 @@
     {%- elsif section.settings.size_guide_page != blank -%}
       <div class="rte">{{ section.settings.size_guide_page.content }}</div>
     {%- else -%}
+      <div class="rte"><p>{{ 'modern.product.size_guide_text' | t }}</p></div>
       <p>{{ 'modern.product.size_fallback' | t }}</p>
     {%- endif -%}
   </div>

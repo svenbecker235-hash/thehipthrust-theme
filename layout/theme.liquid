@@ -61,6 +61,17 @@
       {{ 'htc-tone.css' | asset_url | stylesheet_tag }}
       {{ 'htc-modern.css' | asset_url | stylesheet_tag }}
     {%- endif -%}
+    {%- if template.name == 'product' and product != blank -%}
+      {%- assign lcp_media = nil -%}
+      {%- for media in product.media -%}
+        {%- if media.media_type == 'image' and lcp_media == nil -%}
+          {%- assign lcp_media = media -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if lcp_media != blank -%}
+        <link rel="preload" as="image" href="{{ lcp_media | image_url: width: 1200 }}" imagesrcset="{{ lcp_media | image_url: width: 380 }} 380w, {{ lcp_media | image_url: width: 480 }} 480w, {{ lcp_media | image_url: width: 600 }} 600w, {{ lcp_media | image_url: width: 800 }} 800w, {{ lcp_media | image_url: width: 1200 }} 1200w" imagesizes="(max-width: 767px) 100vw, 50vw" fetchpriority="high">
+      {%- endif -%}
+    {%- endif -%}
     {{ content_for_header }}
   </head>
   <body class="htc-modern{% if legacy %} htc-legacy{% endif %}">
