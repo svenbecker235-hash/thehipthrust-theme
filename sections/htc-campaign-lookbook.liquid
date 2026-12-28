@@ -11,12 +11,14 @@
 -%}
 <section class="htc-lookbook" aria-labelledby="LookbookTitle-{{ section.id }}">
   <div class="htc-lookbook__banner">
-    {%- if banner_img != blank -%}
-      {%- assign banner_alt = banner_img.alt | default: banner_alt -%}
-      {{ banner_img | image_url: width: 1800 | image_tag: widths: '750, 1100, 1500, 1800', sizes: '100vw', alt: banner_alt, loading: 'lazy', decoding: 'async' }}
-    {%- else -%}
-      <img src="{{ 'htc-v4-02-duo-snow-street.webp' | asset_url }}" alt="{{ banner_alt | escape }}" width="1672" height="941" loading="lazy" decoding="async">
-    {%- endif -%}
+    <div class="htc-lookbook__banner-media">
+      {%- if banner_img != blank -%}
+        {%- assign banner_alt = banner_img.alt | default: banner_alt -%}
+        {{ banner_img | image_url: width: 1800 | image_tag: widths: '750, 1100, 1500, 1800', sizes: '100vw', alt: banner_alt, loading: 'lazy', decoding: 'async' }}
+      {%- else -%}
+        <img src="{{ 'htc-v4-02-duo-snow-street.webp' | asset_url }}" alt="{{ banner_alt | escape }}" width="1672" height="941" loading="lazy" decoding="async">
+      {%- endif -%}
+    </div>
     <div class="htc-lookbook__copy">
       {%- if section.settings.banner_kicker != blank -%}
         <p class="htc-kicker">{{ section.settings.banner_kicker | escape }}</p>
@@ -31,23 +33,27 @@
   </div>
   <div class="htc-lookbook__row">
     <a class="htc-lookbook__card" href="{{ left_link }}">
-      {%- if left_img != blank -%}
-        {%- assign left_alt = left_img.alt | default: left_alt -%}
-        {{ left_img | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 50vw', alt: left_alt, loading: 'lazy', decoding: 'async' }}
-      {%- else -%}
-        <img src="{{ 'htc-v4-01-duo-alpine-sun.webp' | asset_url }}" alt="{{ left_alt | escape }}" width="1672" height="941" loading="lazy" decoding="async">
-      {%- endif -%}
+      <span class="htc-lookbook__card-media">
+        {%- if left_img != blank -%}
+          {%- assign left_alt = left_img.alt | default: left_alt -%}
+          {{ left_img | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 50vw', alt: left_alt, loading: 'lazy', decoding: 'async' }}
+        {%- else -%}
+          <img src="{{ 'htc-v4-01-duo-alpine-sun.webp' | asset_url }}" alt="{{ left_alt | escape }}" width="1672" height="941" loading="lazy" decoding="async">
+        {%- endif -%}
+      </span>
       {%- if section.settings.left_caption != blank -%}
         <p class="htc-lookbook__caption">{{ section.settings.left_caption | escape }}</p>
       {%- endif -%}
     </a>
     <a class="htc-lookbook__card" href="{{ right_link }}">
-      {%- if right_img != blank -%}
-        {%- assign right_alt = right_img.alt | default: right_alt -%}
-        {{ right_img | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 50vw', alt: right_alt, loading: 'lazy', decoding: 'async' }}
-      {%- else -%}
-        <img src="{{ 'htc-v4-03-duo-studio-beige.webp' | asset_url }}" alt="{{ right_alt | escape }}" width="1536" height="1024" loading="lazy" decoding="async">
-      {%- endif -%}
+      <span class="htc-lookbook__card-media">
+        {%- if right_img != blank -%}
+          {%- assign right_alt = right_img.alt | default: right_alt -%}
+          {{ right_img | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 50vw', alt: right_alt, loading: 'lazy', decoding: 'async' }}
+        {%- else -%}
+          <img src="{{ 'htc-v4-03-duo-studio-beige.webp' | asset_url }}" alt="{{ right_alt | escape }}" width="1536" height="1024" loading="lazy" decoding="async">
+        {%- endif -%}
+      </span>
       {%- if section.settings.right_caption != blank -%}
         <p class="htc-lookbook__caption">{{ section.settings.right_caption | escape }}</p>
       {%- endif -%}
