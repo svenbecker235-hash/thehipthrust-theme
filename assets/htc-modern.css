@@ -172,7 +172,7 @@ body.htc-modern .htc-iconbtn {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center;
 }
 @media (max-width: 767px) {
-  .htc-hero__media img { object-position: center top; }
+  .htc-hero__media img { object-position: center 20%; }
 }
 .htc-hero__media::after {
   content: ""; position: absolute; inset: 0;
@@ -253,15 +253,59 @@ body.htc-modern .htc-quick {
 }
 
 .htc-split { display: grid; }
-@media (min-width: 900px) { .htc-split { grid-template-columns: 1.1fr .9fr; min-height: 64vh; } }
-.htc-split__media { min-height: 48vh; }
+@media (min-width: 900px) { .htc-split { grid-template-columns: 1.1fr .9fr; } }
+.htc-split__media { aspect-ratio: 3 / 2; overflow: hidden; background: #FFFFFF; }
 .htc-split__media img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .htc-split__copy { display: flex; flex-direction: column; justify-content: center; padding: 48px var(--gutter); background: #FFFFFF; }
+
+.htc-lookbook { padding: 48px 16px; background: #FFFFFF; color: #111111; }
+.htc-lookbook__banner { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #111111; }
+.htc-lookbook__banner img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+.htc-lookbook__banner::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(17,17,17,0.72) 0%, rgba(17,17,17,0.16) 42%, transparent 100%);
+}
+.htc-lookbook__copy {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  padding: 16px; color: #FFFFFF;
+}
+.htc-lookbook__copy .htc-kicker { color: #FFFFFF; margin: 0 0 8px; font-size: 12px; }
+.htc-lookbook__copy .htc-h2 { color: #FFFFFF; }
+body.htc-modern .htc-lookbook a.htc-btn {
+  margin-top: 12px; min-height: 44px;
+  background-color: #FFFFFF; color: #111111; border: 1px solid #FFFFFF; border-radius: 0;
+}
+body.htc-modern .htc-lookbook a.htc-btn:hover {
+  background-color: #E5E5E5; border-color: #E5E5E5; color: #111111;
+}
+body.htc-modern .htc-lookbook a.htc-btn:focus-visible {
+  outline: 2px solid #FFFFFF; outline-offset: 2px;
+}
+.htc-lookbook__row {
+  display: grid; grid-template-columns: 1fr; gap: 12px;
+  margin-top: 12px;
+}
+.htc-lookbook__card { display: block; text-decoration: none; color: #111111; }
+.htc-lookbook__card img {
+  width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: center;
+  display: block; border-radius: 0; background: #FFFFFF;
+}
+.htc-lookbook__caption {
+  margin: 8px 0 0; font-family: Archivo, sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase; color: #111111; line-height: 1.3;
+}
+@media (min-width: 750px) {
+  .htc-lookbook { padding-left: 32px; padding-right: 32px; }
+  .htc-lookbook__banner { aspect-ratio: 16 / 9; }
+  .htc-lookbook__copy { padding: 24px 32px; }
+  .htc-lookbook__row { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+}
 
 .htc-ugc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (min-width: 750px) { .htc-ugc { grid-template-columns: repeat(4, 1fr); gap: 10px; } }
 .htc-ugc figure { margin: 0; aspect-ratio: 4/5; overflow: hidden; }
 .htc-ugc img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.htc-ugc figure:first-child img { object-position: center 20%; }
 .htc-usp { display: grid; gap: 16px; list-style: none; margin: 0; padding: 0; }
 @media (min-width: 750px) { .htc-usp { grid-template-columns: repeat(4, 1fr); } }
 .htc-usp li { padding: 16px 0; border-top: 1px solid #111111; }

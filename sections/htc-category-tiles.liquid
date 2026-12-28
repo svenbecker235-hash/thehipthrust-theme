@@ -21,8 +21,8 @@
           assign tile_alt = tile_label
           assign tile_handle = block.settings.collection.handle | default: block.settings.collection
           if tile_handle == 'pump-covers' or tile_label == 'Pump Covers'
-            assign tile_asset = 'htc-v2-02-cat-pump-covers.webp'
-            assign tile_alt = 'Model wearing the white oversized pump cover with the club back print'
+            assign tile_asset = 'htc-v4-07-solo-rack-soft-girl.webp'
+            assign tile_alt = 'Model in a grey Heavy Weights Soft Girl tee at a dark squat rack'
           elsif tile_handle == 'crop-tops' or tile_label == 'Crop Tops'
             assign tile_asset = 'htc-v2-03-cat-crop-tops.webp'
             assign tile_alt = 'Model wearing the white Leo crop top'
@@ -45,7 +45,11 @@
             {%- assign tile_picker_alt = tile_img.alt | default: tile_label -%}
             {{ tile_img | image_url: width: 900 | image_tag: widths: '320, 480, 720, 900', sizes: '(max-width: 749px) 50vw, 25vw', alt: tile_picker_alt, loading: 'lazy', decoding: 'async' }}
           {%- elsif tile_asset != blank -%}
-            <img src="{{ tile_asset | asset_url }}" alt="{{ tile_alt | escape }}" width="1000" height="1250" loading="lazy" decoding="async">
+            {%- if tile_asset == 'htc-v4-07-solo-rack-soft-girl.webp' -%}
+              <img src="{{ tile_asset | asset_url }}" alt="{{ tile_alt | escape }}" width="1122" height="1402" loading="lazy" decoding="async">
+            {%- else -%}
+              <img src="{{ tile_asset | asset_url }}" alt="{{ tile_alt | escape }}" width="1000" height="1250" loading="lazy" decoding="async">
+            {%- endif -%}
           {%- else -%}
             {{ 'collection-1' | placeholder_svg_tag }}
           {%- endif -%}

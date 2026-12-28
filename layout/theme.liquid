@@ -62,8 +62,8 @@
       {{ 'htc-modern.css' | asset_url | stylesheet_tag }}
     {%- endif -%}
     {%- if template.name == 'index' -%}
-      <link rel="preload" as="image" href="{{ 'htc-v2-01-hero-mobile.webp' | asset_url }}" media="(max-width: 767px)" fetchpriority="high">
-      <link rel="preload" as="image" href="{{ 'htc-v2-01-hero-desktop.webp' | asset_url }}" media="(min-width: 768px)" fetchpriority="high">
+      <link rel="preload" as="image" href="{{ 'htc-v4-08-solo-dark-hoodie-headphones.webp' | asset_url }}" media="(max-width: 767px)" fetchpriority="high">
+      <link rel="preload" as="image" href="{{ 'htc-v4-06-solo-night-snowmobile.webp' | asset_url }}" media="(min-width: 768px)" fetchpriority="high">
     {%- endif -%}
     {%- if template.name == 'product' and product != blank -%}
       {%- assign lcp_media = nil -%}

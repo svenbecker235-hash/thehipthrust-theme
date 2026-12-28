@@ -19,14 +19,14 @@
             assign ugc_asset = ''
             assign ugc_alt = block.settings.caption
             if forloop.index == 1
+              assign ugc_asset = 'htc-v4-05-solo-wood-heavy-plates.webp'
+              assign ugc_alt = 'Model in a white Heavy Plates tee in a warm wood interior'
+            elsif forloop.index == 2
               assign ugc_asset = 'htc-v2-07-ugc-legday.webp'
               assign ugc_alt = 'Leg day in the club, model in a white Girls Who Lift pump cover'
-            elsif forloop.index == 2
+            elsif forloop.index == 3
               assign ugc_asset = 'htc-v2-08-ugc-upper-body.webp'
               assign ugc_alt = 'Upper body training, model in the white Leo crop top'
-            elsif forloop.index == 3
-              assign ugc_asset = 'htc-v2-09-ugc-rest-day.webp'
-              assign ugc_alt = 'Rest day, model in the light gray Rest Day hoodie'
             elsif forloop.index == 4
               assign ugc_asset = 'htc-v2-10-ugc-coffee-club.webp'
               assign ugc_alt = 'Coffee Club, model in the Americano pump cover holding an iced coffee'
@@ -38,7 +38,11 @@
             {{ block.settings.image | image_url: width: 800 | image_tag: widths: '240, 400, 600, 800', sizes: '(max-width: 749px) 50vw, 25vw', alt: ugc_picker_alt, loading: 'lazy', decoding: 'async' }}
             {%- if block.settings.link != blank -%}</a>{%- endif -%}
           {%- elsif ugc_asset != blank -%}
-            <img src="{{ ugc_asset | asset_url }}" alt="{{ ugc_alt | escape }}" width="1000" height="1250" loading="lazy" decoding="async">
+            {%- if forloop.index == 1 -%}
+              <img src="{{ ugc_asset | asset_url }}" alt="{{ ugc_alt | escape }}" width="1024" height="1536" loading="lazy" decoding="async">
+            {%- else -%}
+              <img src="{{ ugc_asset | asset_url }}" alt="{{ ugc_alt | escape }}" width="1000" height="1250" loading="lazy" decoding="async">
+            {%- endif -%}
           {%- else -%}
             {{ 'image' | placeholder_svg_tag }}
           {%- endif -%}

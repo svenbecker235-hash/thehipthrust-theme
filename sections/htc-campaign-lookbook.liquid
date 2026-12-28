@@ -1,0 +1,75 @@
+{%- liquid
+  assign banner_img = section.settings.banner_image
+  assign left_img = section.settings.left_image
+  assign right_img = section.settings.right_image
+  assign banner_alt = section.settings.banner_heading | default: 'Built for the street'
+  assign left_alt = section.settings.left_caption | default: 'Athletic Club'
+  assign right_alt = section.settings.right_caption | default: 'Collective Off Duty'
+  assign banner_link = section.settings.banner_link | default: routes.all_products_collection_url
+  assign left_link = section.settings.left_link | default: routes.all_products_collection_url
+  assign right_link = section.settings.right_link | default: routes.all_products_collection_url
+-%}
+<section class="htc-lookbook" aria-labelledby="LookbookTitle-{{ section.id }}">
+  <div class="htc-lookbook__banner">
+    {%- if banner_img != blank -%}
+      {%- assign banner_alt = banner_img.alt | default: banner_alt -%}
+      {{ banner_img | image_url: width: 1800 | image_tag: widths: '750, 1100, 1500, 1800', sizes: '100vw', alt: banner_alt, loading: 'lazy', decoding: 'async' }}
+    {%- else -%}
+      <img src="{{ 'htc-v4-02-duo-snow-street.webp' | asset_url }}" alt="{{ banner_alt | escape }}" width="1672" height="941" loading="lazy" decoding="async">
+    {%- endif -%}
+    <div class="htc-lookbook__copy">
+      {%- if section.settings.banner_kicker != blank -%}
+        <p class="htc-kicker">{{ section.settings.banner_kicker | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.banner_heading != blank -%}
+        <h2 class="htc-h2" id="LookbookTitle-{{ section.id }}">{{ section.settings.banner_heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.banner_button_label != blank -%}
+        <a class="htc-btn" href="{{ banner_link }}">{{ section.settings.banner_button_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+  <div class="htc-lookbook__row">
+    <a class="htc-lookbook__card" href="{{ left_link }}">
+      {%- if left_img != blank -%}
+        {%- assign left_alt = left_img.alt | default: left_alt -%}
+        {{ left_img | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 50vw', alt: left_alt, loading: 'lazy', decoding: 'async' }}
+      {%- else -%}
+        <img src="{{ 'htc-v4-01-duo-alpine-sun.webp' | asset_url }}" alt="{{ left_alt | escape }}" width="1672" height="941" loading="lazy" decoding="async">
+      {%- endif -%}
+      {%- if section.settings.left_caption != blank -%}
+        <p class="htc-lookbook__caption">{{ section.settings.left_caption | escape }}</p>
+      {%- endif -%}
+    </a>
+    <a class="htc-lookbook__card" href="{{ right_link }}">
+      {%- if right_img != blank -%}
+        {%- assign right_alt = right_img.alt | default: right_alt -%}
+        {{ right_img | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 50vw', alt: right_alt, loading: 'lazy', decoding: 'async' }}
+      {%- else -%}
+        <img src="{{ 'htc-v4-03-duo-studio-beige.webp' | asset_url }}" alt="{{ right_alt | escape }}" width="1536" height="1024" loading="lazy" decoding="async">
+      {%- endif -%}
+      {%- if section.settings.right_caption != blank -%}
+        <p class="htc-lookbook__caption">{{ section.settings.right_caption | escape }}</p>
+      {%- endif -%}
+    </a>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Campaign lookbook",
+  "settings": [
+    {"type": "image_picker", "id": "banner_image", "label": "Banner image"},
+    {"type": "text", "id": "banner_kicker", "label": "Banner kicker", "default": "OFF DUTY COLLECTIVE"},
+    {"type": "text", "id": "banner_heading", "label": "Banner heading", "default": "BUILT FOR THE STREET."},
+    {"type": "text", "id": "banner_button_label", "label": "Banner button", "default": "SHOP THE DROP"},
+    {"type": "url", "id": "banner_link", "label": "Banner link"},
+    {"type": "image_picker", "id": "left_image", "label": "Left image"},
+    {"type": "text", "id": "left_caption", "label": "Left caption", "default": "ATHLETIC CLUB · MAKE EVERY REP COUNT"},
+    {"type": "url", "id": "left_link", "label": "Left link"},
+    {"type": "image_picker", "id": "right_image", "label": "Right image"},
+    {"type": "text", "id": "right_caption", "label": "Right caption", "default": "COLLECTIVE OFF DUTY · OVERSIZED ESSENTIALS"},
+    {"type": "url", "id": "right_link", "label": "Right link"}
+  ],
+  "presets": [{"name": "Campaign lookbook"}]
+}
+{% endschema %}

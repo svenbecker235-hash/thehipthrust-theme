@@ -88,6 +88,19 @@
         "limit": 8
       }
     },
+    "lookbook": {
+      "type": "htc-campaign-lookbook",
+      "settings": {
+        "banner_kicker": "OFF DUTY COLLECTIVE",
+        "banner_heading": "BUILT FOR THE STREET.",
+        "banner_button_label": "SHOP THE DROP",
+        "banner_link": "shopify://collections/all",
+        "left_caption": "ATHLETIC CLUB · MAKE EVERY REP COUNT",
+        "left_link": "shopify://collections/all",
+        "right_caption": "COLLECTIVE OFF DUTY · OVERSIZED ESSENTIALS",
+        "right_link": "shopify://collections/all"
+      }
+    },
     "ugc": {
       "type": "htc-ugc",
       "settings": {
@@ -96,9 +109,9 @@
         "link": "https://instagram.com/thehipthrust.club"
       },
       "blocks": {
-        "a": { "type": "shot", "settings": { "caption": "Legday im Club" } },
-        "b": { "type": "shot", "settings": { "caption": "Upper Body" } },
-        "c": { "type": "shot", "settings": { "caption": "Rest Day" } },
+        "a": { "type": "shot", "settings": { "caption": "Heavy Plates" } },
+        "b": { "type": "shot", "settings": { "caption": "Legday im Club" } },
+        "c": { "type": "shot", "settings": { "caption": "Upper Body" } },
         "d": { "type": "shot", "settings": { "caption": "Coffee Club" } }
       },
       "block_order": ["a", "b", "c", "d"]
@@ -123,5 +136,5 @@
       }
     }
   },
-  "order": ["hero", "cats", "best", "split", "new", "ugc", "usp", "news"]
+  "order": ["hero", "cats", "best", "split", "new", "lookbook", "ugc", "usp", "news"]
 }

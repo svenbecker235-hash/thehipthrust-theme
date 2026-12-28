@@ -42,7 +42,7 @@ Hero: full width, 70vh on mobile so the next section peeks in at 375×812.
 - **Focus:** 2px navy outline, 2px offset.
 
 ## Homepage
-Hero, category tiles, best-seller rail, editorial split, new arrivals, UGC, Instafeed, USP, newsletter.
+Hero, category tiles, best-seller rail, editorial split, new arrivals, campaign lookbook, UGC, USP, newsletter.
 
 ## Dos and Don'ts
 - Keep copy, images, links, and model info editable.
