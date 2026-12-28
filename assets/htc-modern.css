@@ -106,6 +106,7 @@ body.htc-modern .htc-announce {
   padding: 0 var(--gutter); margin: 0;
 }
 body.htc-modern .htc-announce p { margin: 0; color: #FFFFFF; font-size: 12px; }
+#shopify-section-nachtform-header { display: contents; }
 .htc-header {
   position: sticky; top: 0; z-index: 40;
   background: #FFFFFF; border-bottom: 1px solid #111111;
