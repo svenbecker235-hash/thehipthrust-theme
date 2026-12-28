@@ -60,7 +60,7 @@
     endfor
   endif
 -%}
-<dialog class="htc-sheet" id="HtcCartDrawer" data-cart-drawer aria-labelledby="HtcCartTitle">
+<dialog class="htc-sheet" id="HtcCartDrawer" data-cart-drawer aria-labelledby="HtcCartTitle" data-ship-threshold="{{ threshold }}" data-money-format="{{ shop.money_format | escape }}" data-ship-remaining="{{ 'commerce.cart.free_ship_remaining' | t: amount: '__AMOUNT__' | escape }}" data-ship-reached="{{ 'commerce.cart.free_ship_reached' | t | escape }}" data-label-decrease="{{ 'modern.cart.decrease' | t | escape }}" data-label-increase="{{ 'modern.cart.increase' | t | escape }}" data-label-remove="{{ 'commerce.cart.remove' | t | escape }}" data-label-empty="{{ 'commerce.cart.empty' | t | escape }}" data-label-continue="{{ 'commerce.cart.continue_shopping' | t | escape }}" data-continue-url="{{ routes.all_products_collection_url }}" data-label-subtotal="{{ 'commerce.cart.subtotal' | t | escape }}" data-label-checkout="{{ 'commerce.cart.checkout' | t | escape }}" data-cart-url="{{ routes.cart_url }}">
   <div class="htc-cart" data-cart-root>
     <div class="htc-sheet__head">
       <h2 class="htc-h2" id="HtcCartTitle">{{ 'commerce.cart.title' | t }}</h2>
@@ -69,22 +69,24 @@
       </button>
     </div>
     <div class="htc-cart__body">
-      <div class="htc-ship" data-cart-status>
+      <p class="htc-cart__error" data-cart-error hidden></p>
+      <div class="htc-ship" data-cart-status {% if cart.empty? %}hidden{% endif %}>
         {%- if remaining > 0 -%}
           {%- assign remaining_money = remaining | money -%}
-          <p>{{ 'commerce.cart.free_ship_remaining' | t: amount: remaining_money }}</p>
+          <p data-ship-msg>{{ 'commerce.cart.free_ship_remaining' | t: amount: remaining_money }}</p>
         {%- else -%}
-          <p>{{ 'commerce.cart.free_ship_reached' | t }}</p>
+          <p data-ship-msg>{{ 'commerce.cart.free_ship_reached' | t }}</p>
         {%- endif -%}
-        <div class="htc-ship__bar" aria-hidden="true"><i style="width: {{ progress }}%"></i></div>
+        <div class="htc-ship__bar" aria-hidden="true"><i data-ship-bar style="width: {{ progress }}%"></i></div>
       </div>
-      {%- if cart.empty? -%}
+      <div data-cart-empty {% unless cart.empty? %}hidden{% endunless %}>
         <p>{{ 'commerce.cart.empty' | t }}</p>
         <a class="htc-btn" href="{{ routes.all_products_collection_url }}">{{ 'commerce.cart.continue_shopping' | t }}</a>
-      {%- else -%}
-        <ul class="htc-cart__lines" role="list">
+      </div>
+      <div data-cart-filled {% if cart.empty? %}hidden{% endif %}>
+        <ul class="htc-cart__lines" role="list" data-cart-lines>
           {%- for item in cart.items -%}
-            <li class="htc-line" data-line="{{ item.key }}">
+            <li class="htc-line" data-line="{{ item.key }}" data-product-id="{{ item.product_id }}" data-unit-price="{{ item.final_price }}" data-line-price="{{ item.final_line_price }}" data-qty="{{ item.quantity }}">
               <a href="{{ item.url }}">
                 {%- if item.image -%}
                   {%- assign line_alt = item.image.alt | default: item.product.title -%}
@@ -96,13 +98,13 @@
                 {%- unless item.product.has_only_default_variant -%}
                   <p>{{ item.variant.title | escape }}</p>
                 {%- endunless -%}
-                <p>{{ item.final_line_price | money }}</p>
+                <p data-line-price-text>{{ item.final_line_price | money }}</p>
                 <div class="htc-qty">
-                  <button type="button" data-qty-change="{{ item.key }}" data-qty="{{ item.quantity | minus: 1 }}" aria-label="{{ 'modern.cart.decrease' | t }}">−</button>
-                  <input type="number" value="{{ item.quantity }}" min="0" data-qty-input="{{ item.key }}" aria-label="{{ 'commerce.cart.quantity_for' | t: item: item.title | escape }}">
-                  <button type="button" data-qty-change="{{ item.key }}" data-qty="{{ item.quantity | plus: 1 }}" aria-label="{{ 'modern.cart.increase' | t }}">+</button>
+                  <button type="button" data-qty-step="-1" aria-label="{{ 'modern.cart.decrease' | t }}">−</button>
+                  <input type="number" value="{{ item.quantity }}" min="0" data-qty-input aria-label="{{ 'commerce.cart.quantity_for' | t: item: item.title | escape }}">
+                  <button type="button" data-qty-step="1" aria-label="{{ 'modern.cart.increase' | t }}">+</button>
                 </div>
-                <button type="button" class="htc-remove" data-qty-change="{{ item.key }}" data-qty="0">{{ 'commerce.cart.remove' | t }}</button>
+                <button type="button" class="htc-remove" data-qty-remove>{{ 'commerce.cart.remove' | t }}</button>
               </div>
             </li>
           {%- endfor -%}
@@ -113,7 +115,7 @@
             {%- if item.product_id == upsell.id -%}{%- assign in_cart = true -%}{%- endif -%}
           {%- endfor -%}
           {%- unless in_cart -%}
-            <div class="htc-upsell" data-upsell>
+            <div class="htc-upsell" data-upsell data-upsell-product="{{ upsell.id }}">
               <div class="htc-upsell__row">
                 {%- if upsell.featured_image -%}
                   {%- assign upsell_alt = upsell.featured_image.alt | default: upsell.title -%}
@@ -121,8 +123,8 @@
                 {%- endif -%}
                 <div>
                   <p>{{ upsell_heading | escape }}</p>
-                  <a href="{{ upsell.url }}">{{ upsell.title | escape }}</a>
-                  <p>{{ upsell.price | money }}</p>
+                  <a href="{{ upsell.url }}" data-upsell-title>{{ upsell.title | escape }}</a>
+                  <p data-upsell-price>{{ upsell.price | money }}</p>
                 </div>
               </div>
               {%- unless upsell.has_only_default_variant -%}
@@ -164,17 +166,55 @@
             </div>
           {%- endunless -%}
         {%- endif -%}
-      {%- endif -%}
-    </div>
-    {%- unless cart.empty? -%}
-      <div class="htc-cart__foot">
-        <p><strong>{{ 'commerce.cart.subtotal' | t }}</strong> {{ cart.total_price | money }}</p>
-        <form action="{{ routes.cart_url }}" method="post">
-          <button class="htc-btn htc-btn--full" type="submit" name="checkout">{{ 'commerce.cart.checkout' | t }}</button>
-        </form>
       </div>
-    {%- endunless -%}
+    </div>
+    <div class="htc-cart__foot" data-cart-foot {% if cart.empty? %}hidden{% endif %}>
+      <p><strong>{{ 'commerce.cart.subtotal' | t }}</strong> <span data-cart-subtotal>{{ cart.total_price | money }}</span></p>
+      <form action="{{ routes.cart_url }}" method="post">
+        <button class="htc-btn htc-btn--full" type="submit" name="checkout">{{ 'commerce.cart.checkout' | t }}</button>
+      </form>
+    </div>
   </div>
+  <script type="application/json" data-upsell-pool>
+    [
+      {%- assign pool_count = 0 -%}
+      {%- assign pool_ids = '|' -%}
+      {%- assign pool_handles = 'bestsellers,pump-covers' | split: ',' -%}
+      {%- for pool_handle in pool_handles -%}
+        {%- assign pool = collections[pool_handle] -%}
+        {%- if pool != blank -%}
+          {%- for candidate in pool.products -%}
+            {%- assign id_token = '|' | append: candidate.id | append: '|' -%}
+            {%- if candidate.available and pool_count < 12 -%}
+              {%- unless pool_ids contains id_token -%}
+                {%- if pool_count > 0 -%},{%- endif -%}
+                {
+                  "id": {{ candidate.id }},
+                  "title": {{ candidate.title | json }},
+                  "url": {{ candidate.url | json }},
+                  "price": {{ candidate.price }},
+                  "image": {% if candidate.featured_image %}{{ candidate.featured_image | image_url: width: 240 | json }}{% else %}null{% endif %},
+                  "needsSize": {% if candidate.has_only_default_variant %}false{% else %}true{% endif %},
+                  "defaultId": {{ candidate.selected_or_first_available_variant.id }},
+                  "variants": [
+                    {%- for variant in candidate.variants -%}
+                      {%- unless forloop.first -%},{%- endunless -%}
+                      {"id": {{ variant.id }}, "title": {{ variant.title | json }}, "available": {{ variant.available }}, "options": {{ variant.options | json }}}
+                    {%- endfor -%}
+                  ]
+                }
+                {%- assign pool_ids = pool_ids | append: candidate.id | append: '|' -%}
+                {%- assign pool_count = pool_count | plus: 1 -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endfor -%}
+    ]
+  </script>
+  <script type="application/json" data-upsell-copy>
+    {"heading": {{ upsell_heading | json }}, "add": {{ 'modern.cart.upsell_add' | t | json }}}
+  </script>
 </dialog>
 {% schema %}
 {
