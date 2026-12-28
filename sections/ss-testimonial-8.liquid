@@ -2470,6 +2470,8 @@
                 <img
                   src="{{ stars_icon | image_url }}"
                   alt="{{ stars_icon.alt }}"
+                  width="32"
+                  height="32"
                   {% if lazy %}
                     loading="lazy"
                   {% endif %}
@@ -2523,6 +2525,8 @@
             <img
               src="{{ text_right_image | image_url }}"
               alt="{{ text_right_image.alt }}"
+              width="800"
+              height="800"
               {% if lazy %}
                 loading="lazy"
               {% endif %}
@@ -2545,6 +2549,8 @@
                         <img
                           src="{{ stars_icon | image_url }}"
                           alt="{{ stars_icon.alt }}"
+                          width="32"
+                          height="32"
                           {% if lazy %}
                             loading="lazy"
                           {% endif %}
@@ -2651,7 +2657,7 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/swiper@6.8.4/swiper-bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@6.8.4/swiper-bundle.min.js" defer></script>
 
 <script>
   /* Snapshot the constructor this section was built against, synchronously,

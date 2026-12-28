@@ -10,8 +10,10 @@
 {
   "sections": {
     "main": {
-      "type": "nachtform-main-collection",
-      "settings": {}
+      "type": "htc-main-collection",
+      "settings": {
+        "per_page": 24
+      }
     }
   },
   "order": ["main"]

@@ -1,0 +1,78 @@
+{%- liquid
+  assign img = section.settings.image
+  assign img_m = section.settings.image_mobile
+  assign heading = section.settings.heading
+  assign text = section.settings.text
+  assign cta = section.settings.button_label
+  if text == 'Oversized Pump Covers, Crop Tops und Hoodies für Mädels, die schwer heben.' or text == blank
+    assign text = 'modern.home.hero_text' | t
+  endif
+  if cta == 'Jetzt shoppen' or cta == 'Shop now' or cta == blank
+    assign cta = 'modern.home.hero_cta' | t
+  endif
+  assign link = section.settings.button_link | default: routes.all_products_collection_url
+  assign first = false
+  if section.index == 1
+    assign first = true
+  endif
+  assign mp4 = ''
+  for s in section.settings.video.sources
+    if s.mime_type == 'video/mp4'
+      assign mp4 = s.url
+    endif
+  endfor
+  assign hero_alt = 'Model in a charcoal Hip Thrust Club hoodie on a snowmobile at night'
+-%}
+{%- if first and img != blank -%}
+  <link rel="preload" as="image" href="{{ img_m | default: img | image_url: width: 800 }}" imagesrcset="{{ img_m | default: img | image_url: width: 480 }} 480w, {{ img_m | default: img | image_url: width: 800 }} 800w, {{ img_m | default: img | image_url: width: 1200 }} 1200w" imagesizes="100vw" media="(max-width: 767px)" fetchpriority="high">
+  <link rel="preload" as="image" href="{{ img | image_url: width: 1600 }}" imagesrcset="{{ img | image_url: width: 1200 }} 1200w, {{ img | image_url: width: 1600 }} 1600w, {{ img | image_url: width: 2000 }} 2000w" imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high">
+{%- endif -%}
+<section class="htc-hero" aria-labelledby="HeroTitle-{{ section.id }}">
+  <div class="htc-hero__media">
+    <picture>
+      {%- if img_m != blank -%}
+        <source media="(max-width: 767px)" srcset="{{ img_m | image_url: width: 480 }} 480w, {{ img_m | image_url: width: 800 }} 800w, {{ img_m | image_url: width: 1080 }} 1080w" sizes="100vw" width="{{ img_m.width }}" height="{{ img_m.height }}">
+      {%- else -%}
+        <source media="(max-width: 767px)" srcset="{{ 'htc-v4-08-solo-dark-hoodie-headphones.webp' | asset_url }}" width="1024" height="1536">
+      {%- endif -%}
+      {%- if img != blank -%}
+        {%- assign hero_alt = img.alt | default: hero_alt -%}
+        {%- if first -%}
+          {{ img | image_url: width: 2000 | image_tag: widths: '1200, 1600, 2000, 2752', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: hero_alt }}
+        {%- else -%}
+          {{ img | image_url: width: 2000 | image_tag: widths: '1200, 1600, 2000, 2752', sizes: '100vw', loading: 'lazy', alt: hero_alt }}
+        {%- endif -%}
+      {%- else -%}
+        <img src="{{ 'htc-v4-06-solo-night-snowmobile.webp' | asset_url }}" alt="{{ hero_alt | escape }}" width="1672" height="941" loading="eager" fetchpriority="high" decoding="async">
+      {%- endif -%}
+    </picture>
+    {%- if mp4 != blank -%}
+      <video muted loop playsinline preload="none" data-hero-video data-src="{{ mp4 }}" aria-hidden="true"></video>
+    {%- endif -%}
+  </div>
+  <div class="htc-hero__copy">
+    {%- if section.settings.kicker != blank -%}<p class="htc-kicker">{{ section.settings.kicker | escape }}</p>{%- endif -%}
+    <h1 class="htc-display" id="HeroTitle-{{ section.id }}">{{ heading | escape | newline_to_br }}</h1>
+    {%- if text != blank -%}<p class="htc-lead">{{ text | escape }}</p>{%- endif -%}
+    {%- if cta != blank -%}<a class="htc-btn" href="{{ link }}">{{ cta | escape }}</a>{%- endif -%}
+  </div>
+  {%- if mp4 != blank -%}
+    <button type="button" class="htc-hero__pause" data-hero-pause hidden aria-label="{{ 'modern.hero.pause' | t }}">❚❚</button>
+  {%- endif -%}
+</section>
+{% schema %}
+{
+  "name": "Full-Bleed Hero",
+  "settings": [
+    {"type": "image_picker", "id": "image", "label": "Bild Desktop"},
+    {"type": "image_picker", "id": "image_mobile", "label": "Bild Handy"},
+    {"type": "video", "id": "video", "label": "Video (optional)"},
+    {"type": "text", "id": "kicker", "label": "Kicker", "default": "The Hip Thrust Club"},
+    {"type": "textarea", "id": "heading", "label": "Überschrift", "default": "Soft aesthetic.\nSerious lifting."},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Oversized Pump Covers, Crop Tops und Hoodies für Mädels, die schwer heben."},
+    {"type": "text", "id": "button_label", "label": "Button", "default": "Jetzt shoppen"},
+    {"type": "url", "id": "button_link", "label": "Button-Link"}
+  ],
+  "presets": [{"name": "Full-Bleed Hero"}]
+}
+{% endschema %}

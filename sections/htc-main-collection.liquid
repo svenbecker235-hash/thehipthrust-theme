@@ -1,0 +1,85 @@
+{%- liquid
+  assign heading = collection.title
+  if collection.handle == 'all'
+    assign heading = 'commerce.collection.all_title' | t
+  endif
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+-%}
+<section class="htc-collection" data-collection-root aria-labelledby="CollectionTitle-{{ section.id }}">
+  <div class="htc-wrap">
+    <header class="htc-collhead">
+      <h1 id="CollectionTitle-{{ section.id }}">{{ heading | escape }}</h1>
+      <p>{{ 'commerce.collection.count' | t: count: collection.products_count }}</p>
+    </header>
+
+    <form class="htc-toolbar" data-collection-filters>
+      <details class="htc-filter-menu">
+        <summary class="htc-filter-toggle">{{ 'modern.collection.filter' | t }}</summary>
+      <div class="htc-filters">
+        {%- for filter in collection.filters -%}
+          <details>
+            <summary>{{ filter.label | escape }}{% if filter.active_values.size > 0 %} ({{ filter.active_values.size }}){% endif %}</summary>
+            <div class="htc-filters__panel">
+              {%- case filter.type -%}
+                {%- when 'list' -%}
+                  {%- for value in filter.values -%}
+                    <label>
+                      <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+                      {{ value.label | escape }} ({{ value.count }})
+                    </label>
+                  {%- endfor -%}
+                {%- when 'boolean' -%}
+                  <label>
+                    <input type="checkbox" name="{{ filter.param_name }}" value="1" {% if filter.true_value.active %}checked{% endif %}>
+                    {{ filter.label | escape }}
+                  </label>
+                {%- when 'price_range' -%}
+                  <label>{{ 'modern.collection.min' | t }} <input type="number" name="{{ filter.min_value.param_name }}" value="{{ filter.min_value.value | money_without_currency | replace: ',', '.' }}" min="0"></label>
+                  <label>{{ 'modern.collection.max' | t }} <input type="number" name="{{ filter.max_value.param_name }}" value="{{ filter.max_value.value | money_without_currency | replace: ',', '.' }}" min="0"></label>
+              {%- endcase -%}
+            </div>
+          </details>
+        {%- endfor -%}
+      </div>
+      </details>
+      <label>
+        <span class="visually-hidden">{{ 'modern.collection.sort' | t }}</span>
+        <select class="htc-sort" name="sort_by" data-collection-sort>
+          {%- for option in collection.sort_options -%}
+            <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name | escape }}</option>
+          {%- endfor -%}
+        </select>
+      </label>
+    </form>
+
+    {%- paginate collection.products by section.settings.per_page -%}
+      {%- if collection.products.size > 0 -%}
+        <div class="htc-grid" data-collection-grid>
+          {%- for item in collection.products -%}
+            {%- assign eager = false -%}
+            {%- if forloop.index <= 4 -%}{%- assign eager = true -%}{%- endif -%}
+            {% render 'htc-card', card_product: item, heading_tag: 'h2', eager: eager %}
+          {%- endfor -%}
+        </div>
+        {%- if paginate.pages > 1 -%}
+          <nav class="htc-section" aria-label="{{ 'commerce.collection.pagination' | t | escape }}">
+            {{ paginate | default_pagination }}
+          </nav>
+        {%- endif -%}
+      {%- else -%}
+        <div class="htc-empty">
+          <p>{{ 'commerce.collection.empty' | t }}</p>
+          <a class="htc-btn" href="{{ routes.all_products_collection_url }}">{{ 'general.navigation.products' | t }}</a>
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Kollektion",
+  "settings": [
+    {"type": "range", "id": "per_page", "label": "Produkte pro Seite", "min": 8, "max": 48, "step": 4, "default": 24}
+  ]
+}
+{% endschema %}

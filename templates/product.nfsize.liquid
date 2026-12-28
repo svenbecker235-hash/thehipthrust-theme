@@ -8,6 +8,6 @@
 <html><head><meta name="robots" content="noindex, nofollow"></head>
 <body style="margin:0;background:#fff">
 {% for media in product.media %}{% assign a = media.alt | downcase %}{% if a contains 'größentabelle' or a contains 'size-' or a contains 'size chart' %}
-<img src="{{ media | image_url: width: 1440 }}" style="width:1440px;display:block" alt="">
+<img src="{{ media | image_url: width: 1440 }}" width="1440" height="1440" style="width:1440px;display:block" alt="">
 {% endif %}{% endfor %}
 </body></html>

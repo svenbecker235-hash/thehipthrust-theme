@@ -1,0 +1,42 @@
+<section class="htc-split" aria-labelledby="SplitTitle-{{ section.id }}">
+  <div class="htc-split__media">
+    {%- if section.settings.image != blank -%}
+      {%- assign split_alt = section.settings.image.alt | default: section.settings.heading -%}
+      {{ section.settings.image | image_url: width: 1800 | image_tag: widths: '600, 900, 1200, 1600', sizes: '(max-width: 899px) 100vw, 55vw', alt: split_alt, loading: 'lazy', decoding: 'async' }}
+    {%- else -%}
+      <img src="{{ 'htc-v4-04-duo-locker-room.webp' | asset_url }}" alt="Two models in a dark wood locker room, back prints reading No Rush In The Rack and The Hip Thrust Club" width="1536" height="1024" loading="lazy" decoding="async">
+    {%- endif -%}
+  </div>
+  <div class="htc-split__copy">
+    {%- if section.settings.kicker != blank -%}<p class="htc-kicker">{{ section.settings.kicker | escape }}</p>{%- endif -%}
+    <h2 class="htc-h2" id="SplitTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+    {%- liquid
+      assign split_text = section.settings.text
+      assign split_cta = section.settings.button_label
+      if split_text == 'Ein Club für Frauen, die schwer heben und dabei gut aussehen.' or split_text == blank
+        assign split_text = 'modern.home.split_text' | t
+      endif
+      if split_cta == 'Neu im Club' or split_cta == 'New in the club' or split_cta == blank
+        assign split_cta = 'modern.home.new_in' | t
+      endif
+    -%}
+    {%- if split_text != blank -%}<p class="htc-lead">{{ split_text | escape }}</p>{%- endif -%}
+    {%- if split_cta != blank -%}
+      <p><a class="htc-btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ split_cta | escape }}</a></p>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Editorial Split",
+  "settings": [
+    {"type": "image_picker", "id": "image", "label": "Bild"},
+    {"type": "text", "id": "kicker", "label": "Kicker", "default": "The Club"},
+    {"type": "text", "id": "heading", "label": "Überschrift", "default": "Soft Girl. Heavy Weights."},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "Ein Club für Frauen, die schwer heben und dabei gut aussehen."},
+    {"type": "text", "id": "button_label", "label": "Button", "default": "Club entdecken"},
+    {"type": "url", "id": "button_link", "label": "Button-Link"}
+  ],
+  "presets": [{"name": "Editorial Split"}]
+}
+{% endschema %}

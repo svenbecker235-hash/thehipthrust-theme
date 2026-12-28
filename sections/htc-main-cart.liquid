@@ -1,0 +1,35 @@
+<section class="htc-wrap htc-pagecart" aria-labelledby="CartTitle-{{ section.id }}">
+  <h1 class="htc-h1" id="CartTitle-{{ section.id }}">{{ 'commerce.cart.title' | t }}</h1>
+  {%- if cart.empty? -%}
+    <p>{{ 'commerce.cart.empty' | t }}</p>
+    <a class="htc-btn" href="{{ routes.all_products_collection_url }}">{{ 'commerce.cart.continue_shopping' | t }}</a>
+  {%- else -%}
+    <form action="{{ routes.cart_url }}" method="post">
+      {%- for item in cart.items -%}
+        <div class="htc-line">
+          <a href="{{ item.url }}">
+            {%- if item.image -%}
+              {{ item.image | image_url: width: 240 | image_tag: widths: '96, 192', sizes: '96px', alt: item.image.alt | default: item.product.title, loading: 'lazy' }}
+            {%- endif -%}
+          </a>
+          <div>
+            <a href="{{ item.url }}">{{ item.product.title | escape }}</a>
+            <p>{{ item.variant.title | escape }}</p>
+            <label class="visually-hidden" for="Qty-{{ item.key }}">{{ 'commerce.cart.quantity_for' | t: item: item.title | escape }}</label>
+            <input id="Qty-{{ item.key }}" type="number" name="updates[]" value="{{ item.quantity }}" min="0">
+            <p>{{ item.final_line_price | money }}</p>
+          </div>
+        </div>
+      {%- endfor -%}
+      <p><strong>{{ 'commerce.cart.subtotal' | t }}</strong> {{ cart.total_price | money }}</p>
+      <button class="htc-btn" type="submit" name="update">{{ 'commerce.cart.update' | t }}</button>
+      <button class="htc-btn" type="submit" name="checkout">{{ 'commerce.cart.checkout' | t }}</button>
+    </form>
+  {%- endif -%}
+</section>
+{% schema %}
+{
+  "name": "Warenkorb",
+  "settings": []
+}
+{% endschema %}

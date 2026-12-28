@@ -10,13 +10,45 @@
 {
   "sections": {
     "main": {
-      "type": "htc-lux-product",
-      "settings": {}
+      "type": "htc-main-product",
+      "blocks": {
+        "trust_ship": {
+          "type": "trust",
+          "settings": {
+            "text": "Free shipping from €60 in Germany"
+          }
+        },
+        "trust_return": {
+          "type": "trust",
+          "settings": {
+            "text": "14-day returns"
+          }
+        },
+        "trust_pay": {
+          "type": "trust",
+          "settings": {
+            "text": "Pay securely with Shop Pay, Apple Pay and card"
+          }
+        }
+      },
+      "block_order": [
+        "trust_ship",
+        "trust_return",
+        "trust_pay"
+      ],
+      "settings": {
+        "size_guide_heading": "Größentabelle",
+        "size_guide_text": "<p>Miss ein gut sitzendes Shirt flach. Weite und Länge stehen in der Tabelle, sobald sie für dieses Produkt hinterlegt ist.</p>",
+        "model_info": "",
+        "fit_text": "<p>Vergleiche die Maße mit einem Shirt, das dir gut passt.</p>",
+        "material_text": "<p>Material und Pflegehinweise stehen auf dem Etikett und in den Produktdetails.</p>",
+        "shipping_text": "<p>Versand nach Deutschland ab 3,99 €, gratis ab 60 €. 14 Tage Widerruf.</p>"
+      }
     },
     "recommendations": {
       "type": "nachtform-product-recommendations",
       "settings": {
-        "heading": "More from the club",
+        "heading": "Pair it with",
         "collection": "",
         "limit": 4
       }
@@ -233,12 +265,19 @@
         "print_15555765207373"
       ],
       "settings": {}
+    },
+    "reviews": {
+      "type": "htc-product-reviews",
+      "settings": {
+        "heading": "Reviews"
+      }
     }
   },
   "order": [
     "main",
     "recommendations",
     "1796748291792a67cf",
+    "reviews",
     "faq"
   ]
 }

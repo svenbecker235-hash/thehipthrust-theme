@@ -1,0 +1,26 @@
+/* Iron White overrides for legacy PDP story */
+.htc-story, .htc-story-host, .club-edit {
+  --s-ink: #111111;
+  --s-paper: #FFFFFF;
+  --s-accent: #1F3A5F;
+  color: #111111;
+  background: #FFFFFF;
+  font-family: Archivo, sans-serif;
+}
+.htc-story h2, .club-edit h2 {
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #111111;
+}
+.htc-story a, .club-edit a { color: #1F3A5F; }
+:root { --lux-pad: 16px; }
+@media (min-width: 750px) { :root { --lux-pad: 32px; } }
+.htc-story, .htc-story__lead, .htc-story-detail__spot p, .club-questions details p { color: #111111; }
+.htc-story-detail__stage, .htc-story-detail__product { background: #FFFFFF; }
+.htc-story-fit__track { background: #111111; }
+.htc-story__wrap { margin-inline: 16px; }
+@media (min-width: 750px) { .htc-story__wrap { margin-inline: 32px; } }
+.shell:has(> .nf-recs) { padding-left: 16px; padding-right: 16px; }
+@media (min-width: 750px) { .shell:has(> .nf-recs) { padding-left: 32px; padding-right: 32px; } }

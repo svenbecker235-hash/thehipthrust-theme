@@ -13,7 +13,7 @@
         <div class="product-grid">
           {% for item in search.results %}
             {% if item.object_type == 'product' %}
-              {% render 'nachtform-product-card', card_product: item %}
+              {% render 'htc-card', card_product: item, heading_tag: 'h2' %}
             {% endif %}
           {% endfor %}
         </div>

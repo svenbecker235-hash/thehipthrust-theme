@@ -1,100 +1,75 @@
 {% liquid
   assign brand_name = settings.brand_name | default: shop.name
-  assign home = routes.root_url
-  if home != '/'
-    assign home = home | append: '/'
-  endif
-%}
-{%- liquid
-  assign announce = section.settings.announcement_en
-  if request.locale.iso_code == 'de'
-    assign announce = section.settings.announcement
-  endif
+  assign announce = 'modern.announce.default' | t
   if localization.country.iso_code == 'US' and section.settings.announcement_us != blank
     assign announce = section.settings.announcement_us
   endif
--%}
-<div class="nf-topbar">
+%}
 {%- if announce != blank -%}
-  <div class="nf-announce">
+  <div class="htc-announce">
     <p>{{ announce | escape }}</p>
   </div>
 {%- endif -%}
-  {% render 'nf-language-switcher' %}
-</div>
-<header class="site-header">
-  <div class="site-header__inner">
 {%- capture htc_nav_links -%}
-      {%- if section.settings.menu.links.size > 0 -%}
-        {%- for link in section.settings.menu.links -%}
-          <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
-        {%- endfor -%}
-      {%- else -%}
-        {%- liquid
-          assign nav_handle = ''
-          if template.name == 'collection'
-            assign nav_handle = collection.handle
-          endif
-          assign nav_cats = 'pump-covers,crop-tops,hoodies-sweater,longsleeves' | split: ','
-        -%}
-        <a href="{{ routes.all_products_collection_url }}"{% if nav_handle == 'all' %} aria-current="page"{% endif %}>{{ 'general.navigation.products' | t }}</a>
-        {%- if collections['neu'] != blank -%}
-          <a href="{{ collections['neu'].url }}"{% if nav_handle == 'neu' %} aria-current="page"{% endif %}>{{ 'htc.nav.new' | t }}</a>
-        {%- endif -%}
-        {%- for cat_handle in nav_cats -%}
-          {%- assign nav_cat = collections[cat_handle] -%}
-          {%- if nav_cat != blank and nav_cat.all_products_count > 0 -%}
-            <a href="{{ nav_cat.url }}"{% if nav_handle == cat_handle %} aria-current="page"{% endif %}>{{ nav_cat.title | escape }}</a>
-          {%- endif -%}
-        {%- endfor -%}
-        {%- if collections['varsity-collection'] != blank -%}
-          <a href="{{ collections['varsity-collection'].url }}"{% if nav_handle == 'varsity-collection' %} aria-current="page"{% endif %}>Varsity</a>
-        {%- endif -%}
-        <a href="{{ home }}#club">{{ 'htc.nav.club' | t }}</a>
+  {%- if section.settings.menu.links.size > 0 -%}
+    {%- for link in section.settings.menu.links -%}
+      <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+    {%- endfor -%}
+  {%- else -%}
+    <a href="{{ routes.all_products_collection_url }}">{{ 'general.navigation.products' | t }}</a>
+    {%- if collections['club-classics'] != blank -%}
+      <a href="{{ collections['club-classics'].url }}">{{ 'modern.nav.bestsellers' | t }}</a>
+    {%- endif -%}
+    {%- if collections['neu'] != blank -%}
+      <a href="{{ collections['neu'].url }}">{{ 'htc.nav.new' | t }}</a>
+    {%- endif -%}
+    {%- assign nav_cats = 'pump-covers,crop-tops,hoodies-sweater,longsleeves,joggers' | split: ',' -%}
+    {%- for cat_handle in nav_cats -%}
+      {%- assign nav_cat = collections[cat_handle] -%}
+      {%- if nav_cat != blank and nav_cat.all_products_count > 0 -%}
+        <a href="{{ nav_cat.url }}">{{ nav_cat.title | escape }}</a>
       {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
 {%- endcapture -%}
-    <button type="button" class="htc-menu-btn" data-htc-menu aria-haspopup="dialog" aria-controls="htc-drawer" aria-expanded="false" aria-label="{{ 'htc.nav.menu' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
-    <nav class="site-nav" aria-label="{{ 'general.navigation.primary' | t }}">{{ htc_nav_links }}</nav>
-    <a class="brand htc-wordmark" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }} – {{ 'general.navigation.home' | t }}">
+<header class="htc-header">
+  <div class="htc-header__bar">
+    <button type="button" class="htc-iconbtn htc-menu-btn" data-htc-menu aria-controls="htc-drawer" aria-expanded="false" aria-label="{{ 'htc.nav.menu' | t }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+    </button>
+    <a class="htc-wordmark" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }} – {{ 'general.navigation.home' | t }}">
       <span class="htc-wordmark__v">The Hip Thrust</span><span class="htc-wordmark__s">Club</span>
     </a>
-    <div class="htc-tools">
-    <a class="htc-tools__search" href="{{ routes.search_url }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>{{ 'general.search.title' | t }}</span></a>
-    <a class="header-cart" aria-label="{{ 'general.navigation.cart' | t }}" href="{{ routes.cart_url }}"{% if request.path == routes.cart_url %} aria-current="page"{% endif %}>
-      <svg class="htc-bag" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
-      <span class="header-cart__label">{{ 'general.navigation.cart' | t }}</span>
-      <span class="cart-count">{{ cart.item_count }}</span>
-    </a>
+    <nav class="htc-header__nav" aria-label="{{ 'general.navigation.primary' | t }}">{{ htc_nav_links }}</nav>
+    <div class="htc-header__tools">
+      {% render 'nf-language-switcher' %}
+      <a class="htc-iconbtn" href="{{ routes.search_url }}" aria-label="{{ 'general.search.title' | t }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </a>
+      <a class="htc-iconbtn" href="{{ routes.cart_url }}" data-cart-open aria-controls="HtcCartDrawer" aria-label="{{ 'general.navigation.cart' | t }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+        <span class="htc-cart-count" data-cart-count>{{ cart.item_count }}</span>
+      </a>
     </div>
   </div>
 </header>
 <dialog class="htc-drawer" id="htc-drawer" aria-label="{{ 'htc.nav.drawer_title' | t }}" data-htc-drawer>
   <div class="htc-drawer__head">
-    <span class="htc-drawer__title">{{ 'htc.nav.drawer_title' | t }}</span>
-    <button type="button" class="htc-drawer__close" data-htc-drawer-close aria-label="{{ 'htc.nav.close' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span>{{ 'htc.nav.drawer_title' | t }}</span>
+    <button type="button" class="htc-iconbtn" data-htc-drawer-close aria-label="{{ 'htc.nav.close' | t }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
   </div>
   <nav class="htc-drawer__nav" aria-label="{{ 'general.navigation.primary' | t }}">{{ htc_nav_links }}</nav>
 </dialog>
-<script>
-(function () {
-  var btn = document.querySelector('[data-htc-menu]');
-  var dlg = document.querySelector('[data-htc-drawer]');
-  if (!btn || !dlg || typeof dlg.showModal !== 'function') return;
-  function close() { if (dlg.open) dlg.close(); }
-  btn.addEventListener('click', function () { dlg.showModal(); btn.setAttribute('aria-expanded', 'true'); document.documentElement.classList.add('htc-noscroll'); });
-  dlg.addEventListener('close', function () { btn.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('htc-noscroll'); btn.focus(); });
-  dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('[data-htc-drawer-close]') || e.target.closest('a')) close(); });
-  window.matchMedia('(min-width: 1280px)').addEventListener('change', function (e) { if (e.matches) close(); });
-})();
-</script>
 {% schema %}
 {
   "name": "Kopfzeile",
   "settings": [
     {"type": "text", "id": "announcement", "label": "Ankündigungsleiste (Deutsch)", "default": "Gratisversand ab 60 € (DE)"},
-    {"type": "text", "id": "announcement_en", "label": "Ankündigungsleiste (Englisch)", "default": "Shipping worldwide"},
+    {"type": "text", "id": "announcement_en", "label": "Ankündigungsleiste (Englisch)", "default": "Free shipping from €60 (DE)"},
     {"type": "text", "id": "announcement_us", "label": "Ankündigungsleiste (USA)", "default": "Free shipping on US orders over $100"},
-    {"type": "link_list", "id": "menu", "label": "Hauptmenü (optional)", "info": "Leer lassen für Shop, Neu, Der Club."}
+    {"type": "link_list", "id": "menu", "label": "Hauptmenü (optional)"}
   ]
 }
 {% endschema %}

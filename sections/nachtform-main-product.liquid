@@ -141,7 +141,6 @@
   endif
 -%}
 {% if story_block %}{{ 'htc-club-edit.css' | asset_url | stylesheet_tag }}<script src="{{ 'htc-club-gallery.js' | asset_url }}" defer></script>{% endif %}
-<style>@font-face{font-family:"HTC Condensed";src:url({{ 'barlow-condensed-800.woff2' | asset_url }}) format("woff2");font-weight:800;font-display:swap}</style>
 {{ 'htc-finish.css' | asset_url | stylesheet_tag }}<script src="{{ 'htc-finish.js' | asset_url }}" defer></script>
 {{ 'htc-gallery.css' | asset_url | stylesheet_tag }}<script src="{{ 'htc-gallery.js' | asset_url }}" defer></script>
 <section class="route-page product-page{% if story_block %} club-pdp{% endif %}" data-cut="{{ cat }}" {% if product.tags contains 'Off Duty Collection' %}data-off-duty{% endif %} data-nf-product{% if model_known %} data-nf-model-color="{{ color_code | escape }}"{% endif %} aria-labelledby="ProductTitle-{{ section.id }}">

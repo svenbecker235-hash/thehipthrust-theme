@@ -1,14 +1,16 @@
 {
   "current": {
     "brand_name": "The Hip Thrust Club",
-    "color_background": "#F0DDC3",
-    "color_text": "#290A17",
-    "color_collection": "#F0DDC3",
-    "color_accent": "#CE593B",
-    "color_surface": "#E6CFB0",
-    "color_blush": "#E6CFB0",
-    "type_body_font": "manrope_n4",
-    "type_heading_font": "barlow_condensed_n7",
+    "color_background": "#FFFFFF",
+    "color_text": "#111111",
+    "color_collection": "#FFFFFF",
+    "color_accent": "#1F3A5F",
+    "color_sale": "#C8102E",
+    "color_surface": "#FFFFFF",
+    "color_blush": "#FFFFFF",
+    "type_body_font": "archivo_n4",
+    "type_heading_font": "archivo_n8",
+    "cart_free_shipping_threshold": 60,
     "sections": {
       "nachtform-header": {
         "type": "nachtform-header",
@@ -32,7 +34,7 @@
     "blocks": {
       "1232542678405107163": {
         "type": "shopify://apps/instafeed/blocks/head-block/c447db20-095d-4a10-9725-b5977662c9d5",
-        "disabled": false,
+        "disabled": true,
         "settings": {}
       },
       "6610233760104865948": {
@@ -53,7 +55,7 @@
       },
       "3156526161536407824": {
         "type": "shopify://apps/section-store/blocks/block-bundle-embed/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
-        "disabled": false,
+        "disabled": true,
         "settings": {
           "padding_vertical": 10,
           "padding_horizontal": 0
@@ -61,7 +63,7 @@
       },
       "14152569897387207382": {
         "type": "shopify://apps/section-store/blocks/block-cart/d7a2e423-ea88-4344-b866-6d0fb487c3dd",
-        "disabled": false,
+        "disabled": true,
         "settings": {}
       },
       "855628211100114053": {

@@ -538,5 +538,80 @@
     "rec_h_a": "Das passt ",
     "rec_h_em": "dazu",
     "rec_h_b": ""
+  },
+  "modern": {
+    "cart": {
+      "decrease": "Menge verringern",
+      "increase": "Menge erhöhen",
+      "close": "Warenkorb schließen",
+      "upsell_heading": "Passt dazu",
+      "upsell_add": "Hinzufügen"
+    },
+    "hero": {
+      "pause": "Video pausieren"
+    },
+    "collection": {
+      "min": "Min.",
+      "max": "Max.",
+      "apply": "Filter anwenden",
+      "clear": "Filter zurücksetzen",
+      "sort": "Sortieren",
+      "filter": "Filtern"
+    },
+    "product": {
+      "rating": "{{ rating }} von 5 · {{ count }} Bewertungen",
+      "size_guide": "Größentabelle",
+      "details": "Details",
+      "size_fallback": "Die Maße für dieses Produkt folgen in Kürze. Schreib uns, wenn du unsicher bist.",
+      "reviews_link": "Bewertungen",
+      "reviews_empty": "Noch keine Bewertungen. Sobald welche da sind, erscheinen sie hier.",
+      "fit": "Größe & Passform",
+      "material": "Material & Pflege",
+      "shipping": "Versand & Rücksendung",
+      "shipping_fallback": "Versand nach Deutschland ab 3,99 €, gratis ab 60 €. 14 Tage Widerruf.",
+      "cross_sell": "Kombiniere dazu",
+      "close_size_guide": "Größentabelle schließen",
+      "size_guide_text": "Miss ein gut sitzendes Shirt flach. Weite und Länge stehen in der Tabelle, sobald sie für dieses Produkt hinterlegt ist.",
+      "fit_fallback": "Vergleiche die Maße mit einem Shirt, das dir gut passt.",
+      "material_fallback": "Material und Pflegehinweise stehen auf dem Etikett und in den Produktdetails.",
+      "trust_ship": "Gratisversand ab 60 € in Deutschland",
+      "trust_return": "14 Tage Widerruf",
+      "trust_pay": "Sicher bezahlen mit Shop Pay, Apple Pay und Karte",
+      "price_note": "Keine Ausweisung der MwSt. (§ 19 UStG), zzgl.",
+      "shipping_word": "Versand",
+      "option_color": "Farbe",
+      "option_size": "Größe"
+    },
+    "nav": {
+      "bestsellers": "Bestseller"
+    },
+    "card": {
+      "sale": "Sale",
+      "quick_add": "{{ title }} schnell hinzufügen"
+    },
+    "announce": {
+      "default": "Gratisversand ab 60 € (DE)"
+    },
+    "home": {
+      "categories": "Nach Kategorie shoppen",
+      "hero_text": "Oversized Pump Covers, Crop Tops und Hoodies für Mädels, die schwer heben.",
+      "hero_cta": "Jetzt shoppen",
+      "new_in": "Neu im Club",
+      "view_all": "Alle ansehen",
+      "view_new": "Alle Neuheiten",
+      "split_text": "Ein Club für Frauen, die schwer heben und dabei gut aussehen.",
+      "ugc": "Im Club",
+      "news_text": "Neue Drops bekommst du zuerst.",
+      "news_cta": "Mitmachen",
+      "trust_label": "Deine Vorteile",
+      "trust_1_title": "Gratisversand ab 60 €",
+      "trust_1_text": "innerhalb Deutschlands",
+      "trust_2_title": "4–10 Werktage",
+      "trust_2_text": "Lieferzeit in Deutschland",
+      "trust_3_title": "14 Tage Widerruf",
+      "trust_3_text": "Du trägst die Rücksendekosten.",
+      "trust_4_title": "Sicher bezahlen",
+      "trust_4_text": "Verschlüsselter Checkout"
+    }
   }
 }

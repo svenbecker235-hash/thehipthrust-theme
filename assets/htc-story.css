@@ -1,8 +1,8 @@
 /* Story-Abschnitte der Produktseite: Problem, Statement, Details, Momente, Passform. */
 .htc-story {
-  --s-ink: var(--cream, #3a0a14);
-  --s-accent: var(--cherry, #a3132f);
-  --s-soft: var(--ink-soft, #7b4a55);
+  --s-ink: var(--cream, #111111);
+  --s-accent: var(--cherry, #1F3A5F);
+  --s-soft: var(--ink-soft, #111111);
   --s-line: var(--paper-line, #edc9d0);
   --s-card: color-mix(in srgb, var(--night, #fff5e9) 88%, var(--s-ink) 4%);
   --s-radius: 14px;

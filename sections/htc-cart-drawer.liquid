@@ -1,0 +1,229 @@
+{%- liquid
+  assign threshold = settings.cart_free_shipping_threshold | default: 60 | times: 100
+  assign remaining = threshold | minus: cart.total_price
+  assign progress = 0
+  if threshold > 0
+    assign progress = cart.total_price | times: 100 | divided_by: threshold
+    if progress > 100
+      assign progress = 100
+    endif
+  endif
+  assign upsell = section.settings.upsell_product | default: settings.cart_upsell_product
+  if upsell == blank
+    assign upsell_pools = 'bestsellers,pump-covers' | split: ','
+    for pool_handle in upsell_pools
+      assign pool = collections[pool_handle]
+      if pool != blank
+        for candidate in pool.products
+          assign candidate_in_cart = false
+          for item in cart.items
+            if item.product_id == candidate.id
+              assign candidate_in_cart = true
+            endif
+          endfor
+          if candidate.available and candidate_in_cart == false
+            assign upsell = candidate
+            break
+          endif
+        endfor
+      endif
+      if upsell != blank
+        break
+      endif
+    endfor
+  endif
+  if upsell == blank
+    for candidate in collections.all.products
+      assign candidate_in_cart = false
+      for item in cart.items
+        if item.product_id == candidate.id
+          assign candidate_in_cart = true
+        endif
+      endfor
+      if candidate.available and candidate_in_cart == false
+        assign upsell = candidate
+        break
+      endif
+    endfor
+  endif
+  assign upsell_heading = section.settings.upsell_heading
+  if upsell_heading == blank or upsell_heading == 'Passt dazu' or upsell_heading == 'Pairs with'
+    assign upsell_heading = 'modern.cart.upsell_heading' | t
+  endif
+  assign upsell_size_pos = 0
+  if upsell != blank
+    for opt in upsell.options_with_values
+      assign opt_name = opt.name | downcase
+      if opt_name == 'size' or opt_name == 'größe' or opt_name == 'groesse'
+        assign upsell_size_pos = opt.position
+      endif
+    endfor
+  endif
+-%}
+<dialog class="htc-sheet" id="HtcCartDrawer" data-cart-drawer aria-labelledby="HtcCartTitle" data-ship-threshold="{{ threshold }}" data-money-format="{{ shop.money_format | escape }}" data-ship-remaining="{{ 'commerce.cart.free_ship_remaining' | t: amount: '__AMOUNT__' | escape }}" data-ship-reached="{{ 'commerce.cart.free_ship_reached' | t | escape }}" data-label-decrease="{{ 'modern.cart.decrease' | t | escape }}" data-label-increase="{{ 'modern.cart.increase' | t | escape }}" data-label-remove="{{ 'commerce.cart.remove' | t | escape }}" data-label-empty="{{ 'commerce.cart.empty' | t | escape }}" data-label-continue="{{ 'commerce.cart.continue_shopping' | t | escape }}" data-continue-url="{{ routes.all_products_collection_url }}" data-label-subtotal="{{ 'commerce.cart.subtotal' | t | escape }}" data-label-checkout="{{ 'commerce.cart.checkout' | t | escape }}" data-cart-url="{{ routes.cart_url }}">
+  <div class="htc-cart" data-cart-root>
+    <div class="htc-sheet__head">
+      <h2 class="htc-h2" id="HtcCartTitle">{{ 'commerce.cart.title' | t }}</h2>
+      <button type="button" class="htc-iconbtn" data-cart-close aria-label="{{ 'modern.cart.close' | t }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="htc-cart__body">
+      <p class="htc-cart__error" data-cart-error hidden></p>
+      <div class="htc-ship" data-cart-status {% if cart.empty? %}hidden{% endif %}>
+        {%- if remaining > 0 -%}
+          {%- assign remaining_money = remaining | money -%}
+          <p data-ship-msg>{{ 'commerce.cart.free_ship_remaining' | t: amount: remaining_money }}</p>
+        {%- else -%}
+          <p data-ship-msg>{{ 'commerce.cart.free_ship_reached' | t }}</p>
+        {%- endif -%}
+        <div class="htc-ship__bar" aria-hidden="true"><i data-ship-bar style="width: {{ progress }}%"></i></div>
+      </div>
+      <div data-cart-empty {% unless cart.empty? %}hidden{% endunless %}>
+        <p>{{ 'commerce.cart.empty' | t }}</p>
+        <a class="htc-btn" href="{{ routes.all_products_collection_url }}">{{ 'commerce.cart.continue_shopping' | t }}</a>
+      </div>
+      <div data-cart-filled {% if cart.empty? %}hidden{% endif %}>
+        <ul class="htc-cart__lines" role="list" data-cart-lines>
+          {%- for item in cart.items -%}
+            <li class="htc-line" data-line="{{ item.key }}" data-product-id="{{ item.product_id }}" data-unit-price="{{ item.final_price }}" data-line-price="{{ item.final_line_price }}" data-qty="{{ item.quantity }}">
+              <a href="{{ item.url }}">
+                {%- if item.image -%}
+                  {%- assign line_alt = item.image.alt | default: item.product.title -%}
+                  {{ item.image | image_url: width: 200 | image_tag: widths: '84, 168', sizes: '84px', alt: line_alt, loading: 'lazy' }}
+                {%- endif -%}
+              </a>
+              <div>
+                <a href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                {%- unless item.product.has_only_default_variant -%}
+                  <p>{{ item.variant.title | escape }}</p>
+                {%- endunless -%}
+                <p data-line-price-text>{{ item.final_line_price | money }}</p>
+                <div class="htc-line__actions">
+                  <div class="htc-qty">
+                    <button type="button" data-qty-step="-1" aria-label="{{ 'modern.cart.decrease' | t }}">−</button>
+                    <input type="number" value="{{ item.quantity }}" min="0" data-qty-input aria-label="{{ 'commerce.cart.quantity_for' | t: item: item.title | escape }}">
+                    <button type="button" data-qty-step="1" aria-label="{{ 'modern.cart.increase' | t }}">+</button>
+                  </div>
+                  <button type="button" class="htc-remove" data-qty-remove>{{ 'commerce.cart.remove' | t }}</button>
+                </div>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- if upsell != blank and upsell.available -%}
+          {%- assign in_cart = false -%}
+          {%- for item in cart.items -%}
+            {%- if item.product_id == upsell.id -%}{%- assign in_cart = true -%}{%- endif -%}
+          {%- endfor -%}
+          {%- unless in_cart -%}
+            <div class="htc-upsell" data-upsell data-upsell-product="{{ upsell.id }}">
+              <div class="htc-upsell__row">
+                {%- if upsell.featured_image -%}
+                  {%- assign upsell_alt = upsell.featured_image.alt | default: upsell.title -%}
+                  {{ upsell.featured_image | image_url: width: 240 | image_tag: widths: '80, 160, 240', sizes: '80px', alt: upsell_alt, loading: 'lazy' }}
+                {%- endif -%}
+                <div>
+                  <p>{{ upsell_heading | escape }}</p>
+                  <a href="{{ upsell.url }}" data-upsell-title>{{ upsell.title | escape }}</a>
+                  <p data-upsell-price>{{ upsell.price | money }}</p>
+                </div>
+              </div>
+              {%- unless upsell.has_only_default_variant -%}
+                <div class="htc-sizes" data-upsell-sizes>
+                  {%- if upsell_size_pos > 0 -%}
+                    {%- assign size_i = upsell_size_pos | minus: 1 -%}
+                    {%- assign seen_sizes = '|' -%}
+                    {%- for variant in upsell.variants -%}
+                      {%- assign size_label = variant.options[size_i] -%}
+                      {%- assign size_token = '|' | append: size_label | append: '|' -%}
+                      {%- unless seen_sizes contains size_token -%}
+                        {%- assign seen_sizes = seen_sizes | append: size_label | append: '|' -%}
+                        {%- assign size_variant = variant -%}
+                        {%- for alt in upsell.variants -%}
+                          {%- if alt.options[size_i] == size_label and alt.available -%}
+                            {%- assign size_variant = alt -%}
+                            {%- break -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                        <label>
+                          <input type="radio" name="upsell-size" value="{{ size_variant.id }}" data-upsell-variant {% unless size_variant.available %}disabled{% endunless %}>
+                          <span>{{ size_label | escape }}</span>
+                        </label>
+                      {%- endunless -%}
+                    {%- endfor -%}
+                  {%- else -%}
+                    {%- for variant in upsell.variants -%}
+                      <label>
+                        <input type="radio" name="upsell-size" value="{{ variant.id }}" data-upsell-variant {% unless variant.available %}disabled{% endunless %}>
+                        <span>{{ variant.title | escape }}</span>
+                      </label>
+                    {%- endfor -%}
+                  {%- endif -%}
+                </div>
+              {%- endunless -%}
+              <button type="button" class="htc-btn" data-upsell-add data-default-id="{{ upsell.selected_or_first_available_variant.id }}" data-needs-size="{% if upsell.has_only_default_variant %}false{% else %}true{% endif %}" data-add-label="{{ 'modern.cart.upsell_add' | t | escape }}">
+                {{ 'modern.cart.upsell_add' | t }}
+              </button>
+            </div>
+          {%- endunless -%}
+        {%- endif -%}
+      </div>
+    </div>
+    <div class="htc-cart__foot" data-cart-foot {% if cart.empty? %}hidden{% endif %}>
+      <p><strong>{{ 'commerce.cart.subtotal' | t }}</strong> <span data-cart-subtotal>{{ cart.total_price | money }}</span></p>
+      <form action="{{ routes.cart_url }}" method="post">
+        <button class="htc-btn htc-btn--full" type="submit" name="checkout">{{ 'commerce.cart.checkout' | t }}</button>
+      </form>
+    </div>
+  </div>
+  <script type="application/json" data-upsell-pool>
+    [
+      {%- assign pool_count = 0 -%}
+      {%- assign pool_ids = '|' -%}
+      {%- assign pool_handles = 'bestsellers,pump-covers' | split: ',' -%}
+      {%- for pool_handle in pool_handles -%}
+        {%- assign pool = collections[pool_handle] -%}
+        {%- if pool != blank -%}
+          {%- for candidate in pool.products -%}
+            {%- assign id_token = '|' | append: candidate.id | append: '|' -%}
+            {%- if candidate.available and pool_count < 12 -%}
+              {%- unless pool_ids contains id_token -%}
+                {%- if pool_count > 0 -%},{%- endif -%}
+                {
+                  "id": {{ candidate.id }},
+                  "title": {{ candidate.title | json }},
+                  "url": {{ candidate.url | json }},
+                  "price": {{ candidate.price }},
+                  "image": {% if candidate.featured_image %}{{ candidate.featured_image | image_url: width: 240 | json }}{% else %}null{% endif %},
+                  "needsSize": {% if candidate.has_only_default_variant %}false{% else %}true{% endif %},
+                  "defaultId": {{ candidate.selected_or_first_available_variant.id }},
+                  "variants": [
+                    {%- for variant in candidate.variants -%}
+                      {%- unless forloop.first -%},{%- endunless -%}
+                      {"id": {{ variant.id }}, "title": {{ variant.title | json }}, "available": {{ variant.available }}, "options": {{ variant.options | json }}}
+                    {%- endfor -%}
+                  ]
+                }
+                {%- assign pool_ids = pool_ids | append: candidate.id | append: '|' -%}
+                {%- assign pool_count = pool_count | plus: 1 -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endfor -%}
+    ]
+  </script>
+  <script type="application/json" data-upsell-copy>
+    {"heading": {{ upsell_heading | json }}, "add": {{ 'modern.cart.upsell_add' | t | json }}}
+  </script>
+</dialog>
+{% schema %}
+{
+  "name": "Warenkorb-Drawer",
+  "settings": [
+    {"type": "product", "id": "upsell_product", "label": "Upsell-Produkt"},
+    {"type": "text", "id": "upsell_heading", "label": "Upsell-Überschrift", "default": "Passt dazu"}
+  ]
+}
+{% endschema %}

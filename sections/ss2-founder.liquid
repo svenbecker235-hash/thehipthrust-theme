@@ -31,7 +31,7 @@
   <div class="ss2-wrap">
     <div class="ss2-st-letter ss2-rv">
       {%- comment -%} The photo once more, tiny and blown up, under the whole card. The glass sheet has the photo's light under all of it. {%- endcomment -%}
-      {%- if s.image != blank -%}<img class="ss2-st-glow" src="{{ s.image | image_url: width: 96 }}" alt="" aria-hidden="true" loading="lazy">{%- endif -%}
+      {%- if s.image != blank -%}<img class="ss2-st-glow" src="{{ s.image | image_url: width: 96 }}" alt="" width="96" height="96" aria-hidden="true" loading="lazy">{%- endif -%}
       <figure class="ss2-st-letter__photo" data-ss2-st-scene>{%- render 'ss2-image', image: s.image, alt: s.image_alt, class: 'ss2-st-shot', width: 1400 -%}</figure>
       <div class="ss2-st-letter__sheet ss2-st-glass">
         {%- render 'ss2-st-head', heading: s.heading -%}

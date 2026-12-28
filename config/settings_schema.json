@@ -2,7 +2,7 @@
   {
     "name": "theme_info",
     "theme_name": "The Hip Thrust Club",
-    "theme_version": "2.0.0",
+    "theme_version": "3.1.0",
     "theme_author": "The Hip Thrust Club",
     "theme_documentation_url": "https://help.shopify.com/de/manual/online-store/themes",
     "theme_support_url": "https://help.shopify.com/de/"
@@ -14,15 +14,19 @@
       {"type":"collection","id":"featured_collection","label":"Haupt-Kollektion (Shop-Link)"},
       {"type":"page","id":"story_page","label":"Optionale Story-Seite"},
       {"type":"header","content":"Farben"},
-      {"type":"color","id":"color_background","label":"Seitenhintergrund (Creme)","default":"#FFF5E9"},
-      {"type":"color","id":"color_text","label":"Text","default":"#3A0A14"},
-      {"type":"color","id":"color_collection","label":"Kollektionsraster","default":"#FFF5E9"},
-      {"type":"color","id":"color_accent","label":"Akzent (Kirschrot)","default":"#A3132F"},
-      {"type":"color","id":"color_surface","label":"Flächen (Ballet-Rosa)","default":"#FBE4E8"},
-      {"type":"color","id":"color_blush","label":"Blush","default":"#F4B6C2"},
+      {"type":"color","id":"color_background","label":"Seitenhintergrund","default":"#FFFFFF"},
+      {"type":"color","id":"color_text","label":"Text","default":"#111111"},
+      {"type":"color","id":"color_collection","label":"Kollektionsraster","default":"#FFFFFF"},
+      {"type":"color","id":"color_accent","label":"Akzent Navy","default":"#1F3A5F"},
+      {"type":"color","id":"color_sale","label":"Sale","default":"#C8102E"},
+      {"type":"color","id":"color_surface","label":"Flächen","default":"#FFFFFF"},
+      {"type":"color","id":"color_blush","label":"Reserve","default":"#FFFFFF"},
       {"type":"header","content":"Schrift"},
-      {"type":"font_picker","id":"type_body_font","label":"Fließtext","default":"jost_n4"},
-      {"type":"font_picker","id":"type_heading_font","label":"Überschriften","default":"barlow_condensed_n7"}
+      {"type":"font_picker","id":"type_body_font","label":"Fließtext","default":"archivo_n4"},
+      {"type":"font_picker","id":"type_heading_font","label":"Überschriften","default":"archivo_n8"},
+      {"type":"header","content":"Warenkorb"},
+      {"type":"range","id":"cart_free_shipping_threshold","label":"Gratisversand-Schwelle (€)","min":0,"max":200,"step":5,"default":60},
+      {"type":"product","id":"cart_upsell_product","label":"Upsell im Warenkorb"}
     ]
   }
 ]
