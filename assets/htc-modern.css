@@ -27,7 +27,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body.htc-modern { max-width: 100%; overflow-x: clip; }
+html, body.htc-modern { max-width: 100%; }
+.htc-hero, .htc-lookbook__banner, .htc-rail { overflow-x: clip; }
 html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 html.htc-cart-open, html.htc-cart-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
@@ -500,7 +501,13 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 .htc-ship { margin-bottom: 16px; font-size: 14px; }
 .htc-ship__bar { height: 4px; background: #FFFFFF; border: 1px solid #111111; }
 .htc-ship__bar > i { display: block; height: 100%; width: 0; background: #1F3A5F; transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.htc-cart__lines { list-style: none; margin: 0; padding: 0; }
 .htc-line { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #111111; }
+.htc-line:last-child { border-bottom: 0; }
+.htc-line a, .htc-upsell a { text-decoration: none; font-weight: 700; color: #111111; }
+.htc-line a:hover, .htc-line a:focus-visible,
+.htc-upsell a:hover, .htc-upsell a:focus-visible { text-decoration: underline; }
+.htc-line__actions { display: flex; align-items: center; gap: 12px; }
 .htc-line.is-removing { opacity: 0; transform: translate3d(12px, 0, 0); max-height: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; transition: opacity 180ms ease, transform 180ms ease, max-height 180ms ease, padding 180ms ease; }
 body.htc-modern .htc-btn.is-loading { opacity: 0.72; }
 .htc-line img { width: 84px; height: 105px; object-fit: cover; }
@@ -509,9 +516,11 @@ body.htc-modern .htc-qty button, .htc-qty input {
   width: 44px; height: 44px; border: 0; background: #FFFFFF; color: #111111; text-align: center;
 }
 body.htc-modern .htc-remove {
-  min-height: 44px; margin-top: 8px; border: 0; background: none; color: #1F3A5F; text-decoration: underline; padding: 0; cursor: pointer;
+  min-height: 44px; margin: 0; border: 0; background: none; color: #555555; font-size: 13px;
+  text-decoration: none; padding: 0; cursor: pointer;
 }
-.htc-upsell { display: grid; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #111111; }
+body.htc-modern .htc-remove:hover, body.htc-modern .htc-remove:focus-visible { text-decoration: underline; }
+.htc-upsell { display: grid; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #E5E5E5; }
 .htc-upsell__row { display: grid; grid-template-columns: 80px 1fr; gap: 10px; }
 .htc-upsell img { width: 80px; height: 100px; object-fit: cover; }
 .htc-tax { margin: 0; font-size: 14px; }

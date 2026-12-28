@@ -99,12 +99,14 @@
                   <p>{{ item.variant.title | escape }}</p>
                 {%- endunless -%}
                 <p data-line-price-text>{{ item.final_line_price | money }}</p>
-                <div class="htc-qty">
-                  <button type="button" data-qty-step="-1" aria-label="{{ 'modern.cart.decrease' | t }}">−</button>
-                  <input type="number" value="{{ item.quantity }}" min="0" data-qty-input aria-label="{{ 'commerce.cart.quantity_for' | t: item: item.title | escape }}">
-                  <button type="button" data-qty-step="1" aria-label="{{ 'modern.cart.increase' | t }}">+</button>
+                <div class="htc-line__actions">
+                  <div class="htc-qty">
+                    <button type="button" data-qty-step="-1" aria-label="{{ 'modern.cart.decrease' | t }}">−</button>
+                    <input type="number" value="{{ item.quantity }}" min="0" data-qty-input aria-label="{{ 'commerce.cart.quantity_for' | t: item: item.title | escape }}">
+                    <button type="button" data-qty-step="1" aria-label="{{ 'modern.cart.increase' | t }}">+</button>
+                  </div>
+                  <button type="button" class="htc-remove" data-qty-remove>{{ 'commerce.cart.remove' | t }}</button>
                 </div>
-                <button type="button" class="htc-remove" data-qty-remove>{{ 'commerce.cart.remove' | t }}</button>
               </div>
             </li>
           {%- endfor -%}

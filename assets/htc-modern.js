@@ -212,7 +212,7 @@
     line.setAttribute('data-qty', String(item.quantity));
     var variant = item.variant_title && item.variant_title !== 'Default Title' ? '<p>' + item.variant_title + '</p>' : '';
     var image = item.image ? '<a href="' + item.url + '"><img src="' + item.image + '" alt="" width="84" height="105" loading="lazy"></a>' : '<a href="' + item.url + '"></a>';
-    line.innerHTML = image + '<div><a href="' + item.url + '"></a>' + variant + '<p data-line-price-text></p><div class="htc-qty"><button type="button" data-qty-step="-1" aria-label="' + drawer.getAttribute('data-label-decrease') + '">−</button><input type="number" min="0" data-qty-input value="' + item.quantity + '"><button type="button" data-qty-step="1" aria-label="' + drawer.getAttribute('data-label-increase') + '">+</button></div><button type="button" class="htc-remove" data-qty-remove>' + drawer.getAttribute('data-label-remove') + '</button></div>';
+    line.innerHTML = image + '<div><a href="' + item.url + '"></a>' + variant + '<p data-line-price-text></p><div class="htc-line__actions"><div class="htc-qty"><button type="button" data-qty-step="-1" aria-label="' + drawer.getAttribute('data-label-decrease') + '">−</button><input type="number" min="0" data-qty-input value="' + item.quantity + '"><button type="button" data-qty-step="1" aria-label="' + drawer.getAttribute('data-label-increase') + '">+</button></div><button type="button" class="htc-remove" data-qty-remove>' + drawer.getAttribute('data-label-remove') + '</button></div></div>';
     line.querySelector('div a').textContent = item.product_title;
     line.querySelector('[data-line-price-text]').textContent = money(item.final_line_price);
     list.appendChild(line);
