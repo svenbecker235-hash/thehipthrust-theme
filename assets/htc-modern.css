@@ -259,7 +259,7 @@ body.htc-modern .htc-quick {
 .htc-split__copy { display: flex; flex-direction: column; justify-content: center; padding: 48px var(--gutter); background: #FFFFFF; }
 
 .htc-lookbook { padding: 48px 16px; background: #FFFFFF; color: #111111; }
-.htc-lookbook__banner { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #111111; }
+.htc-lookbook__banner { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #111111; }
 .htc-lookbook__banner img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
 .htc-lookbook__banner::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -287,7 +287,7 @@ body.htc-modern .htc-lookbook a.htc-btn:focus-visible {
 }
 .htc-lookbook__card { display: block; text-decoration: none; color: #111111; }
 .htc-lookbook__card img {
-  width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: center;
+  width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center;
   display: block; border-radius: 0; background: #FFFFFF;
 }
 .htc-lookbook__caption {
@@ -296,7 +296,6 @@ body.htc-modern .htc-lookbook a.htc-btn:focus-visible {
 }
 @media (min-width: 750px) {
   .htc-lookbook { padding-left: 32px; padding-right: 32px; }
-  .htc-lookbook__banner { aspect-ratio: 16 / 9; }
   .htc-lookbook__copy { padding: 24px 32px; }
   .htc-lookbook__row { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 }
