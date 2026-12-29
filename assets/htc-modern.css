@@ -122,6 +122,17 @@ body.htc-modern .htc-announce__n {
 }
 body.htc-modern .htc-announce__u,
 body.htc-modern .htc-announce__sep { display: inline-block; }
+body.htc-modern [hidden] { display: none !important; }
+body.htc-modern .htc-announce[hidden] {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  border: 0;
+}
 #shopify-section-nachtform-header { display: contents; }
 .htc-header {
   position: sticky; top: 0; z-index: 40;
