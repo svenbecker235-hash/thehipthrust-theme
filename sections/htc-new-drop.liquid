@@ -1,0 +1,245 @@
+{%- liquid
+  assign drop_product = section.settings.product
+  assign drop_live = false
+  if drop_product != blank and drop_product.published_at != blank
+    assign drop_live = true
+  endif
+
+  assign drop_link = section.settings.fallback_link
+  if drop_link == blank
+    assign drop_link = routes.all_products_collection_url
+  else
+    assign locale_root = routes.root_url | default: '/'
+    assign locale_root_size = locale_root | size
+    if locale_root_size > 1
+      assign locale_root_last_i = locale_root_size | minus: 1
+      assign locale_root_last = locale_root | slice: locale_root_last_i, 1
+      if locale_root_last == '/'
+        assign locale_root = locale_root | slice: 0, locale_root_last_i
+      endif
+    endif
+    assign drop_first = drop_link | slice: 0, 1
+    if drop_first == '/'
+      assign drop_second = drop_link | slice: 1, 1
+      unless drop_second == '/'
+        if locale_root != blank and locale_root != '/'
+          assign locale_prefix = locale_root | append: '/'
+          assign prefix_size = locale_prefix | size
+          assign drop_head = drop_link | slice: 0, prefix_size
+          unless drop_head == locale_prefix or drop_link == locale_root
+            assign drop_link = locale_root | append: drop_link
+          endunless
+        endif
+      endunless
+    endif
+  endif
+  if drop_live
+    assign drop_link = drop_product.url
+  endif
+
+  assign drop_eyebrow = section.settings.eyebrow
+  if drop_eyebrow == blank or drop_eyebrow == 'NEW DROP' or drop_eyebrow == 'NEU'
+    assign drop_eyebrow = 'modern.home.drop_eyebrow' | t
+  endif
+  assign drop_heading = section.settings.heading
+  if drop_heading == blank or drop_heading == 'HEAVYWEIGHT BALLOON HOODIE'
+    assign drop_heading = 'modern.home.drop_heading' | t
+  endif
+  assign drop_text = section.settings.text
+  if drop_text == blank or drop_text == '400 GSM. Oversized balloon fit. Electric Blue & Black.' or drop_text == '400 GSM. Oversized Balloon Fit. Electric Blue & Schwarz.'
+    assign drop_text = 'modern.home.drop_text' | t
+  endif
+  assign drop_cta = section.settings.cta_label
+  if drop_cta == blank or drop_cta == 'SHOP THE HOODIE' or drop_cta == 'ZUM HOODIE'
+    assign drop_cta = 'modern.home.drop_cta' | t
+  endif
+  assign drop_date = section.settings.drop_date
+  if drop_date == 'Drops 11.01. 14:00' or drop_date == 'Drop 11.01. 14:00'
+    assign drop_date = 'modern.home.drop_date' | t
+  endif
+-%}
+<section class="htc-drop" aria-labelledby="DropTitle-{{ section.id }}">
+  <div class="htc-wrap htc-drop__grid">
+    <div class="htc-drop__copy">
+      {%- if drop_eyebrow != blank -%}
+        <p class="htc-kicker">{{ drop_eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if drop_heading != blank -%}
+        <h2 class="htc-h2" id="DropTitle-{{ section.id }}">{{ drop_heading | escape }}</h2>
+      {%- endif -%}
+      {%- if drop_text != blank -%}
+        <p class="htc-drop__text">{{ drop_text | escape }}</p>
+      {%- endif -%}
+      {%- if drop_date != blank -%}
+        <p class="htc-drop__date">{{ drop_date | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="htc-drop__gallery" role="list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign drop_image = block.settings.image
+            assign drop_label = block.settings.label
+            assign drop_alt = block.settings.alt
+            if drop_alt == blank and drop_image != blank
+              assign drop_alt = drop_image.alt
+            endif
+            if drop_alt == blank
+              assign drop_alt = drop_label
+            endif
+            if drop_alt == blank
+              assign drop_alt = drop_heading
+            endif
+            assign drop_w = 1122
+            assign drop_h = 1402
+            if drop_image != blank
+              assign drop_w = drop_image.width | default: 1122
+              assign drop_h = drop_image.height | default: 1402
+            endif
+          -%}
+          <li class="htc-drop__item" {{ block.shopify_attributes }}>
+            <a class="htc-drop__media" href="{{ drop_link }}">
+              {%- if drop_image != blank -%}
+                {{ drop_image | image_url: width: 1122 | image_tag: widths: '360, 540, 720, 900, 1122', sizes: 'auto', alt: drop_alt, loading: 'lazy', decoding: 'async', width: drop_w, height: drop_h }}
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag }}
+              {%- endif -%}
+            </a>
+            {%- if drop_label != blank -%}
+              <p class="htc-drop__label">{{ drop_label | escape }}</p>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if drop_cta != blank -%}
+      <a class="htc-btn htc-btn--full htc-drop__cta" href="{{ drop_link }}">{{ drop_cta | escape }}</a>
+    {%- endif -%}
+  </div>
+</section>
+{% stylesheet %}
+  .htc-drop {
+    background: #FFFFFF;
+    color: #111111;
+    padding: 48px 0;
+  }
+  .htc-drop__grid {
+    display: grid;
+    gap: 16px;
+  }
+  .htc-drop__copy { display: grid; gap: 8px; }
+  .htc-drop__text,
+  .htc-drop__date {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .htc-drop__date {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .htc-drop__gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .htc-drop__media {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #FFFFFF;
+    border-radius: 0;
+  }
+  .htc-drop__media img,
+  .htc-drop__media svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .htc-drop__label {
+    margin: 8px 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .htc-drop__cta {
+    min-height: 48px;
+    max-height: 52px;
+  }
+  .htc-drop a:focus-visible {
+    outline: 2px solid #1F3A5F;
+    outline-offset: 2px;
+  }
+  @media (min-width: 990px) {
+    .htc-drop { padding: 64px 0; }
+    .htc-drop__grid {
+      grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.6fr);
+      grid-template-areas:
+        "copy gallery"
+        "cta gallery";
+      column-gap: 32px;
+      row-gap: 24px;
+      align-items: start;
+    }
+    .htc-drop__copy { grid-area: copy; padding-top: 8px; }
+    .htc-drop__gallery {
+      grid-area: gallery;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .htc-drop__cta {
+      grid-area: cta;
+      width: auto;
+      justify-self: start;
+      min-width: 220px;
+    }
+  }
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "New Drop",
+  "tag": "section",
+  "class": "htc-new-drop",
+  "max_blocks": 4,
+  "settings": [
+    {"type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "NEW DROP"},
+    {"type": "text", "id": "heading", "label": "Heading", "default": "HEAVYWEIGHT BALLOON HOODIE"},
+    {"type": "textarea", "id": "text", "label": "Text", "default": "400 GSM. Oversized balloon fit. Electric Blue & Black."},
+    {"type": "product", "id": "product", "label": "Product"},
+    {"type": "text", "id": "cta_label", "label": "CTA label", "default": "SHOP THE HOODIE"},
+    {"type": "url", "id": "fallback_link", "label": "Fallback link"},
+    {"type": "text", "id": "drop_date", "label": "Countdown date text", "default": "Drops 11.01. 14:00"}
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {"type": "image_picker", "id": "image", "label": "Image"},
+        {"type": "text", "id": "alt", "label": "Alt text"},
+        {"type": "text", "id": "label", "label": "Label"}
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "New Drop",
+      "blocks": [
+        {"type": "image"},
+        {"type": "image"},
+        {"type": "image"},
+        {"type": "image"}
+      ]
+    }
+  ]
+}
+{% endschema %}

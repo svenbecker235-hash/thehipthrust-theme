@@ -60,6 +60,53 @@
       },
       "block_order": ["a", "b", "c", "d"]
     },
+    "drop": {
+      "type": "htc-new-drop",
+      "settings": {
+        "eyebrow": "NEW DROP",
+        "heading": "HEAVYWEIGHT BALLOON HOODIE",
+        "text": "400 GSM. Oversized balloon fit. Electric Blue & Black.",
+        "product": "heavyweight-400gsm-balloon-hoodie",
+        "cta_label": "SHOP THE HOODIE",
+        "fallback_link": "/collections/all",
+        "drop_date": "Drops 11.01. 14:00"
+      },
+      "blocks": {
+        "blue_front": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/heavyweight-400gsm-balloon-hoodie-electric-blue-03-full-body-front.jpg",
+            "alt": "HEAVYWEIGHT 400GSM Balloon Hoodie in Electric Blue, full-body front",
+            "label": "ELECTRIC BLUE"
+          }
+        },
+        "black_front": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/heavyweight-400gsm-balloon-hoodie-black-03-full-body-front.jpg",
+            "alt": "HEAVYWEIGHT 400GSM Balloon Hoodie in Black, full-body front",
+            "label": "BLACK"
+          }
+        },
+        "blue_back": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/heavyweight-400gsm-balloon-hoodie-electric-blue-05-full-body-back.jpg",
+            "alt": "HEAVYWEIGHT 400GSM Balloon Hoodie in Electric Blue, full-body back",
+            "label": "ELECTRIC BLUE"
+          }
+        },
+        "black_back": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/heavyweight-400gsm-balloon-hoodie-black-05-full-body-back.jpg",
+            "alt": "HEAVYWEIGHT 400GSM Balloon Hoodie in Black, full-body back",
+            "label": "BLACK"
+          }
+        }
+      },
+      "block_order": ["blue_front", "black_front", "blue_back", "black_back"]
+    },
     "best": {
       "type": "htc-rail-modern",
       "settings": {
@@ -136,5 +183,5 @@
       }
     }
   },
-  "order": ["hero", "cats", "best", "split", "new", "lookbook", "ugc", "usp", "news"]
+  "order": ["hero", "cats", "drop", "best", "split", "new", "lookbook", "ugc", "usp", "news"]
 }
