@@ -560,9 +560,10 @@
   }
 
   var track = document.querySelector('[data-gallery-track]');
+  var galleryColor = '';
   function gallerySlides() {
     if (!track) return [];
-    var slides = track.querySelectorAll('.htc-gallery__slide');
+    var slides = track.querySelectorAll('.htc-gallery__slide:not([hidden])');
     return slides.length ? slides : track.querySelectorAll('img');
   }
   function syncGallery() {
@@ -577,13 +578,22 @@
   function reorderGallery(color) {
     if (!track || !color) return;
     var key = String(color).toLowerCase();
+    if (key === galleryColor) return;
+    galleryColor = key;
     var slides = Array.prototype.slice.call(track.querySelectorAll('.htc-gallery__slide'));
     slides.sort(function (a, b) {
       var aMatch = (a.getAttribute('data-media-color') || '') === key ? 0 : 1;
       var bMatch = (b.getAttribute('data-media-color') || '') === key ? 0 : 1;
       return aMatch - bMatch;
     });
-    slides.forEach(function (slide) { track.appendChild(slide); });
+    var onlyColor = track.hasAttribute('data-only-color') && slides.some(function (slide) {
+      return slide.getAttribute('data-media-color') === key;
+    });
+    slides.forEach(function (slide) {
+      var slideColor = slide.getAttribute('data-media-color') || '';
+      slide.hidden = onlyColor && slideColor !== '' && slideColor !== key;
+      track.appendChild(slide);
+    });
     track.scrollLeft = 0;
     pinDropBadge();
     syncGallery();
@@ -609,6 +619,10 @@
     });
   }
   if (track) {
+    var initialColor = document.querySelector('[data-product-root] .htc-swatches [data-option]:checked');
+    var firstSlide = track.querySelector('.htc-gallery__slide');
+    if (initialColor && firstSlide && firstSlide.getAttribute('data-media-color') === initialColor.value.toLowerCase()) galleryColor = initialColor.value.toLowerCase();
+    else if (initialColor) reorderGallery(initialColor.value);
     pinDropBadge();
     syncGallery();
     track.addEventListener('scroll', syncGallery, { passive: true });

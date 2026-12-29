@@ -262,7 +262,9 @@
       <div class="rte"><p>{{ 'modern.product.size_guide_text' | t }}</p></div>
       {%- if size_chart_media != blank -%}
         {%- assign chart_alt = size_chart_media.alt | default: product.title -%}
-        {{ size_chart_media | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 640px', alt: chart_alt, loading: 'lazy' }}
+        <div class="htc-sizechart-img" tabindex="0" role="region" aria-label="{{ 'modern.product.size_guide' | t | escape }}">
+          {{ size_chart_media | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '640px', alt: chart_alt, loading: 'lazy' }}
+        </div>
       {%- else -%}
         <p>{{ 'modern.product.size_fallback' | t }}</p>
       {%- endif -%}
