@@ -106,6 +106,11 @@ body.htc-modern .htc-announce {
   padding: 0 var(--gutter); margin: 0;
 }
 body.htc-modern .htc-announce p { margin: 0; color: #FFFFFF; font-size: 12px; }
+body.htc-modern [hidden] { display: none !important; }
+body.htc-modern .htc-announce[hidden] {
+  display: none !important; height: 0 !important; min-height: 0 !important; max-height: 0 !important;
+  padding: 0 !important; margin: 0 !important; overflow: hidden; border: 0;
+}
 #shopify-section-nachtform-header { display: contents; }
 .htc-header {
   position: sticky; top: 0; z-index: 40;
@@ -346,7 +351,11 @@ body.htc-modern .htc-lookbook a.htc-btn:focus-visible {
 .htc-ugc img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .htc-ugc figure:first-child img { object-position: center 20%; }
 .htc-usp { display: grid; gap: 16px; list-style: none; margin: 0; padding: 0; }
-@media (min-width: 750px) { .htc-usp { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 750px) {
+  .htc-usp { grid-template-columns: repeat(4, 1fr); }
+  .htc-usp--3 { grid-template-columns: repeat(3, 1fr); }
+  .htc-usp--2 { grid-template-columns: repeat(2, 1fr); }
+}
 .htc-usp li { padding: 16px 0; border-top: 1px solid #111111; }
 .htc-usp b { display: block; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .htc-news { background: #111111; color: #FFFFFF; padding: 64px var(--gutter); }

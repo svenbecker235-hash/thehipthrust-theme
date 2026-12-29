@@ -26,6 +26,8 @@
       {"type":"font_picker","id":"type_heading_font","label":"Überschriften","default":"archivo_n8"},
       {"type":"header","content":"Warenkorb"},
       {"type":"range","id":"cart_free_shipping_threshold","label":"Gratisversand-Schwelle (€)","min":0,"max":200,"step":5,"default":60},
+      {"type":"number","id":"free_shipping_threshold_de","label":"Gratisversand ab (€, Deutschland)","default":60},
+      {"type":"number","id":"free_shipping_threshold_us","label":"Free shipping from ($, USA)","default":100},
       {"type":"product","id":"cart_upsell_product","label":"Upsell im Warenkorb"}
     ]
   }

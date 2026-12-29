@@ -153,14 +153,22 @@
       </button>
     {%- endform -%}
 
+    {%- assign htc_country = localization.country.iso_code | upcase -%}
+    {%- assign htc_is_de = false -%}
+    {%- assign htc_is_us = false -%}
+    {%- if htc_country == 'DE' -%}{%- assign htc_is_de = true -%}{%- endif -%}
+    {%- if htc_country == 'US' -%}{%- assign htc_is_us = true -%}{%- endif -%}
     <ul class="htc-trust" role="list">
       {%- assign trust_count = 0 -%}
       {%- for block in section.blocks -%}
         {%- if block.type == 'trust' and trust_count < 3 -%}
           {%- assign trust_count = trust_count | plus: 1 -%}
+          {%- if trust_count == 1 and htc_is_de == false and htc_is_us == false -%}
+            {%- continue -%}
+          {%- endif -%}
           <li {{ block.shopify_attributes }}>
             {%- if trust_count == 1 -%}
-              {{ 'modern.product.trust_ship' | t }}
+              {% if htc_is_us %}{{ 'modern.product.trust_ship_us' | t }}{% else %}{{ 'modern.product.trust_ship' | t }}{% endif %}
             {%- elsif trust_count == 2 -%}
               {{ 'modern.product.trust_return' | t }}
             {%- elsif trust_count == 3 -%}
@@ -196,7 +204,7 @@
       <details>
         <summary>{{ 'modern.product.shipping' | t }}</summary>
         <div class="rte">
-          <p>{{ 'modern.product.shipping_fallback' | t }}</p>
+          <p>{% if htc_is_us %}{{ 'modern.product.shipping_fallback_us' | t }}{% elsif htc_is_de %}{{ 'modern.product.shipping_fallback' | t }}{% else %}{{ 'commerce.product.shipping_abroad' | t }} {{ 'modern.product.trust_return' | t }}.{% endif %}</p>
         </div>
       </details>
     </div>

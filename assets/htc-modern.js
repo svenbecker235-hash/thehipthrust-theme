@@ -12,11 +12,16 @@
 
   function money(cents) {
     var format = drawer && drawer.getAttribute('data-money-format');
+    var currency = drawer && drawer.getAttribute('data-ship-currency');
     var value = Number(cents) || 0;
     if (window.Shopify && Shopify.formatMoney && format) return Shopify.formatMoney(value, format);
     if (window.Shopify && Shopify.formatMoney) return Shopify.formatMoney(value);
     var amount = (value / 100).toFixed(2);
-    if (!format) return amount.replace('.', ',') + ' €';
+    if (!format) {
+      if (currency === 'USD') return '$' + amount;
+      if (currency === 'EUR' || !currency) return amount.replace('.', ',') + ' €';
+      return amount + ' ' + currency;
+    }
     return format
       .replace(/\{\{\s*amount_with_comma_separator\s*\}\}/, amount.replace('.', ','))
       .replace(/\{\{\s*amount_no_decimals\s*\}\}/, String(Math.round(value / 100)))
@@ -91,11 +96,13 @@
   function paintTotals(total, count) {
     var sub = drawer.querySelector('[data-cart-subtotal]');
     if (sub) sub.textContent = money(total);
-    var ship = shipState(total);
-    var msg = drawer.querySelector('[data-ship-msg]');
-    var bar = drawer.querySelector('[data-ship-bar]');
-    if (msg) msg.textContent = ship.msg;
-    if (bar) bar.style.width = ship.progress + '%';
+    if (drawer.getAttribute('data-free-shipping-enabled') === 'true') {
+      var ship = shipState(total);
+      var msg = drawer.querySelector('[data-ship-msg]');
+      var bar = drawer.querySelector('[data-ship-bar]');
+      if (msg) msg.textContent = ship.msg;
+      if (bar) bar.style.width = ship.progress + '%';
+    }
     setCount(count);
   }
 
