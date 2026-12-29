@@ -28,7 +28,13 @@
       {"type":"range","id":"cart_free_shipping_threshold","label":"Gratisversand-Schwelle (€)","min":0,"max":200,"step":5,"default":60},
       {"type":"number","id":"free_shipping_threshold_de","label":"Gratisversand ab (€, Deutschland)","default":60},
       {"type":"number","id":"free_shipping_threshold_us","label":"Free shipping from ($, USA)","default":100},
-      {"type":"product","id":"cart_upsell_product","label":"Upsell im Warenkorb"}
+      {"type":"product","id":"cart_upsell_product","label":"Upsell im Warenkorb"},
+      {"type":"header","content":"Pre-order"},
+      {"type":"checkbox","id":"preorder_enabled","label":"Pre-order aktiv","default":false},
+      {"type":"product_list","id":"preorder_products","label":"Pre-order Produkte","limit":20},
+      {"type":"text","id":"preorder_ship_date","label":"Versanddatum","default":"19.01.2027"},
+      {"type":"text","id":"preorder_button_label","label":"Button-Text","default":"PRE-ORDER NOW"},
+      {"type":"textarea","id":"preorder_note","label":"Hinweis unter dem Button","default":"Ships from Jan 19, 2027. Delivery 4–9 business days depending on country."}
     ]
   }
 ]

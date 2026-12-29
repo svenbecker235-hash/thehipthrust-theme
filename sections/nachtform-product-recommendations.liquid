@@ -13,6 +13,8 @@
         assign rec_heading = section.settings.heading
         if rec_heading == blank or rec_heading == 'Kombiniere dazu' or rec_heading == 'Pair it with'
           assign rec_heading = 'modern.product.cross_sell' | t
+        elsif rec_heading == 'Complete the look' or rec_heading == 'Kombiniere den Look'
+          assign rec_heading = 'modern.product.complete_look' | t
         endif
       -%}
       <h2 class="nf-recs__title" id="RecsTitle-{{ section.id }}">{{ rec_heading | escape }}</h2>

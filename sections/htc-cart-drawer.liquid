@@ -122,6 +122,7 @@
                 {%- unless item.product.has_only_default_variant -%}
                   <p>{{ item.variant.title | escape }}</p>
                 {%- endunless -%}
+                {% render 'htc-line-properties', item: item %}
                 <p data-line-price-text>{{ item.final_line_price | money }}</p>
                 <div class="htc-line__actions">
                   <div class="htc-qty">
@@ -186,7 +187,9 @@
                   {%- endif -%}
                 </div>
               {%- endunless -%}
-              <button type="button" class="htc-btn" data-upsell-add data-default-id="{{ upsell.selected_or_first_available_variant.id }}" data-needs-size="{% if upsell.has_only_default_variant %}false{% else %}true{% endif %}" data-add-label="{{ 'modern.cart.upsell_add' | t | escape }}">
+              {%- capture upsell_preorder -%}{% render 'htc-preorder-resolve', product: upsell %}{%- endcapture -%}
+              {%- assign upsell_preorder_parts = upsell_preorder | strip | split: '|||' -%}
+              <button type="button" class="htc-btn" data-upsell-add data-default-id="{{ upsell.selected_or_first_available_variant.id }}" data-needs-size="{% if upsell.has_only_default_variant %}false{% else %}true{% endif %}" data-add-label="{{ 'modern.cart.upsell_add' | t | escape }}" {% if upsell_preorder_parts[0] == '1' %}data-preorder-value="{{ upsell_preorder_parts[4] | escape }}"{% endif %}>
                 {{ 'modern.cart.upsell_add' | t }}
               </button>
             </div>
@@ -222,6 +225,9 @@
                   "image": {% if candidate.featured_image %}{{ candidate.featured_image | image_url: width: 240 | json }}{% else %}null{% endif %},
                   "needsSize": {% if candidate.has_only_default_variant %}false{% else %}true{% endif %},
                   "defaultId": {{ candidate.selected_or_first_available_variant.id }},
+                  {%- capture candidate_preorder -%}{% render 'htc-preorder-resolve', product: candidate %}{%- endcapture -%}
+                  {%- assign candidate_preorder_parts = candidate_preorder | strip | split: '|||' -%}
+                  "preorder": {% if candidate_preorder_parts[0] == '1' %}{{ candidate_preorder_parts[4] | json }}{% else %}null{% endif %},
                   "variants": [
                     {%- for variant in candidate.variants -%}
                       {%- unless forloop.first -%},{%- endunless -%}

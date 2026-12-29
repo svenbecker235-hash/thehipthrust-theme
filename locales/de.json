@@ -590,7 +590,23 @@
       "price_note": "Keine Ausweisung der MwSt. (§ 19 UStG), zzgl.",
       "shipping_word": "Versand",
       "option_color": "Farbe",
-      "option_size": "Größe"
+      "option_size": "Größe",
+      "vat_incl": "inkl. MwSt., zzgl.",
+      "material_fit": "Material & Passform",
+      "material_care": "Material & Pflege",
+      "care": "Pflege",
+      "product_details": "Produktdetails",
+      "key_benefits": "Vorteile",
+      "complete_look": "Kombiniere den Look",
+      "benefit_chest": "Brustprint",
+      "benefit_hem": "Rippbund am Saum",
+      "benefit_pocket": "Kängurutasche",
+      "drop_detail_gsm": "400 GSM schwere Baumwolle",
+      "drop_detail_sleeves": "Ballonärmel",
+      "drop_detail_hem": "Taillierter Saum",
+      "drop_detail_shoulders": "Überschnittene Schultern",
+      "drop_detail_pocket": "Kängurutasche",
+      "drop_detail_cotton": "100 % Baumwolle, vorgewaschen"
     },
     "nav": {
       "bestsellers": "Bestseller"
@@ -636,6 +652,12 @@
       "drop_text": "400 GSM. Oversized Balloon Fit. Electric Blue & Schwarz.",
       "drop_cta": "ZUM HOODIE",
       "drop_date": "Drop 11.01. 14:00"
+    },
+    "preorder": {
+      "ship_date": "19.01.2027",
+      "button": "JETZT VORBESTELLEN",
+      "note": "Versand ab 19.01.2027. Lieferzeit 4–9 Werktage je nach Land.",
+      "property": "Versand ab {{ date }}"
     }
   }
 }

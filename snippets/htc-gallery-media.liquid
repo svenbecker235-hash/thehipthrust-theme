@@ -1,0 +1,81 @@
+{% doc %}
+  Renders product gallery slides. Selected colour images come first.
+  Hides size-chart images and POD mockups when other images exist.
+  @param {product} product
+  @param {string} color_now
+{% enddoc %}
+{%- liquid
+  assign color_key = color_now | downcase | strip
+  assign gallery_count = 0
+  assign other_image_count = 0
+  for media in product.media
+    if media.media_type == 'image'
+      assign alt_down = media.alt | downcase | strip
+      assign alt_prefix = media.alt | slice: 0, 5 | downcase
+      assign is_chart = false
+      assign is_pod = false
+      if alt_prefix == 'size-'
+        assign is_chart = true
+      endif
+      if media.alt contains '0-' and media.alt contains ' Side'
+        if media.alt contains '-Front Side' or media.alt contains '-Back Side'
+          assign is_pod = true
+        endif
+      endif
+      unless is_chart or is_pod
+        assign other_image_count = other_image_count | plus: 1
+      endunless
+    endif
+  endfor
+-%}
+{%- if product.media.size > 0 -%}
+  {%- for pass in (1..2) -%}
+    {%- for media in product.media -%}
+      {%- if media.media_type == 'image' -%}
+        {%- liquid
+          assign alt_prefix = media.alt | slice: 0, 5 | downcase
+          assign skip_media = false
+          if alt_prefix == 'size-'
+            assign skip_media = true
+          endif
+          if other_image_count > 0
+            if media.alt contains '-Front Side' or media.alt contains '-Back Side'
+              assign skip_media = true
+            endif
+          endif
+          assign media_color = ''
+          assign alt_down = media.alt | downcase
+          if color_key != blank and alt_down contains color_key
+            assign media_color = color_key
+          endif
+          assign show_media = false
+          if skip_media == false
+            if pass == 1 and color_key != blank and media_color == color_key
+              assign show_media = true
+            endif
+            if pass == 2
+              if color_key == blank or media_color != color_key
+                assign show_media = true
+              endif
+            endif
+          endif
+        -%}
+        {%- if show_media -%}
+          {%- assign gallery_count = gallery_count | plus: 1 -%}
+          {%- assign slide_alt = media.alt | default: product.title -%}
+          <div class="htc-gallery__slide" data-media-color="{{ media_color | escape }}">
+            {%- if gallery_count == 1 -%}
+              {{ media | image_url: width: 1200 | image_tag: widths: '380, 480, 600, 800, 1200', sizes: '(max-width: 767px) 100vw, 50vw', alt: slide_alt, loading: 'eager', fetchpriority: 'high' }}
+            {%- else -%}
+              {{ media | image_url: width: 1200 | image_tag: widths: '380, 480, 600, 800, 1200', sizes: '(max-width: 767px) 100vw, 50vw', alt: slide_alt, loading: 'lazy' }}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- if gallery_count == 0 -%}
+  <div class="htc-gallery__slide">{{ 'product-1' | placeholder_svg_tag }}</div>
+{%- endif -%}
+<span hidden data-gallery-total>{{ gallery_count | default: 1 }}</span>

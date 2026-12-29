@@ -41,31 +41,32 @@
     assign needs_size = true
   endif
 -%}
+{%- capture preorder_blob -%}{% render 'htc-preorder-resolve', product: product %}{%- endcapture -%}
+{%- assign preorder_parts = preorder_blob | strip | split: '|||' -%}
+{%- assign is_preorder = false -%}
+{%- if preorder_parts[0] == '1' -%}{%- assign is_preorder = true -%}{%- endif -%}
+{%- assign preorder_date = preorder_parts[1] -%}
+{%- assign preorder_label = preorder_parts[2] -%}
+{%- assign preorder_note = preorder_parts[3] -%}
+{%- assign preorder_property = preorder_parts[4] -%}
+{%- assign size_chart_media = blank -%}
+{%- for media in product.media -%}
+  {%- assign chart_prefix = media.alt | slice: 0, 5 | downcase -%}
+  {%- if media.media_type == 'image' and chart_prefix == 'size-' -%}
+    {%- assign size_chart_media = media -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign preorder_date_html = preorder_date | escape -%}
+{%- assign preorder_date_strong = '<strong>' | append: preorder_date_html | append: '</strong>' -%}
+{%- assign preorder_note_html = preorder_note | escape | replace: preorder_date_html, preorder_date_strong -%}
 <section class="htc-pdp" data-product-root aria-labelledby="ProductTitle-{{ section.id }}">
   <div class="htc-gallery" data-gallery>
     <div class="htc-gallery__track" data-gallery-track tabindex="0" aria-label="{{ 'commerce.product.gallery' | t | escape }}">
-      {%- assign slide_i = 0 -%}
-      {%- if product.media.size > 0 -%}
-        {%- for media in product.media -%}
-          {%- if media.media_type == 'image' -%}
-            {%- assign slide_i = slide_i | plus: 1 -%}
-            <div class="htc-gallery__slide">
-              {%- assign slide_alt = media.alt | default: product.title -%}
-              {%- if slide_i == 1 -%}
-                {{ media | image_url: width: 1200 | image_tag: widths: '380, 480, 600, 800, 1200', sizes: '(max-width: 767px) 100vw, 50vw', alt: slide_alt, loading: 'eager', fetchpriority: 'high' }}
-              {%- else -%}
-                {{ media | image_url: width: 1200 | image_tag: widths: '380, 480, 600, 800, 1200', sizes: '(max-width: 767px) 100vw, 50vw', alt: slide_alt, loading: 'lazy' }}
-              {%- endif -%}
-            </div>
-          {%- endif -%}
-        {%- endfor -%}
-      {%- else -%}
-        <div class="htc-gallery__slide">{{ 'product-1' | placeholder_svg_tag }}</div>
-      {%- endif -%}
+      {% render 'htc-gallery-media', product: product, color_now: color_now %}
     </div>
     <div class="htc-gallery__meta">
       <div class="htc-gallery__progress" aria-hidden="true"><i data-gallery-progress></i></div>
-      <span class="htc-gallery__count" data-gallery-count>1 / {{ slide_i | default: 1 }}</span>
+      <span class="htc-gallery__count" data-gallery-count>1 / 1</span>
     </div>
   </div>
 
@@ -91,6 +92,9 @@
 
     {%- form 'product', product, id: form_id, data-product-form: '' -%}
       <input type="hidden" name="id" value="" data-variant-id>
+      {%- if is_preorder -%}
+        <input type="hidden" name="properties[Pre-order]" value="{{ preorder_property | escape }}" data-preorder-property>
+      {%- endif -%}
       {%- unless product.has_only_default_variant -%}
         {%- for opt in product.options_with_values -%}
           {%- assign opt_i = opt.position | minus: 1 -%}
@@ -139,6 +143,7 @@
                     {% if is_color and color_now == v_name %}checked{% endif %}
                     {% if is_size and value_available == false %}disabled{% endif %}>
                   <span {% if is_color %}style="background:{% render 'htc-color-hex', name: v_name %}"{% endif %}>{% unless is_color %}{{ v_name | escape }}{% else %}<span class="visually-hidden">{{ v_name | escape }}</span>{% endunless %}</span>
+                  {%- if is_color -%}<span class="htc-swatch-name">{{ v_name | escape }}</span>{%- endif -%}
                 </label>
               {%- endfor -%}
             </div>
@@ -148,10 +153,13 @@
           </fieldset>
         {%- endfor -%}
       {%- endunless -%}
-      <button class="htc-btn htc-btn--full" type="submit" name="add" data-atc data-choose="{{ 'commerce.product.choose_size' | t | escape }}" data-add="{{ 'commerce.product.add_to_cart' | t | escape }}" data-sold="{{ 'commerce.product.sold_out' | t | escape }}" {% if needs_size %}aria-disabled="true"{% elsif current.available == false %}disabled{% endif %}>
-        {%- if needs_size -%}{{ 'commerce.product.choose_size' | t }}{%- elsif current.available -%}{{ 'commerce.product.add_to_cart' | t }}{%- else -%}{{ 'commerce.product.sold_out' | t }}{%- endif -%}
+      <button class="htc-btn htc-btn--full" type="submit" name="add" data-atc data-choose="{{ 'commerce.product.choose_size' | t | escape }}" data-add="{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t | escape }}{% endif %}" data-sold="{{ 'commerce.product.sold_out' | t | escape }}" {% if needs_size %}aria-disabled="true"{% elsif current.available == false %}disabled{% endif %}>
+        {%- if needs_size -%}{{ 'commerce.product.choose_size' | t }}{%- elsif current.available -%}{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t }}{% endif %}{%- else -%}{{ 'commerce.product.sold_out' | t }}{%- endif -%}
       </button>
     {%- endform -%}
+    {%- if is_preorder and preorder_note != blank -%}
+      <p class="htc-preorder-note">{{ preorder_note_html }}</p>
+    {%- endif -%}
 
     {%- assign htc_eu_codes = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE' | split: ',' -%}
     {%- assign htc_is_eu = false -%}
@@ -249,7 +257,12 @@
       <div class="rte">{{ section.settings.size_guide_page.content }}</div>
     {%- else -%}
       <div class="rte"><p>{{ 'modern.product.size_guide_text' | t }}</p></div>
-      <p>{{ 'modern.product.size_fallback' | t }}</p>
+      {%- if size_chart_media != blank -%}
+        {%- assign chart_alt = size_chart_media.alt | default: product.title -%}
+        {{ size_chart_media | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 640px', alt: chart_alt, loading: 'lazy' }}
+      {%- else -%}
+        <p>{{ 'modern.product.size_fallback' | t }}</p>
+      {%- endif -%}
     {%- endif -%}
   </div>
 </dialog>

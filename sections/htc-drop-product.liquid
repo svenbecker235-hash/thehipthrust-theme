@@ -1,0 +1,351 @@
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  assign form_id = 'ProductForm-' | append: section.id
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0
+  assign judgeme = product.metafields.judgeme.review_widget_data.value
+  assign judgeme_count = judgeme.number_of_reviews | default: 0 | plus: 0
+  assign judgeme_avg = judgeme.average_rating
+  assign review_count = rating_count
+  if review_count == 0
+    assign review_count = judgeme_count
+  endif
+  assign review_avg = rating.rating | default: judgeme_avg
+  assign chart = product.metafields.nachtform.jogger_chart.value | default: product.metafields.nachtform.size_chart.value
+  assign color_pos = 0
+  assign size_pos = 0
+  for opt in product.options_with_values
+    assign o_name = opt.name | downcase
+    if o_name == 'color' or o_name == 'colour' or o_name == 'farbe'
+      assign color_pos = opt.position
+    elsif o_name == 'size' or o_name == 'größe' or o_name == 'groesse'
+      assign size_pos = opt.position
+    endif
+  endfor
+  assign color_now = ''
+  if color_pos > 0
+    assign color_i = color_pos | minus: 1
+    assign color_now = current.options[color_i]
+  endif
+  assign needs_size = false
+  if size_pos > 0 and product.has_only_default_variant == false
+    assign needs_size = true
+  endif
+  assign overlay_label = section.settings.overlay_label
+  assign model_line = section.settings.model_line | strip
+  assign desc_html = product.description
+  assign desc_has_list = false
+  if desc_html contains '<ul'
+    assign desc_has_list = true
+  endif
+  assign desc_intro = desc_html
+  assign desc_care = ''
+  if desc_has_list
+    assign desc_intro = desc_html | split: '<ul' | first
+    assign desc_after_list = desc_html | split: '</ul>' | last
+    assign care_plain = desc_after_list | strip_html | strip
+    assign care_start = care_plain | slice: 0, 4
+    if care_start == 'Wash'
+      assign desc_care = desc_after_list
+    endif
+  endif
+  assign size_chart_media = blank
+  for media in product.media
+    assign chart_prefix = media.alt | slice: 0, 5 | downcase
+    if media.media_type == 'image' and chart_prefix == 'size-'
+      assign size_chart_media = media
+    endif
+  endfor
+-%}
+{%- capture preorder_blob -%}{% render 'htc-preorder-resolve', product: product %}{%- endcapture -%}
+{%- assign preorder_parts = preorder_blob | strip | split: '|||' -%}
+{%- assign is_preorder = false -%}
+{%- if preorder_parts[0] == '1' -%}{%- assign is_preorder = true -%}{%- endif -%}
+{%- assign preorder_date = preorder_parts[1] -%}
+{%- assign preorder_label = preorder_parts[2] -%}
+{%- assign preorder_note = preorder_parts[3] -%}
+{%- assign preorder_property = preorder_parts[4] -%}
+{%- assign preorder_date_html = preorder_date | escape -%}
+{%- assign preorder_date_strong = '<strong>' | append: preorder_date_html | append: '</strong>' -%}
+{%- assign preorder_note_html = preorder_note | escape | replace: preorder_date_html, preorder_date_strong -%}
+<section class="htc-pdp htc-drop-pdp" data-product-root aria-labelledby="ProductTitle-{{ section.id }}">
+  <div class="htc-gallery" data-gallery>
+    <div class="htc-gallery__track" data-gallery-track tabindex="0" aria-label="{{ 'commerce.product.gallery' | t | escape }}">
+      {% render 'htc-gallery-media', product: product, color_now: color_now %}
+    </div>
+    {%- if overlay_label != blank -%}
+      <p class="htc-drop-pdp__badge">{{ overlay_label | escape }}</p>
+    {%- endif -%}
+    {%- if model_line != blank -%}
+      <p class="htc-drop-pdp__model">{{ model_line | escape }}</p>
+    {%- endif -%}
+    <div class="htc-gallery__meta">
+      <div class="htc-gallery__progress" aria-hidden="true"><i data-gallery-progress></i></div>
+      <span class="htc-gallery__count" data-gallery-count>1 / 1</span>
+    </div>
+  </div>
+
+  <div class="htc-buy">
+    <h1 class="htc-pdp-title" id="ProductTitle-{{ section.id }}">{{ product.title | escape }}</h1>
+    {%- if review_count > 0 -%}
+      <p class="htc-rating">
+        <a href="#htc-reviews">{{ 'modern.product.rating' | t: rating: review_avg, count: review_count }}</a>
+      </p>
+    {%- endif -%}
+    <p class="htc-price">
+      {%- if current.compare_at_price > current.price -%}<s data-compare>{{ current.compare_at_price | money }}</s>{%- else -%}<s data-compare hidden></s>{%- endif -%}
+      <span data-price class="{% if current.compare_at_price > current.price %}is-sale{% endif %}">{{ current.price | money }}</span>
+    </p>
+    <p class="htc-tax">
+      {{ 'modern.product.vat_incl' | t }}
+      {%- if shop.shipping_policy.url != blank -%}
+        <a href="{{ shop.shipping_policy.url }}">{{ 'modern.product.shipping_word' | t }}</a>
+      {%- else -%}
+        {{ 'modern.product.shipping_word' | t }}
+      {%- endif -%}
+    </p>
+
+    {%- form 'product', product, id: form_id, data-product-form: '' -%}
+      <input type="hidden" name="id" value="" data-variant-id>
+      {%- if is_preorder -%}
+        <input type="hidden" name="properties[Pre-order]" value="{{ preorder_property | escape }}" data-preorder-property>
+      {%- endif -%}
+      {%- unless product.has_only_default_variant -%}
+        {%- for opt in product.options_with_values -%}
+          {%- assign opt_i = opt.position | minus: 1 -%}
+          {%- assign opt_down = opt.name | downcase -%}
+          {%- assign is_size = false -%}
+          {%- if opt.position == size_pos -%}{%- assign is_size = true -%}{%- endif -%}
+          {%- assign is_color = false -%}
+          {%- if opt.position == color_pos -%}{%- assign is_color = true -%}{%- endif -%}
+          {%- assign opt_label = opt.name -%}
+          {%- if request.locale.iso_code == 'de' -%}
+            {%- if opt_down == 'color' or opt_down == 'colour' -%}
+              {%- assign opt_label = 'modern.product.option_color' | t -%}
+            {%- elsif opt_down == 'size' -%}
+              {%- assign opt_label = 'modern.product.option_size' | t -%}
+            {%- endif -%}
+          {%- endif -%}
+          <fieldset class="htc-opt" data-option-group data-pos="{{ opt.position }}" {% if is_size %}data-size-picker id="SizePicker-{{ section.id }}"{% endif %}>
+            <legend class="htc-opt__head">
+              <span>
+                {{ opt_label | escape }}
+                {%- if is_color -%}: <span class="htc-colorname" data-color-name>{{ color_now | escape }}</span>{%- endif -%}
+              </span>
+              {%- if is_size -%}
+                <button type="button" class="htc-sizeguide" data-size-open>{{ 'modern.product.size_guide' | t }}</button>
+              {%- endif -%}
+            </legend>
+            <div class="{% if is_color %}htc-swatches{% else %}htc-sizes{% endif %}">
+              {%- for value in opt.values -%}
+                {%- assign v_name = value.name | default: value -%}
+                {%- liquid
+                  assign value_available = false
+                  for variant in product.variants
+                    if variant.options[opt_i] == v_name and variant.available
+                      if is_size and color_pos > 0
+                        if variant.options[color_i] == color_now
+                          assign value_available = true
+                        endif
+                      else
+                        assign value_available = true
+                      endif
+                    endif
+                  endfor
+                -%}
+                <label>
+                  <input type="radio" name="option-{{ section.id }}-{{ opt.position }}" value="{{ v_name | escape }}" data-option
+                    {% if is_color and color_now == v_name %}checked{% endif %}
+                    {% if is_size and value_available == false %}disabled{% endif %}>
+                  <span {% if is_color %}style="background:{% render 'htc-color-hex', name: v_name %}"{% endif %}>{% unless is_color %}{{ v_name | escape }}{% else %}<span class="visually-hidden">{{ v_name | escape }}</span>{% endunless %}</span>
+                  {%- if is_color -%}<span class="htc-swatch-name">{{ v_name | escape }}</span>{%- endif -%}
+                </label>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endfor -%}
+      {%- endunless -%}
+      <button class="htc-btn htc-btn--full" type="submit" name="add" data-atc data-choose="{{ 'commerce.product.choose_size' | t | escape }}" data-add="{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t | escape }}{% endif %}" data-sold="{{ 'commerce.product.sold_out' | t | escape }}" {% if needs_size %}aria-disabled="true"{% elsif current.available == false %}disabled{% endif %}>
+        {%- if needs_size -%}{{ 'commerce.product.choose_size' | t }}{%- elsif current.available -%}{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t }}{% endif %}{%- else -%}{{ 'commerce.product.sold_out' | t }}{%- endif -%}
+      </button>
+    {%- endform -%}
+    {%- if is_preorder and preorder_note != blank -%}
+      <p class="htc-preorder-note">{{ preorder_note_html }}</p>
+    {%- endif -%}
+
+    {%- assign htc_eu_codes = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE' | split: ',' -%}
+    {%- assign htc_is_eu = false -%}
+    {%- assign htc_country = localization.country.iso_code | upcase -%}
+    {%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
+    {%- assign htc_is_de = false -%}
+    {%- assign htc_is_us = false -%}
+    {%- if htc_country == 'DE' -%}{%- assign htc_is_de = true -%}{%- endif -%}
+    {%- if htc_country == 'US' -%}{%- assign htc_is_us = true -%}{%- endif -%}
+    <ul class="htc-trust" role="list">
+      {%- assign trust_count = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'trust' and trust_count < 3 -%}
+          {%- assign trust_count = trust_count | plus: 1 -%}
+          {%- assign hide_trust = false -%}
+          {%- if trust_count == 1 -%}
+            {%- unless htc_is_de or htc_is_us -%}{%- assign hide_trust = true -%}{%- endunless -%}
+          {%- endif -%}
+          {%- if block.settings.eu_only or trust_count == 2 -%}
+            {%- unless htc_is_eu -%}{%- assign hide_trust = true -%}{%- endunless -%}
+          {%- endif -%}
+          {%- unless hide_trust -%}
+            <li {{ block.shopify_attributes }}>
+              {%- if trust_count == 1 -%}
+                {% if htc_is_us %}{{ 'modern.product.trust_ship_us' | t }}{% else %}{{ 'modern.product.trust_ship' | t }}{% endif %}
+              {%- elsif trust_count == 2 -%}
+                {{ 'modern.product.trust_return' | t }}
+              {%- elsif trust_count == 3 -%}
+                {{ 'modern.product.trust_pay' | t }}
+              {%- else -%}
+                {{ block.settings.text | escape }}
+              {%- endif -%}
+            </li>
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+
+    {%- assign detail_count = 0 -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'detail' and block.settings.text != blank -%}
+        {%- assign detail_count = detail_count | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if detail_count > 0 -%}
+      <div class="htc-drop-details">
+        <h2 class="htc-drop-details__title">{{ 'modern.product.product_details' | t }}</h2>
+        <ul>
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'detail' and block.settings.text != blank -%}
+              {%- liquid
+                assign detail_text = block.settings.text
+                if detail_text == '400 GSM heavyweight cotton' or detail_text == '400 GSM schwere Baumwolle'
+                  assign detail_text = 'modern.product.drop_detail_gsm' | t
+                elsif detail_text == 'Balloon sleeves' or detail_text == 'Ballonärmel'
+                  assign detail_text = 'modern.product.drop_detail_sleeves' | t
+                elsif detail_text == 'Tapered hem' or detail_text == 'Taillierter Saum'
+                  assign detail_text = 'modern.product.drop_detail_hem' | t
+                elsif detail_text == 'Dropped shoulders' or detail_text == 'Überschnittene Schultern'
+                  assign detail_text = 'modern.product.drop_detail_shoulders' | t
+                elsif detail_text == 'Kangaroo pocket' or detail_text == 'Kängurutasche'
+                  assign detail_text = 'modern.product.drop_detail_pocket' | t
+                elsif detail_text == '100% cotton, pre-shrunk' or detail_text == '100 % Baumwolle, vorgewaschen'
+                  assign detail_text = 'modern.product.drop_detail_cotton' | t
+                endif
+              -%}
+              <li {{ block.shopify_attributes }}>{{ detail_text | escape }}</li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+    {%- if desc_intro != blank -%}
+      <div class="rte htc-drop-copy">{{ desc_intro }}</div>
+    {%- endif -%}
+
+    <div class="htc-acc">
+      <details>
+        <summary>{{ 'modern.product.material_care' | t }}</summary>
+        <div class="rte">
+          {%- if desc_care != blank -%}{{ desc_care }}{%- else -%}<p>{{ 'modern.product.material_fallback' | t }}</p>{%- endif -%}
+        </div>
+      </details>
+      <details>
+        <summary>{{ 'modern.product.fit' | t }}</summary>
+        <div class="rte">
+          <p>{{ 'modern.product.size_guide_text' | t }}</p>
+          {%- if size_chart_media != blank -%}
+            {%- assign chart_alt = size_chart_media.alt | default: product.title -%}
+            {{ size_chart_media | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 480px', alt: chart_alt, loading: 'lazy' }}
+          {%- endif -%}
+        </div>
+      </details>
+      {%- if htc_is_de or htc_is_us -%}
+      <details>
+        <summary>{% if htc_is_eu %}{{ 'modern.product.shipping' | t }}{% else %}{{ 'modern.product.shipping_only' | t }}{% endif %}</summary>
+        <div class="rte">
+          <p>{% if htc_is_us %}{{ 'modern.product.shipping_fallback_us' | t }}{% elsif htc_is_eu %}{{ 'modern.product.shipping_fallback' | t }}{% else %}{{ 'modern.product.shipping_fallback_plain' | t }}{% endif %}</p>
+        </div>
+      </details>
+      {%- endif -%}
+    </div>
+    {%- assign seo_desc = product.description | strip_html | truncate: 300 -%}
+    {% render 'htc-product-jsonld', product: product, description: seo_desc %}
+  </div>
+</section>
+
+<dialog class="htc-sheet" id="HtcSizeGuide" data-size-guide aria-labelledby="SizeGuideTitle-{{ section.id }}">
+  <div class="htc-sheet__head">
+    <h2 class="htc-h2" id="SizeGuideTitle-{{ section.id }}">{{ 'modern.product.size_guide' | t }}</h2>
+    <button type="button" class="htc-iconbtn" data-size-close aria-label="{{ 'modern.product.close_size_guide' | t }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="htc-cart__body">
+    {%- assign chart_row_count = chart.rows.size | default: 0 -%}
+    {%- if chart.sizes.size > 0 and chart_row_count > 0 -%}
+      <div class="htc-sizechart">
+        <table>
+          <caption>{{ 'modern.product.size_guide' | t }}</caption>
+          <thead><tr><th>{{ 'commerce.size_chart.size' | t }}</th>{%- for size in chart.sizes -%}<th>{{ size | escape }}</th>{%- endfor -%}</tr></thead>
+          <tbody>
+            {%- for row in chart.rows -%}
+              <tr><th>{{ row.key | escape }}</th>{%- for measure in row.cm -%}<td>{{ measure | escape }}</td>{%- endfor -%}</tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+      </div>
+    {%- endif -%}
+    <div class="rte"><p>{{ 'modern.product.size_guide_text' | t }}</p></div>
+    {%- if size_chart_media != blank -%}
+      {%- assign chart_alt = size_chart_media.alt | default: product.title -%}
+      {{ size_chart_media | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 640px', alt: chart_alt, loading: 'lazy' }}
+    {%- elsif chart.sizes.size == 0 -%}
+      <p>{{ 'modern.product.size_fallback' | t }}</p>
+    {%- endif -%}
+  </div>
+</dialog>
+
+<div class="htc-sticky-atc" data-sticky-atc>
+  <div class="htc-sticky-atc__meta">
+    <span data-sticky-size>{{ 'commerce.product.choose_size' | t }}</span>
+    <span data-sticky-price>{{ current.price | money }}</span>
+  </div>
+  <button class="htc-btn htc-btn--full" type="button" data-sticky-add>
+    {{ 'commerce.product.choose_size' | t }}
+  </button>
+</div>
+
+<script type="application/json" data-product-json>{{ product.variants | json }}</script>
+{% schema %}
+{
+  "name": "Drop product",
+  "settings": [
+    {"type": "text", "id": "overlay_label", "label": "Gallery label", "default": "BALLOON FIT"},
+    {"type": "text", "id": "model_line", "label": "Model line", "info": "Leave empty until model measurements are confirmed."}
+  ],
+  "blocks": [
+    {
+      "type": "trust",
+      "name": "Trust",
+      "limit": 3,
+      "settings": [
+        {"type": "text", "id": "text", "label": "Text", "default": "Gratisversand ab 60 € in DE"},
+        {"type": "checkbox", "id": "eu_only", "label": "Nur für EU-Länder zeigen", "default": false}
+      ]
+    },
+    {
+      "type": "detail",
+      "name": "Detail",
+      "settings": [
+        {"type": "text", "id": "text", "label": "Bullet"}
+      ]
+    }
+  ]
+}
+{% endschema %}

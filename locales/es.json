@@ -590,7 +590,23 @@
       "option_color": "Color",
       "option_size": "Talla",
       "trust_ship_us": "Envío gratis a EE. UU. desde $100",
-      "shipping_fallback_us": "El envío a EE. UU. cuesta desde $4.96 y es gratis desde $100."
+      "shipping_fallback_us": "El envío a EE. UU. cuesta desde $4.96 y es gratis desde $100.",
+      "vat_incl": "incl. VAT, plus",
+      "material_fit": "Material & Fit",
+      "material_care": "Material & Care",
+      "care": "Care",
+      "product_details": "Product details",
+      "key_benefits": "Key Benefits",
+      "complete_look": "Complete the look",
+      "benefit_chest": "Chest print",
+      "benefit_hem": "Ribbed hem",
+      "benefit_pocket": "Kangaroo pocket",
+      "drop_detail_gsm": "400 GSM heavyweight cotton",
+      "drop_detail_sleeves": "Balloon sleeves",
+      "drop_detail_hem": "Tapered hem",
+      "drop_detail_shoulders": "Dropped shoulders",
+      "drop_detail_pocket": "Kangaroo pocket",
+      "drop_detail_cotton": "100% cotton, pre-shrunk"
     },
     "nav": {
       "bestsellers": "Bestsellers"
@@ -636,6 +652,12 @@
       "drop_text": "400 GSM. Corte balloon oversized. Electric Blue y Black.",
       "drop_cta": "SHOP THE HOODIE",
       "drop_date": "Drops 11.01. 14:00"
+    },
+    "preorder": {
+      "ship_date": "Jan 19, 2027",
+      "button": "PRE-ORDER NOW",
+      "note": "Ships from Jan 19, 2027. Delivery 4–9 business days depending on country.",
+      "property": "Ships from {{ date }}"
     }
   }
 }

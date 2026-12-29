@@ -169,6 +169,7 @@
     wrap.className = 'htc-upsell';
     wrap.setAttribute('data-upsell', '');
     wrap.setAttribute('data-upsell-product', String(product.id));
+    if (product.preorder) wrap.setAttribute('data-preorder-value', product.preorder);
     var img = product.image ? '<img src="' + product.image + '" alt="" width="80" height="100" loading="lazy">' : '';
     var sizes = '';
     if (product.needsSize) {
@@ -177,7 +178,7 @@
         return '<label><input type="radio" name="upsell-size" value="' + variant.id + '" data-upsell-variant' + (variant.available ? '' : ' disabled') + '><span>' + label + '</span></label>';
       }).join('') + '</div>';
     }
-    wrap.innerHTML = '<div class="htc-upsell__row">' + img + '<div><p>' + copy.heading + '</p><a href="' + product.url + '" data-upsell-title></a><p data-upsell-price></p></div></div>' + sizes + '<button type="button" class="htc-btn" data-upsell-add data-default-id="' + product.defaultId + '" data-needs-size="' + (product.needsSize ? 'true' : 'false') + '" data-add-label="' + copy.add + '">' + copy.add + '</button>';
+    wrap.innerHTML = '<div class="htc-upsell__row">' + img + '<div><p>' + copy.heading + '</p><a href="' + product.url + '" data-upsell-title></a><p data-upsell-price></p></div></div>' + sizes + '<button type="button" class="htc-btn" data-upsell-add data-default-id="' + product.defaultId + '" data-needs-size="' + (product.needsSize ? 'true' : 'false') + '" data-add-label="' + copy.add + '"' + (product.preorder ? ' data-preorder-value="' + String(product.preorder).replace(/"/g, '&quot;') + '"' : '') + '>' + copy.add + '</button>';
     wrap.querySelector('[data-upsell-title]').textContent = product.title;
     wrap.querySelector('[data-upsell-price]').textContent = money(product.price);
     filled.appendChild(wrap);
@@ -218,9 +219,25 @@
     line.setAttribute('data-line-price', String(item.final_line_price));
     line.setAttribute('data-qty', String(item.quantity));
     var variant = item.variant_title && item.variant_title !== 'Default Title' ? '<p>' + item.variant_title + '</p>' : '';
+    var props = '';
+    if (item.properties) {
+      Object.keys(item.properties).forEach(function (key) {
+        if (!key || key.charAt(0) === '_' || !item.properties[key]) return;
+        props += '<p class="htc-line__prop"></p>';
+      });
+    }
     var image = item.image ? '<a href="' + item.url + '"><img src="' + item.image + '" alt="" width="84" height="105" loading="lazy"></a>' : '<a href="' + item.url + '"></a>';
-    line.innerHTML = image + '<div><a href="' + item.url + '"></a>' + variant + '<p data-line-price-text></p><div class="htc-line__actions"><div class="htc-qty"><button type="button" data-qty-step="-1" aria-label="' + drawer.getAttribute('data-label-decrease') + '">−</button><input type="number" min="0" data-qty-input value="' + item.quantity + '"><button type="button" data-qty-step="1" aria-label="' + drawer.getAttribute('data-label-increase') + '">+</button></div><button type="button" class="htc-remove" data-qty-remove>' + drawer.getAttribute('data-label-remove') + '</button></div></div>';
+    line.innerHTML = image + '<div><a href="' + item.url + '"></a>' + variant + props + '<p data-line-price-text></p><div class="htc-line__actions"><div class="htc-qty"><button type="button" data-qty-step="-1" aria-label="' + drawer.getAttribute('data-label-decrease') + '">−</button><input type="number" min="0" data-qty-input value="' + item.quantity + '"><button type="button" data-qty-step="1" aria-label="' + drawer.getAttribute('data-label-increase') + '">+</button></div><button type="button" class="htc-remove" data-qty-remove>' + drawer.getAttribute('data-label-remove') + '</button></div></div>';
     line.querySelector('div a').textContent = item.product_title;
+    if (item.properties) {
+      var propNodes = line.querySelectorAll('.htc-line__prop');
+      var propIndex = 0;
+      Object.keys(item.properties).forEach(function (key) {
+        if (!key || key.charAt(0) === '_' || !item.properties[key]) return;
+        if (propNodes[propIndex]) propNodes[propIndex].textContent = key + ': ' + item.properties[key];
+        propIndex += 1;
+      });
+    }
     line.querySelector('[data-line-price-text]').textContent = money(item.final_line_price);
     list.appendChild(line);
   }
@@ -346,7 +363,7 @@
         }
         var id = chosen ? chosen.value : upsell.getAttribute('data-default-id');
         upsell.classList.add('is-loading');
-        addItems([{ id: Number(id), quantity: 1 }], upsell);
+        addItems([cartItem(id, upsell)], upsell);
       }
     });
     drawer.addEventListener('change', function (e) {
@@ -354,6 +371,17 @@
       var line = e.target.closest('[data-line]');
       queueLine(line.getAttribute('data-line'), Number(e.target.value));
     });
+  }
+
+  function cartItem(id, trigger) {
+    var item = { id: Number(id), quantity: 1 };
+    var value = trigger && trigger.getAttribute('data-preorder-value');
+    if (!value) {
+      var field = document.querySelector('[data-preorder-property]');
+      if (field && trigger && trigger.closest('[data-product-root], form[data-product-form], [data-sticky-atc]')) value = field.value;
+    }
+    if (value) item.properties = { 'Pre-order': value };
+    return item;
   }
 
   function addItems(items, trigger) {
@@ -390,7 +418,7 @@
         window.location.href = quick.getAttribute('data-product-url');
         return;
       }
-      addItems([{ id: Number(quick.getAttribute('data-variant-id')), quantity: 1 }], quick);
+      addItems([cartItem(quick.getAttribute('data-variant-id'), quick)], quick);
     }
   });
 
@@ -421,7 +449,7 @@
         return;
       }
       var submitBtn = form.querySelector('[data-atc]');
-      addItems([{ id: Number(id), quantity: 1 }], submitBtn).catch(function () { form.submit(); });
+      addItems([cartItem(id, submitBtn)], submitBtn).catch(function () { form.submit(); });
     });
   });
 
@@ -502,6 +530,7 @@
       var colorName = document.querySelector('[data-color-name]');
       var colorChecked = productRoot.querySelector('.htc-swatches [data-option]:checked');
       if (colorName && colorChecked) colorName.textContent = colorChecked.value;
+      if (colorChecked) reorderGallery(colorChecked.value);
       if (btn) {
         btn.textContent = match.available ? btn.getAttribute('data-add') : btn.getAttribute('data-sold');
         btn.disabled = !match.available;
@@ -524,16 +553,34 @@
   }
 
   var track = document.querySelector('[data-gallery-track]');
-  if (track) {
+  function gallerySlides() {
+    if (!track) return [];
     var slides = track.querySelectorAll('.htc-gallery__slide');
-    if (!slides.length) slides = track.querySelectorAll('img');
+    return slides.length ? slides : track.querySelectorAll('img');
+  }
+  function syncGallery() {
+    if (!track) return;
+    var slides = gallerySlides();
     var count = document.querySelector('[data-gallery-count]');
     var progress = document.querySelector('[data-gallery-progress]');
-    function syncGallery() {
-      var i = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
-      if (count) count.textContent = (i + 1) + ' / ' + slides.length;
-      if (progress) progress.style.width = (((i + 1) / Math.max(slides.length, 1)) * 100) + '%';
-    }
+    var i = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+    if (count) count.textContent = (i + 1) + ' / ' + slides.length;
+    if (progress) progress.style.width = (((i + 1) / Math.max(slides.length, 1)) * 100) + '%';
+  }
+  function reorderGallery(color) {
+    if (!track || !color) return;
+    var key = String(color).toLowerCase();
+    var slides = Array.prototype.slice.call(track.querySelectorAll('.htc-gallery__slide'));
+    slides.sort(function (a, b) {
+      var aMatch = (a.getAttribute('data-media-color') || '') === key ? 0 : 1;
+      var bMatch = (b.getAttribute('data-media-color') || '') === key ? 0 : 1;
+      return aMatch - bMatch;
+    });
+    slides.forEach(function (slide) { track.appendChild(slide); });
+    track.scrollLeft = 0;
+    syncGallery();
+  }
+  if (track) {
     syncGallery();
     track.addEventListener('scroll', syncGallery, { passive: true });
   }

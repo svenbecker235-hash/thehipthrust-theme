@@ -1,0 +1,45 @@
+{%- assign visible_notes = 0 -%}
+{%- for block in section.blocks -%}
+  {%- if block.settings.heading != blank or block.settings.text != blank -%}
+    {%- assign visible_notes = visible_notes | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if visible_notes > 0 -%}
+<section class="htc-drop-notes">
+  <div class="htc-wrap">
+    {%- for block in section.blocks -%}
+      {%- if block.settings.heading != blank or block.settings.text != blank -%}
+        <article class="htc-drop-notes__item" {{ block.shopify_attributes }}>
+          {%- if block.settings.image != blank -%}
+            {%- assign note_alt = block.settings.heading | default: block.settings.image.alt -%}
+            {{ block.settings.image | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 50vw', alt: note_alt, loading: 'lazy' }}
+          {%- endif -%}
+          {%- if block.settings.heading != blank -%}
+            <h2 class="htc-h2">{{ block.settings.heading | escape }}</h2>
+          {%- endif -%}
+          {%- if block.settings.text != blank -%}
+            <p>{{ block.settings.text | escape }}</p>
+          {%- endif -%}
+        </article>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Drop notes",
+  "blocks": [
+    {
+      "type": "note",
+      "name": "Note",
+      "settings": [
+        {"type": "image_picker", "id": "image", "label": "Image"},
+        {"type": "text", "id": "heading", "label": "Heading"},
+        {"type": "textarea", "id": "text", "label": "Text"}
+      ]
+    }
+  ],
+  "presets": [{"name": "Drop notes"}]
+}
+{% endschema %}
