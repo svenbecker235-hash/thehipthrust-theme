@@ -237,7 +237,7 @@
       "d3": "Gewoon retourneren",
       "t4": "Veilig betalen",
       "d4": "Veilige, versleutelde betaling",
-      "t1_us": "Gratis verzending bij besteding vanaf $100",
+      "t1_us": "Gratis verzending naar de VS vanaf $100",
       "d1_us": "op Amerikaanse bestellingen",
       "t2_us": "7–12 werkdagen",
       "d2_us": "naar de VS, gereed in 1–2 dagen",
@@ -580,7 +580,9 @@
       "price_note": "VAT not shown (small business, § 19 UStG), plus",
       "shipping_word": "shipping",
       "option_color": "Kleur",
-      "option_size": "Maat"
+      "option_size": "Maat",
+      "trust_ship_us": "Gratis verzending naar de VS vanaf $100",
+      "shipping_fallback_us": "Verzending naar de VS vanaf $4.96, gratis vanaf $100. 14 dagen retour."
     },
     "nav": {
       "bestsellers": "Bestsellers"
@@ -590,7 +592,8 @@
       "quick_add": "Quick add {{ title }}"
     },
     "announce": {
-      "default": "Free shipping from €60 (DE)"
+      "default": "Gratis verzending vanaf {{ amount }}",
+      "us": "Gratis verzending naar de VS vanaf {{ amount }}"
     },
     "home": {
       "categories": "Shop by category",
@@ -611,7 +614,9 @@
       "trust_3_title": "14-day returns",
       "trust_3_text": "You pay the return shipping.",
       "trust_4_title": "Secure checkout",
-      "trust_4_text": "Encrypted payment"
+      "trust_4_text": "Encrypted payment",
+      "trust_1_title_us": "Gratis verzending naar de VS vanaf $100",
+      "trust_1_text_us": "bij Amerikaanse bestellingen"
     }
   }
 }

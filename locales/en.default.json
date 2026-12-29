@@ -280,7 +280,7 @@
       "d3": "You pay for return shipping.",
       "t4": "Secure payment",
       "d4": "Secure, encrypted checkout",
-      "t1_us": "Free shipping over $100",
+      "t1_us": "Free US shipping from $100",
       "d1_us": "on US orders",
       "t2_us": "7–12 business days",
       "d2_us": "to the US, ready in 1–2 days",
@@ -575,6 +575,8 @@
       "fit_fallback": "Compare the measurements with a shirt that already fits you well.",
       "material_fallback": "Material and care details are on the label and in the product details.",
       "trust_ship": "Free shipping from €60 in Germany",
+      "trust_ship_us": "Free US shipping from $100",
+      "shipping_fallback_us": "Shipping to the US from $4.96, free from $100. 14-day returns.",
       "trust_return": "14-day returns",
       "trust_pay": "Pay securely with Shop Pay, Apple Pay and card",
       "price_note": "VAT not shown (small business, § 19 UStG), plus",
@@ -590,7 +592,8 @@
       "quick_add": "Quick add {{ title }}"
     },
     "announce": {
-      "default": "Free shipping from €60 (DE)"
+      "default": "Free shipping from {{ amount }}",
+      "us": "Free US shipping from {{ amount }}"
     },
     "home": {
       "categories": "Shop by category",
@@ -606,6 +609,8 @@
       "trust_label": "Your benefits",
       "trust_1_title": "Free shipping from €60",
       "trust_1_text": "within Germany",
+      "trust_1_title_us": "Free US shipping from $100",
+      "trust_1_text_us": "on US orders",
       "trust_2_title": "4–10 business days",
       "trust_2_text": "delivery in Germany",
       "trust_3_title": "14-day returns",

@@ -1,8 +1,12 @@
 {% liquid
   assign brand_name = settings.brand_name | default: shop.name
-  assign announce = 'modern.announce.default' | t
-  if localization.country.iso_code == 'US' and section.settings.announcement_us != blank
-    assign announce = section.settings.announcement_us
+  assign announce = ''
+  if localization.country.iso_code == 'DE'
+    assign de_amount = settings.free_shipping_threshold_de | default: 60 | times: 100 | money_without_trailing_zeros
+    assign announce = 'modern.announce.default' | t: amount: de_amount
+  elsif localization.country.iso_code == 'US'
+    assign us_amount = settings.free_shipping_threshold_us | default: 100 | times: 100 | money_without_trailing_zeros
+    assign announce = 'modern.announce.us' | t: amount: us_amount
   endif
 %}
 {%- if announce != blank -%}

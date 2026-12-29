@@ -120,12 +120,12 @@
     assign ship_de = true
   endif
   assign ship_cost = section.settings.shipping_cost_de
-  assign ship_threshold = section.settings.free_shipping_threshold | times: 100 | round | money
+  assign ship_threshold = settings.free_shipping_threshold_de | default: section.settings.free_shipping_threshold | default: 60 | times: 100 | round | money
   assign ship_us = false
   if localization.country.iso_code == 'US'
     assign ship_us = true
     assign ship_cost = section.settings.shipping_cost_us
-    assign ship_threshold = section.settings.free_shipping_threshold_us | times: 100 | round | money_without_trailing_zeros
+    assign ship_threshold = settings.free_shipping_threshold_us | default: section.settings.free_shipping_threshold_us | default: 100 | times: 100 | round | money_without_trailing_zeros
   endif
 -%}
  
