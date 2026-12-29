@@ -309,7 +309,7 @@
 
       <ul class="lpdp__facts" role="list">
         <li>{% if country == 'DE' %}{{ 'commerce.product.delivery_de' | t }}{% elsif country == 'US' %}{{ 'commerce.product.delivery_us' | t }}{% else %}{{ 'commerce.product.delivery_abroad' | t }}{% endif %}</li>
-        <li>{% if country == 'DE' %}{{ 'commerce.product.shipping_de' | t: cost: ship_cost, threshold: ship_from }}{% elsif country == 'US' %}{{ 'commerce.product.shipping_us' | t: cost: ship_cost, threshold: ship_from }}{% else %}{{ 'commerce.product.shipping_abroad' | t }}{% endif %}</li>
+        <li>{% if country == 'DE' %}{{ 'commerce.product.shipping_de' | t: cost: ship_cost, threshold: ship_from }}{% else %}{{ 'commerce.product.shipping_abroad' | t }}{% endif %}</li>
         <li>{{ 'htc.lux.made' | t }}</li>
       </ul>
       {% render 'htc-paynote', text: '' %}

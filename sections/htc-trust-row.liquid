@@ -17,6 +17,7 @@
     {%- assign usp_visible = usp_visible | plus: 1 -%}
   {%- endunless -%}
 {%- endfor -%}
+{%- if usp_visible >= 2 -%}
 <section class="htc-section" aria-label="{{ 'modern.home.trust_label' | t | escape }}">
   <div class="htc-wrap">
     <ul class="htc-usp{% if usp_visible == 1 %} htc-usp--1{% elsif usp_visible == 2 %} htc-usp--2{% elsif usp_visible == 3 %} htc-usp--3{% endif %}" role="list">
@@ -53,6 +54,7 @@
     </ul>
   </div>
 </section>
+{%- endif -%}
 {% schema %}
 {
   "name": "USP Reihe",

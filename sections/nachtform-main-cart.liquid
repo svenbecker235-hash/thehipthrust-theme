@@ -110,9 +110,6 @@
           assign fs_suffix = ''
           if localization.country.iso_code == 'DE' and cart.currency.iso_code == 'EUR'
             assign fs_threshold = section.settings.free_shipping_threshold
-          elsif localization.country.iso_code == 'US' and cart.currency.iso_code == 'USD'
-            assign fs_threshold = section.settings.free_shipping_threshold_us
-            assign fs_suffix = '_us'
           endif
         -%}
         {%- if fs_threshold > 0 -%}

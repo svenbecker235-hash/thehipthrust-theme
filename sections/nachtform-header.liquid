@@ -7,8 +7,6 @@
   assign announce = ''
   if htc_is_de
     assign announce = 'modern.announce.default' | t
-  elsif localization.country.iso_code == 'US' and section.settings.announcement_us != blank
-    assign announce = section.settings.announcement_us
   endif
   assign countdown_on = true
   if section.settings.countdown_enabled == false

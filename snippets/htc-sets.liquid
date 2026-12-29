@@ -82,7 +82,7 @@
       <button class="button button--primary" type="submit" disabled>{% if is_de %}Beide in den Warenkorb{% else %}Add both to cart{% endif %}</button>
       <p role="alert" hidden>{% if is_de %}Hinzufügen nicht bestätigt. Bitte zuerst den <a href="{{ routes.cart_url }}">Warenkorb prüfen</a>.{% else %}Could not confirm both items. Please <a href="{{ routes.cart_url }}">check your cart</a> first.{% endif %}</p>
       <p class="muted"><a href="{{ shop.shipping_policy.url }}">{{ 'commerce.product.shipping_costs' | t }}</a>.
-        {% if is_de %}Gratisversand in Deutschland ab {{ threshold }} nach Rabatt.{% else %}Free shipping in Germany from {{ threshold }} after discounts.{% endif %}</p>
+        {% if localization.country.iso_code == 'DE' %}{% if is_de %}Gratisversand in Deutschland ab {{ threshold }} nach Rabatt.{% else %}Free shipping in Germany from {{ threshold }} after discounts.{% endif %}{% endif %}</p>
     </form>
   </details>
 </htc-sets>

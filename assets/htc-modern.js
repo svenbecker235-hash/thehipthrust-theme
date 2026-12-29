@@ -91,11 +91,13 @@
   function paintTotals(total, count) {
     var sub = drawer.querySelector('[data-cart-subtotal]');
     if (sub) sub.textContent = money(total);
-    var ship = shipState(total);
-    var msg = drawer.querySelector('[data-ship-msg]');
-    var bar = drawer.querySelector('[data-ship-bar]');
-    if (msg) msg.textContent = ship.msg;
-    if (bar) bar.style.width = ship.progress + '%';
+    if (drawer.getAttribute('data-free-shipping-enabled') === 'true') {
+      var ship = shipState(total);
+      var msg = drawer.querySelector('[data-ship-msg]');
+      var bar = drawer.querySelector('[data-ship-bar]');
+      if (msg) msg.textContent = ship.msg;
+      if (bar) bar.style.width = ship.progress + '%';
+    }
     setCount(count);
   }
 
@@ -139,7 +141,7 @@
     if (emptyEl) emptyEl.hidden = !empty;
     if (filled) filled.hidden = empty;
     if (foot) foot.hidden = empty;
-    if (status) status.hidden = empty;
+    if (status) status.hidden = empty || drawer.getAttribute('data-free-shipping-enabled') !== 'true';
   }
 
   function productIdsInCart() {
@@ -243,7 +245,7 @@
     if (emptyEl) emptyEl.hidden = !empty;
     if (filled) filled.hidden = empty;
     if (foot) foot.hidden = empty;
-    if (status) status.hidden = empty;
+    if (status) status.hidden = empty || drawer.getAttribute('data-free-shipping-enabled') !== 'true';
     syncUpsell();
   }
 
