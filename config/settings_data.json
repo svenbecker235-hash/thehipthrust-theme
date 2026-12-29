@@ -24,8 +24,7 @@
     "free_shipping_threshold_us": 100,
     "preorder_enabled": true,
     "preorder_products": [
-      "heavyweight-400gsm-balloon-hoodie",
-      "rest-day-heavy-boxy-hoodie"
+      "heavyweight-400gsm-balloon-hoodie"
     ],
     "preorder_ship_date": "19.01.2027",
     "preorder_button_label": "PRE-ORDER NOW",
