@@ -4,9 +4,10 @@
     assign us = '_us'
   endif
 -%}
-{%- capture htc_eu_flag -%}{% render 'htc-is-eu' %}{%- endcapture -%}
+{%- assign htc_eu_codes = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE' | split: ',' -%}
 {%- assign htc_is_eu = false -%}
-{%- if htc_eu_flag == 'true' -%}{%- assign htc_is_eu = true -%}{%- endif -%}
+{%- assign htc_country = localization.country.iso_code | upcase -%}
+{%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
 <section class="htc-usp-wrap" aria-label="{{ 'htc.usp.label' | t }}">
   <ul class="shell htc-usp{% unless htc_is_eu %} htc-usp--3{% endunless %}">
     <li><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="18" height="14" rx="3" class="f"/><path d="M21 14h6l4 5v5H21z" class="c"/><circle cx="10" cy="26" r="3" class="s"/><circle cx="26" cy="26" r="3" class="s"/></svg><span><b>{{ 'htc.usp.t1' | append: us | t }}</b>{{ 'htc.usp.d1' | append: us | t }}</span></li>

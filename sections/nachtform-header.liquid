@@ -18,8 +18,32 @@
     assign countdown_live = 'modern.announce.countdown_live' | t
   endif
   assign countdown_link = section.settings.countdown_link
+  assign locale_root = routes.root_url | default: '/'
+  assign locale_root_size = locale_root | size
+  if locale_root_size > 1
+    assign locale_root_last_i = locale_root_size | minus: 1
+    assign locale_root_last = locale_root | slice: locale_root_last_i, 1
+    if locale_root_last == '/'
+      assign locale_root = locale_root | slice: 0, locale_root_last_i
+    endif
+  endif
   if countdown_link == blank
     assign countdown_link = routes.all_products_collection_url
+  else
+    assign countdown_first = countdown_link | slice: 0, 1
+    if countdown_first == '/'
+      assign countdown_second = countdown_link | slice: 1, 1
+      unless countdown_second == '/'
+        if locale_root != blank and locale_root != '/'
+          assign locale_prefix = locale_root | append: '/'
+          assign prefix_size = locale_prefix | size
+          assign countdown_head = countdown_link | slice: 0, prefix_size
+          unless countdown_head == locale_prefix or countdown_link == locale_root
+            assign countdown_link = locale_root | append: countdown_link
+          endunless
+        endif
+      endunless
+    endif
   endif
   assign countdown_clock = false
   if request.locale.iso_code == 'de'

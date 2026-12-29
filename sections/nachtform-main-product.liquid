@@ -128,9 +128,10 @@
     assign ship_threshold = section.settings.free_shipping_threshold_us | times: 100 | round | money_without_trailing_zeros
   endif
 -%}
-{%- capture htc_eu_flag -%}{% render 'htc-is-eu' %}{%- endcapture -%}
+{%- assign htc_eu_codes = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE' | split: ',' -%}
 {%- assign htc_is_eu = false -%}
-{%- if htc_eu_flag == 'true' -%}{%- assign htc_is_eu = true -%}{%- endif -%}
+{%- assign htc_country = localization.country.iso_code | upcase -%}
+{%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
 
  
 {%- liquid

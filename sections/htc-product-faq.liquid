@@ -8,9 +8,10 @@
     assign us = true
   endif
 %}
-{%- capture htc_eu_flag -%}{% render 'htc-is-eu' %}{%- endcapture -%}
+{%- assign htc_eu_codes = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE' | split: ',' -%}
 {%- assign htc_is_eu = false -%}
-{%- if htc_eu_flag == 'true' -%}{%- assign htc_is_eu = true -%}{%- endif -%}
+{%- assign htc_country = localization.country.iso_code | upcase -%}
+{%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
 {% liquid
   assign key = request.locale.iso_code
   assign data = product.metafields.nachtform.specs.value
@@ -49,12 +50,10 @@
       <summary>{% if de %}Was kostet der Versand?{% else %}How much is delivery?{% endif %}</summary>
       <p>{% if us and de == false %}Shipping to the US costs $4.96 and is free on orders over $100. Your order is ready within 1–2 business days, then delivery takes 7–12 business days. See all details under{% elsif de %}Nach Deutschland kostet der Versand 3,99 €. Ab 60 € Warenwert nach Abzug der Rabatte ist er kostenlos. Alle Lieferzeiten und weiteren Tarife findest du unter{% else %}Shipping to Germany costs €3.99 and is free from €60 after discounts. See all rates and delivery times under{% endif %} <a href="{{ shop.shipping_policy.url }}">{{ 'commerce.product.shipping_costs' | t }}</a>.</p>
     </details>
-    {%- unless us and de == false -%}
     <details>
       <summary>{% if de %}Wann kommt meine Bestellung an?{% else %}When will my order arrive?{% endif %}</summary>
       <p>{% if localization.country.iso_code == 'DE' %}{{ 'commerce.product.delivery_de' | t }}{% elsif us %}{{ 'commerce.product.delivery_us' | t }}{% else %}{{ 'commerce.product.delivery_abroad' | t }}{% endif %} {{ 'commerce.product.production_note' | t }}</p>
     </details>
-    {%- endunless -%}
     {%- if shrink contains 'vorgeschrumpft' -%}
     <details>
       <summary>{% if de %}Läuft der Stoff beim Waschen ein?{% else %}Will it shrink in the wash?{% endif %}</summary>
