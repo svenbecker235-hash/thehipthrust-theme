@@ -85,6 +85,15 @@
         "limit": 4
       }
     },
+    "club": {
+      "type": "htc-lux-split",
+      "settings": {
+        "image": "shopify://shop_images/htc-camp2-club.jpg",
+        "layout": "wide",
+        "preset": "club",
+        "link": "https://instagram.com/thehipthrust.club"
+      }
+    },
     "reviews": {
       "type": "htc-product-reviews",
       "settings": {
@@ -92,5 +101,5 @@
       }
     }
   },
-  "order": ["main", "benefits", "notes", "recommendations", "reviews"]
+  "order": ["main", "benefits", "recommendations", "club", "notes", "reviews"]
 }

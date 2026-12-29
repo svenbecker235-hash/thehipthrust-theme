@@ -1,6 +1,8 @@
 {% doc %}
   Resolves pre-order copy for the current locale.
-  Outputs: date|||label|||note|||property
+  A product is on pre-order when preorder_enabled is on and the product is in
+  preorder_products or its handle is listed in preorder_handles.
+  Outputs: on|||date|||label|||note|||property
   @param {product} product
 {% enddoc %}
 {%- liquid
@@ -8,6 +10,18 @@
   if settings.preorder_enabled and product != blank
     for preorder_product in settings.preorder_products
       if preorder_product.id == product.id or preorder_product.handle == product.handle
+        assign preorder_on = true
+      endif
+    endfor
+    assign preorder_handles = settings.preorder_handles
+    if preorder_handles == blank
+      assign preorder_handles = 'heavyweight-400gsm-balloon-hoodie'
+    endif
+    assign handle_list = preorder_handles | split: ','
+    assign product_handle = product.handle | downcase | strip
+    for handle_item in handle_list
+      assign handle_trim = handle_item | strip | downcase
+      if handle_trim != blank and handle_trim == product_handle
         assign preorder_on = true
       endif
     endfor

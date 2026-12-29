@@ -499,8 +499,9 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 .htc-preorder-note { margin: 0; font-size: 14px; line-height: 1.4; }
 .htc-line__prop { margin: 4px 0 0; font-size: 12px; }
 .htc-drop-pdp .htc-gallery { position: relative; }
+.htc-drop-pdp .htc-gallery__slide { position: relative; }
 .htc-drop-pdp__badge {
-  position: absolute; left: 16px; bottom: 48px; z-index: 2;
+  position: absolute; left: 16px; bottom: 16px; z-index: 2;
   margin: 0; padding: 8px 12px; background: #FFFFFF; color: #111111;
   font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
 }
@@ -515,9 +516,11 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 .htc-benefits { padding: 48px 0; }
 .htc-benefits .htc-h2 { margin-bottom: 16px; }
 .htc-benefits__grid {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 78%);
-  gap: 8px; overflow-x: auto; list-style: none; margin: 0; padding: 0 0 8px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 80%;
+  gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory;
+  list-style: none; margin: 0; padding: 0 0 8px;
 }
+.htc-benefits__grid > li { scroll-snap-align: start; min-width: 0; }
 .htc-benefits__media { aspect-ratio: 1 / 1; overflow: hidden; background: #FFFFFF; }
 .htc-benefits__media img, .htc-benefits__media svg { width: 100%; height: 100%; object-fit: cover; }
 .htc-benefits__caption { margin: 8px 0 0; font-size: 14px; font-weight: 700; }
@@ -525,9 +528,9 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 .htc-drop-notes__item { display: grid; gap: 12px; margin-bottom: 32px; }
 .htc-drop-notes__item p { margin: 0; font-size: 16px; }
 @media (min-width: 990px) {
-  .htc-drop-pdp__badge { bottom: 16px; }
+  .htc-drop-pdp__badge { top: auto; bottom: 16px; }
   .htc-drop-pdp__model { margin-left: 0; }
-  .htc-benefits__grid { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: unset; overflow: visible; gap: 16px; }
+  .htc-benefits__grid { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: unset; overflow: visible; scroll-snap-type: none; gap: 16px; }
 }
 .htc-sizes input:checked + span { background: #111111; color: #FFFFFF; border-color: #1F3A5F; }
 .htc-swatches input:checked + span {

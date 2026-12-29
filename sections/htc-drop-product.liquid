@@ -49,14 +49,17 @@
       assign desc_care = desc_after_list
     endif
   endif
-  assign size_chart_media = blank
-  for media in product.media
-    assign chart_prefix = media.alt | slice: 0, 5 | downcase
-    if media.media_type == 'image' and chart_prefix == 'size-'
-      assign size_chart_media = media
-    endif
-  endfor
 -%}
+{%- assign size_chart_media = blank -%}
+{%- for media in product.media -%}
+  {%- if media.media_type == 'image' and size_chart_media == blank -%}
+    {%- capture media_kind -%}{% render 'htc-media-kind', alt: media.alt %}{%- endcapture -%}
+    {%- assign media_kind = media_kind | strip -%}
+    {%- if media_kind == 'chart' -%}
+      {%- assign size_chart_media = media -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
 {%- capture preorder_blob -%}{% render 'htc-preorder-resolve', product: product %}{%- endcapture -%}
 {%- assign preorder_parts = preorder_blob | strip | split: '|||' -%}
 {%- assign is_preorder = false -%}

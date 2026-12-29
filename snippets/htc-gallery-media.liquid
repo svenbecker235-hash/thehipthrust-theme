@@ -1,30 +1,22 @@
 {% doc %}
   Renders product gallery slides. Selected colour images come first.
-  Hides size-chart images and POD mockups when other images exist.
+  Hides size-chart images. Hides POD mockups when lifestyle photos exist.
   @param {product} product
   @param {string} color_now
 {% enddoc %}
 {%- liquid
   assign color_key = color_now | downcase | strip
   assign gallery_count = 0
-  assign other_image_count = 0
+  assign photo_count = 0
   for media in product.media
     if media.media_type == 'image'
-      assign alt_down = media.alt | downcase | strip
-      assign alt_prefix = media.alt | slice: 0, 5 | downcase
-      assign is_chart = false
-      assign is_pod = false
-      if alt_prefix == 'size-'
-        assign is_chart = true
+      capture media_kind
+        render 'htc-media-kind', alt: media.alt
+      endcapture
+      assign media_kind = media_kind | strip
+      if media_kind == 'photo'
+        assign photo_count = photo_count | plus: 1
       endif
-      if media.alt contains '0-' and media.alt contains ' Side'
-        if media.alt contains '-Front Side' or media.alt contains '-Back Side'
-          assign is_pod = true
-        endif
-      endif
-      unless is_chart or is_pod
-        assign other_image_count = other_image_count | plus: 1
-      endunless
     endif
   endfor
 -%}
@@ -33,15 +25,16 @@
     {%- for media in product.media -%}
       {%- if media.media_type == 'image' -%}
         {%- liquid
-          assign alt_prefix = media.alt | slice: 0, 5 | downcase
+          capture media_kind
+            render 'htc-media-kind', alt: media.alt
+          endcapture
+          assign media_kind = media_kind | strip
           assign skip_media = false
-          if alt_prefix == 'size-'
+          if media_kind == 'chart'
             assign skip_media = true
           endif
-          if other_image_count > 0
-            if media.alt contains '-Front Side' or media.alt contains '-Back Side'
-              assign skip_media = true
-            endif
+          if photo_count > 0 and media_kind == 'pod'
+            assign skip_media = true
           endif
           assign media_color = ''
           assign alt_down = media.alt | downcase

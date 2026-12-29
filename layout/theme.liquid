@@ -85,7 +85,7 @@
     {% section 'nachtform-header' %}
     <main id="main-content" tabindex="-1">
       {{ content_for_layout }}
-      {%- if template.name == 'product' -%}{% sections 'htc-product-story' %}{%- endif -%}
+      {%- if template.name == 'product' and template.suffix != 'drop' -%}{% sections 'htc-product-story' %}{%- endif -%}
     </main>
     {% section 'nachtform-footer' %}
     {% section 'htc-cart-drawer' %}

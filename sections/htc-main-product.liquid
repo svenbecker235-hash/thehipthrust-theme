@@ -51,9 +51,12 @@
 {%- assign preorder_property = preorder_parts[4] -%}
 {%- assign size_chart_media = blank -%}
 {%- for media in product.media -%}
-  {%- assign chart_prefix = media.alt | slice: 0, 5 | downcase -%}
-  {%- if media.media_type == 'image' and chart_prefix == 'size-' -%}
-    {%- assign size_chart_media = media -%}
+  {%- if media.media_type == 'image' and size_chart_media == blank -%}
+    {%- capture media_kind -%}{% render 'htc-media-kind', alt: media.alt %}{%- endcapture -%}
+    {%- assign media_kind = media_kind | strip -%}
+    {%- if media_kind == 'chart' -%}
+      {%- assign size_chart_media = media -%}
+    {%- endif -%}
   {%- endif -%}
 {%- endfor -%}
 {%- assign preorder_date_html = preorder_date | escape -%}

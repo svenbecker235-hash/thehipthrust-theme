@@ -32,6 +32,7 @@
       {"type":"header","content":"Pre-order"},
       {"type":"checkbox","id":"preorder_enabled","label":"Pre-order aktiv","default":false},
       {"type":"product_list","id":"preorder_products","label":"Pre-order Produkte","limit":20},
+      {"type":"text","id":"preorder_handles","label":"Pre-order Handles","info":"Kommagetrennte Produkt-Handles. Nötig für Entwürfe, die die Produktliste nicht zurückgibt.","default":"heavyweight-400gsm-balloon-hoodie"},
       {"type":"text","id":"preorder_ship_date","label":"Versanddatum","default":"19.01.2027"},
       {"type":"text","id":"preorder_button_label","label":"Button-Text","default":"PRE-ORDER NOW"},
       {"type":"textarea","id":"preorder_note","label":"Hinweis unter dem Button","default":"Ships from Jan 19, 2027. Delivery 4–9 business days depending on country."}

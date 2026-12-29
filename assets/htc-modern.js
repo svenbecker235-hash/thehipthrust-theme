@@ -585,7 +585,13 @@
     });
     slides.forEach(function (slide) { track.appendChild(slide); });
     track.scrollLeft = 0;
+    pinDropBadge();
     syncGallery();
+  }
+  function pinDropBadge() {
+    var badge = document.querySelector('.htc-drop-pdp__badge');
+    var slide = track && track.querySelector('.htc-gallery__slide');
+    if (badge && slide && badge.parentNode !== slide) slide.appendChild(badge);
   }
   function syncBenefits(color) {
     var root = document.querySelector('[data-benefits]');
@@ -603,6 +609,7 @@
     });
   }
   if (track) {
+    pinDropBadge();
     syncGallery();
     track.addEventListener('scroll', syncGallery, { passive: true });
   }
