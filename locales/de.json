@@ -656,7 +656,7 @@
     "preorder": {
       "ship_date": "19.01.2027",
       "button": "JETZT VORBESTELLEN",
-      "note": "Versand ab 19.01.2027. Lieferzeit 4–9 Werktage je nach Land.",
+      "note": "Versand ab {{ date }}. Lieferzeit 4–9 Werktage je nach Land.",
       "property": "Versand ab {{ date }}"
     }
   }

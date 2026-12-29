@@ -505,6 +505,13 @@
       var btn = document.querySelector('[data-atc]');
       var stickyBtn = document.querySelector('[data-sticky-add]');
       var stickySize = document.querySelector('[data-sticky-size]');
+      var colorCheckedEarly = productRoot.querySelector('.htc-swatches [data-option]:checked');
+      var colorNameEarly = document.querySelector('[data-color-name]');
+      if (colorNameEarly && colorCheckedEarly) colorNameEarly.textContent = colorCheckedEarly.value;
+      if (colorCheckedEarly) {
+        reorderGallery(colorCheckedEarly.value);
+        syncBenefits(colorCheckedEarly.value);
+      }
       if (!state.complete) {
         if (idInput) idInput.value = '';
         if (btn) {
@@ -579,6 +586,21 @@
     slides.forEach(function (slide) { track.appendChild(slide); });
     track.scrollLeft = 0;
     syncGallery();
+  }
+  function syncBenefits(color) {
+    var root = document.querySelector('[data-benefits]');
+    if (!root || !color) return;
+    var key = String(color).toLowerCase();
+    root.querySelectorAll('[data-benefit-media]').forEach(function (node) {
+      var map = {};
+      try { map = JSON.parse(node.getAttribute('data-benefit-media') || '{}'); } catch (err) { map = {}; }
+      var next = map[key];
+      var img = node.querySelector('img');
+      if (!next || !img) return;
+      img.src = next.src;
+      if (next.srcset) img.srcset = next.srcset;
+      if (next.alt) img.alt = next.alt;
+    });
   }
   if (track) {
     syncGallery();

@@ -45,9 +45,17 @@
           endif
           assign media_color = ''
           assign alt_down = media.alt | downcase
-          if color_key != blank and alt_down contains color_key
-            assign media_color = color_key
-          endif
+          for opt in product.options_with_values
+            assign opt_name = opt.name | downcase
+            if opt_name == 'color' or opt_name == 'colour' or opt_name == 'farbe'
+              for value in opt.values
+                assign value_name = value.name | default: value | downcase | strip
+                if value_name != blank and alt_down contains value_name
+                  assign media_color = value_name
+                endif
+              endfor
+            endif
+          endfor
           assign show_media = false
           if skip_media == false
             if pass == 1 and color_key != blank and media_color == color_key

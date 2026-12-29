@@ -45,8 +45,31 @@
             assign benefit_alt = benefit_image.alt
           endif
         -%}
+        {%- capture benefit_media_map -%}
+          {
+          {%- assign map_count = 0 -%}
+          {%- if slug != blank -%}
+            {%- for opt in product.options_with_values -%}
+              {%- assign opt_name = opt.name | downcase -%}
+              {%- if opt_name == 'color' or opt_name == 'colour' or opt_name == 'farbe' -%}
+                {%- for value in opt.values -%}
+                  {%- assign value_name = value.name | default: value | downcase | strip -%}
+                  {%- for media in product.media -%}
+                    {%- assign alt_down = media.alt | downcase -%}
+                    {%- if media.media_type == 'image' and alt_down contains value_name and alt_down contains slug -%}
+                      {%- if map_count > 0 -%},{%- endif -%}
+                      {{ value_name | json }}: {"src": {{ media | image_url: width: 900 | json }}, "srcset": {{ media | image_url: width: 900 | json }}, "alt": {{ media.alt | json }}}
+                      {%- assign map_count = map_count | plus: 1 -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endfor -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          }
+        {%- endcapture -%}
         <li {{ block.shopify_attributes }}>
-          <div class="htc-benefits__media">
+          <div class="htc-benefits__media" data-benefit-media="{{ benefit_media_map | strip | escape }}">
             {%- if benefit_image != blank -%}
               {{ benefit_image | image_url: width: 900 | image_tag: widths: '320, 480, 720, 900', sizes: '(max-width: 749px) 78vw, 30vw', alt: benefit_alt, loading: 'lazy', width: 900, height: 900 }}
             {%- else -%}

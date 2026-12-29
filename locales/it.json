@@ -656,7 +656,7 @@
     "preorder": {
       "ship_date": "Jan 19, 2027",
       "button": "PRE-ORDER NOW",
-      "note": "Ships from Jan 19, 2027. Delivery 4–9 business days depending on country.",
+      "note": "Ships from {{ date }}. Delivery 4–9 business days depending on country.",
       "property": "Ships from {{ date }}"
     }
   }
