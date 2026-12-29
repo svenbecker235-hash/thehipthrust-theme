@@ -3,10 +3,12 @@
   Hides size-chart images. Hides POD mockups when lifestyle photos exist.
   @param {product} product
   @param {string} color_now
+  @param {boolean} [only_color] - Hides photos of other colours; the script swaps them on colour change
 {% enddoc %}
 {%- liquid
   assign color_key = color_now | downcase | strip
   assign gallery_count = 0
+  assign match_count = 0
   assign photo_count = 0
   for media in product.media
     if media.media_type == 'image'
@@ -37,6 +39,7 @@
             assign skip_media = true
           endif
           assign media_color = ''
+          assign hide_slide = false
           assign alt_down = media.alt | downcase
           for opt in product.options_with_values
             assign opt_name = opt.name | downcase
@@ -49,10 +52,14 @@
               endfor
             endif
           endfor
+          if only_color and match_count > 0 and media_color != blank and media_color != color_key
+            assign hide_slide = true
+          endif
           assign show_media = false
           if skip_media == false
             if pass == 1 and color_key != blank and media_color == color_key
               assign show_media = true
+              assign match_count = match_count | plus: 1
             endif
             if pass == 2
               if color_key == blank or media_color != color_key
@@ -64,7 +71,7 @@
         {%- if show_media -%}
           {%- assign gallery_count = gallery_count | plus: 1 -%}
           {%- assign slide_alt = media.alt | default: product.title -%}
-          <div class="htc-gallery__slide" data-media-color="{{ media_color | escape }}">
+          <div class="htc-gallery__slide" data-media-color="{{ media_color | escape }}"{% if hide_slide %} hidden{% endif %}>
             {%- if gallery_count == 1 -%}
               {{ media | image_url: width: 1200 | image_tag: widths: '380, 480, 600, 800, 1200', sizes: '(max-width: 767px) 100vw, 50vw', alt: slide_alt, loading: 'eager', fetchpriority: 'high' }}
             {%- else -%}

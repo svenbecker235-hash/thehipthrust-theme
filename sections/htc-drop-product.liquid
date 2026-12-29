@@ -60,6 +60,12 @@
     {%- endif -%}
   {%- endif -%}
 {%- endfor -%}
+{%- liquid
+  assign has_size_chart = false
+  if size_chart_media != blank or chart.sizes.size > 0
+    assign has_size_chart = true
+  endif
+-%}
 {%- capture preorder_blob -%}{% render 'htc-preorder-resolve', product: product %}{%- endcapture -%}
 {%- assign preorder_parts = preorder_blob | strip | split: '|||' -%}
 {%- assign is_preorder = false -%}
@@ -73,8 +79,8 @@
 {%- assign preorder_note_html = preorder_note | escape | replace: preorder_date_html, preorder_date_strong -%}
 <section class="htc-pdp htc-drop-pdp" data-product-root aria-labelledby="ProductTitle-{{ section.id }}">
   <div class="htc-gallery" data-gallery>
-    <div class="htc-gallery__track" data-gallery-track tabindex="0" aria-label="{{ 'commerce.product.gallery' | t | escape }}">
-      {% render 'htc-gallery-media', product: product, color_now: color_now %}
+    <div class="htc-gallery__track" data-gallery-track data-only-color tabindex="0" aria-label="{{ 'commerce.product.gallery' | t | escape }}">
+      {% render 'htc-gallery-media', product: product, color_now: color_now, only_color: true %}
     </div>
     {%- if overlay_label != blank -%}
       <p class="htc-drop-pdp__badge">{{ overlay_label | escape }}</p>
@@ -261,10 +267,12 @@
       <details>
         <summary>{{ 'modern.product.fit' | t }}</summary>
         <div class="rte">
-          <p>{{ 'modern.product.size_guide_text' | t }}</p>
+          <p>{% if has_size_chart %}{{ 'modern.product.size_guide_text_chart' | t }}{% else %}{{ 'modern.product.size_guide_text' | t }}{% endif %}</p>
           {%- if size_chart_media != blank -%}
             {%- assign chart_alt = size_chart_media.alt | default: product.title -%}
-            {{ size_chart_media | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 480px', alt: chart_alt, loading: 'lazy' }}
+            <div class="htc-sizechart-img" tabindex="0" role="region" aria-label="{{ 'modern.product.size_guide' | t | escape }}">
+              {{ size_chart_media | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '640px', alt: chart_alt, loading: 'lazy' }}
+            </div>
           {%- endif -%}
         </div>
       </details>
@@ -304,10 +312,12 @@
         </table>
       </div>
     {%- endif -%}
-    <div class="rte"><p>{{ 'modern.product.size_guide_text' | t }}</p></div>
+    <div class="rte"><p>{% if has_size_chart %}{{ 'modern.product.size_guide_text_chart' | t }}{% else %}{{ 'modern.product.size_guide_text' | t }}{% endif %}</p></div>
     {%- if size_chart_media != blank -%}
       {%- assign chart_alt = size_chart_media.alt | default: product.title -%}
-      {{ size_chart_media | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '(max-width: 749px) 100vw, 640px', alt: chart_alt, loading: 'lazy' }}
+      <div class="htc-sizechart-img" tabindex="0" role="region" aria-label="{{ 'modern.product.size_guide' | t | escape }}">
+        {{ size_chart_media | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '640px', alt: chart_alt, loading: 'lazy' }}
+      </div>
     {%- elsif chart.sizes.size == 0 -%}
       <p>{{ 'modern.product.size_fallback' | t }}</p>
     {%- endif -%}
