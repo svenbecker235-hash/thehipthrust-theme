@@ -38,40 +38,46 @@
   endif
 
   assign drop_eyebrow = section.settings.eyebrow
+  assign drop_eyebrow_html = drop_eyebrow | escape
   if drop_eyebrow == blank or drop_eyebrow == 'NEW DROP' or drop_eyebrow == 'NEU'
-    assign drop_eyebrow = 'modern.home.drop_eyebrow' | t
+    assign drop_eyebrow_html = 'modern.home.drop_eyebrow' | t
   endif
   assign drop_heading = section.settings.heading
+  assign drop_heading_html = drop_heading | escape
   if drop_heading == blank or drop_heading == 'HEAVYWEIGHT BALLOON HOODIE'
     assign drop_heading = 'modern.home.drop_heading' | t
+    assign drop_heading_html = drop_heading
   endif
   assign drop_text = section.settings.text
+  assign drop_text_html = drop_text | escape
   if drop_text == blank or drop_text == '400 GSM. Oversized balloon fit. Electric Blue & Black.' or drop_text == '400 GSM. Oversized Balloon Fit. Electric Blue & Schwarz.'
-    assign drop_text = 'modern.home.drop_text' | t
+    assign drop_text_html = 'modern.home.drop_text' | t
   endif
   assign drop_cta = section.settings.cta_label
+  assign drop_cta_html = drop_cta | escape
   if drop_cta == blank or drop_cta == 'SHOP THE HOODIE' or drop_cta == 'ZUM HOODIE'
-    assign drop_cta = 'modern.home.drop_cta' | t
+    assign drop_cta_html = 'modern.home.drop_cta' | t
   endif
   assign drop_date = section.settings.drop_date
+  assign drop_date_html = drop_date | escape
   if drop_date == 'Drops 11.01. 14:00' or drop_date == 'Drop 11.01. 14:00'
-    assign drop_date = 'modern.home.drop_date' | t
+    assign drop_date_html = 'modern.home.drop_date' | t
   endif
 -%}
 <section class="htc-drop" aria-labelledby="DropTitle-{{ section.id }}">
   <div class="htc-wrap htc-drop__grid">
     <div class="htc-drop__copy">
-      {%- if drop_eyebrow != blank -%}
-        <p class="htc-kicker">{{ drop_eyebrow | escape }}</p>
+      {%- if drop_eyebrow_html != blank -%}
+        <p class="htc-kicker">{{ drop_eyebrow_html }}</p>
       {%- endif -%}
-      {%- if drop_heading != blank -%}
-        <h2 class="htc-h2" id="DropTitle-{{ section.id }}">{{ drop_heading | escape }}</h2>
+      {%- if drop_heading_html != blank -%}
+        <h2 class="htc-h2" id="DropTitle-{{ section.id }}">{{ drop_heading_html }}</h2>
       {%- endif -%}
-      {%- if drop_text != blank -%}
-        <p class="htc-drop__text">{{ drop_text | escape }}</p>
+      {%- if drop_text_html != blank -%}
+        <p class="htc-drop__text">{{ drop_text_html }}</p>
       {%- endif -%}
-      {%- if drop_date != blank -%}
-        <p class="htc-drop__date">{{ drop_date | escape }}</p>
+      {%- if drop_date_html != blank -%}
+        <p class="htc-drop__date">{{ drop_date_html }}</p>
       {%- endif -%}
     </div>
 
@@ -114,8 +120,8 @@
       </ul>
     {%- endif -%}
 
-    {%- if drop_cta != blank -%}
-      <a class="htc-btn htc-btn--full htc-drop__cta" href="{{ drop_link }}">{{ drop_cta | escape }}</a>
+    {%- if drop_cta_html != blank -%}
+      <a class="htc-btn htc-btn--full htc-drop__cta" href="{{ drop_link }}">{{ drop_cta_html }}</a>
     {%- endif -%}
   </div>
 </section>
