@@ -7,6 +7,11 @@
   if localization.country.iso_code == 'US'
     assign us = true
   endif
+%}
+{%- capture htc_eu_flag -%}{% render 'htc-is-eu' %}{%- endcapture -%}
+{%- assign htc_is_eu = false -%}
+{%- if htc_eu_flag == 'true' -%}{%- assign htc_is_eu = true -%}{%- endif -%}
+{% liquid
   assign key = request.locale.iso_code
   assign data = product.metafields.nachtform.specs.value
   assign spec = data[key] | default: data.en | default: data.de
@@ -62,16 +67,10 @@
       <p>{{ spec.care | escape }}</p>
     </details>
     {%- endif -%}
-    {%- unless us -%}
+    {%- if htc_is_eu -%}
     <details>
       <summary>{% if de %}Kann ich es zurückgeben oder die Größe tauschen?{% else %}Can I return it or swap the size?{% endif %}</summary>
       <p>{{ 'commerce.product.returns_line' | t }} {% if de %}Für einen Größentausch schreib uns bitte, bevor du etwas zurückschickst.{% else %}To swap a size, please message us before you send anything back.{% endif %} <a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a></p>
-    </details>
-    {%- endunless -%}
-    {%- if us and de == false -%}
-    <details>
-      <summary>Can I return my order?</summary>
-      <p>We don’t take returns on US orders. Got a wrong, damaged or misprinted item? Email us a photo within 30 days of delivery and we’ll refund it. No need to send it back. See our <a href="{{ shop.refund_policy.url }}">refund policy</a>.</p>
     </details>
     {%- endif -%}
   </div>

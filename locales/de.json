@@ -102,6 +102,8 @@
       "delivery_de": "Voraussichtliche Lieferung: 4–10 Werktage.",
       "details": "Details",
       "shipping_returns": "Versand & Rückgabe",
+      "shipping_only": "Versand",
+      "shipinfo_title_plain": "Versand und Produktion",
       "fit": "Passform",
       "benefits": "Deine Vorteile",
       "material": "Material",
@@ -414,6 +416,8 @@
     "acc2_b": "Großflächiger Rückenprint mit Leoparden-Herz („THE HIP THRUST CLUB · Soft Girl. Heavy Weights. · ATHLETIC DEPT. | Heavy Lifting“), dezentes „thehipthrustclub“-Logo vorn auf der Brust. Bei 30 °C auf links waschen, nicht in den Trockner geben und nicht direkt über den Print bügeln.",
     "acc3_t": "Versand & 14 Tage Widerruf",
     "acc3_b": "Lieferzeit in Deutschland ca. 4–10 Werktage (USA ca. 7–12 Werktage). Du hast selbstverständlich 14 Tage gesetzliches Widerrufsrecht.",
+    "acc3_t_ship": "Versand",
+    "acc3_b_ship": "Lieferzeit in Deutschland ca. 4–10 Werktage (USA ca. 7–12 Werktage).",
     "glass_h": "Ein Pump Cover, das so viel trägt wie du.",
     "glass_p": "Schwere 280 g/m² gekämmte Baumwolle trifft auf einen kastigen Oversized-Schnitt, der im Warm-up genauso überzeugt wie beim Kaffee nach dem Training.",
     "glass_p1": "280 g/m² Heavyweight",
@@ -568,7 +572,9 @@
       "fit": "Größe & Passform",
       "material": "Material & Pflege",
       "shipping": "Versand & Rücksendung",
+      "shipping_only": "Versand",
       "shipping_fallback": "Versand nach Deutschland ab 3,99 €, gratis ab 60 €. 14 Tage Widerruf.",
+      "shipping_fallback_plain": "Versand nach Deutschland ab 3,99 €, gratis ab 60 €.",
       "cross_sell": "Kombiniere dazu",
       "close_size_guide": "Größentabelle schließen",
       "size_guide_text": "Miss ein gut sitzendes Shirt flach. Weite und Länge stehen in der Tabelle, sobald sie für dieses Produkt hinterlegt ist.",
@@ -590,7 +596,13 @@
       "quick_add": "{{ title }} schnell hinzufügen"
     },
     "announce": {
-      "default": "Gratisversand ab 60 € (DE)"
+      "default": "Gratisversand ab 60 € (DE)",
+      "countdown_label": "NEUE KOLLEKTION IN",
+      "countdown_live": "NEUE KOLLEKTION IST LIVE. JETZT SHOPPEN",
+      "unit_d": "T",
+      "unit_h": "STD",
+      "unit_m": "MIN",
+      "unit_s": "S"
     },
     "home": {
       "categories": "Nach Kategorie shoppen",

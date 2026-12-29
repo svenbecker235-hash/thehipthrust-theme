@@ -102,6 +102,8 @@
       "delivery_de": "Estimated delivery: 4–10 working days.",
       "details": "Details",
       "shipping_returns": "Shipping & returns",
+      "shipping_only": "Shipping",
+      "shipinfo_title_plain": "Shipping and production",
       "fit": "Fit",
       "benefits": "Your benefits",
       "material": "Fabric",
@@ -414,6 +416,8 @@
     "acc2_b": "Large back print with a leopard-print heart (“THE HIP THRUST CLUB · Soft Girl. Heavy Weights. · ATHLETIC DEPT. | Heavy Lifting”) and a subtle “thehipthrustclub” logo on the front chest. Machine wash cold inside out, do not tumble dry, and do not iron directly on the print.",
     "acc3_t": "Shipping & 14-day returns",
     "acc3_b": "Delivery to the US usually takes 7–12 business days (Germany: 4–10 business days). You have a 14-day right of withdrawal from the day you receive your order.",
+    "acc3_t_ship": "Shipping",
+    "acc3_b_ship": "Delivery to the US usually takes 7–12 business days (Germany: 4–10 business days).",
     "glass_h": "A pump cover that carries as much as you do.",
     "glass_p": "Heavyweight 280 gsm combed cotton meets a boxy oversized cut that works just as well for your warm-up as for coffee after training.",
     "glass_p1": "280 gsm heavyweight",
@@ -568,7 +572,9 @@
       "fit": "Size & fit",
       "material": "Material & care",
       "shipping": "Shipping & returns",
+      "shipping_only": "Shipping",
       "shipping_fallback": "Shipping to Germany from €3.99, free from €60. 14-day returns.",
+      "shipping_fallback_plain": "Shipping to Germany from €3.99, free from €60.",
       "cross_sell": "Pair it with",
       "close_size_guide": "Close size guide",
       "size_guide_text": "Measure a shirt that fits you well, laid flat. Width and length appear in the chart once they are saved for this product.",
@@ -590,7 +596,13 @@
       "quick_add": "Quick add {{ title }}"
     },
     "announce": {
-      "default": "Free shipping from €60 (DE)"
+      "default": "Free shipping from €60 (DE)",
+      "countdown_label": "NEW COLLECTION DROPS IN",
+      "countdown_live": "NEW COLLECTION IS LIVE. SHOP NOW",
+      "unit_d": "D",
+      "unit_h": "H",
+      "unit_m": "M",
+      "unit_s": "S"
     },
     "home": {
       "categories": "Shop by category",

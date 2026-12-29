@@ -21,6 +21,9 @@
     assign g8 = section.settings.gallery_8_de
   endif
 -%}
+{%- capture htc_eu_flag -%}{% render 'htc-is-eu' %}{%- endcapture -%}
+{%- assign htc_is_eu = false -%}
+{%- if htc_eu_flag == 'true' -%}{%- assign htc_is_eu = true -%}{%- endif -%}
 
 <div class="wh-pdp" data-wh-pdp data-unit-cents="{{ unit_price_cents }}" data-currency="{{ cart.currency.iso_code }}">
 
@@ -117,7 +120,9 @@
 
           <div class="wh-trust-strip">
             <div><strong>{{ 'wh_pdp.trust1_t_s' | t }}</strong>{{ 'wh_pdp.trust1_t' | t }}</div>
+            {%- if htc_is_eu -%}
             <div><strong>{{ 'wh_pdp.trust2_t_s' | t }}</strong>{{ 'wh_pdp.trust2_t' | t }}</div>
+            {%- endif -%}
             <div><strong>{{ 'wh_pdp.trust3_t_s' | t }}</strong>{{ 'wh_pdp.trust3_t' | t }}</div>
           </div>
 
@@ -136,9 +141,9 @@
               </div>
             </details>
             <details>
-              <summary>{{ 'wh_pdp.acc3_t' | t }}</summary>
+              <summary>{% if htc_is_eu %}{{ 'wh_pdp.acc3_t' | t }}{% else %}{{ 'wh_pdp.acc3_t_ship' | t }}{% endif %}</summary>
               <div class="wh-acc-body">
-                {{ 'wh_pdp.acc3_b' | t }}
+                {% if htc_is_eu %}{{ 'wh_pdp.acc3_b' | t }}{% else %}{{ 'wh_pdp.acc3_b_ship' | t }}{% endif %}
               </div>
             </details>
           </div>
@@ -355,10 +360,12 @@
             <div class="wh-stat-val">S – 2XL</div>
             <div class="wh-stat-lbl">{{ 'wh_pdp.stat3_l' | t }}</div>
           </div>
+          {%- if htc_is_eu -%}
           <div class="wh-stat-item">
             <div class="wh-stat-val">{{ 'wh_pdp.stat4_v' | t }}</div>
             <div class="wh-stat-lbl">{{ 'wh_pdp.stat4_l' | t }}</div>
           </div>
+          {%- endif -%}
         </div>
       </div>
     </div>
@@ -459,10 +466,12 @@
           <summary>{{ 'wh_pdp.faq5_q' | t }}</summary>
           <p>{{ 'wh_pdp.faq5_a' | t }}</p>
         </details>
+        {%- if htc_is_eu -%}
         <details>
           <summary>{{ 'wh_pdp.faq6_q' | t }}</summary>
           <p>{{ 'wh_pdp.faq6_a' | t }}</p>
         </details>
+        {%- endif -%}
       </div>
     </div>
   </section>

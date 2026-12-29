@@ -612,4 +612,65 @@
   }
 
   bindDrawer();
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+  function bindCountdown(bar) {
+    if (!bar || bar.getAttribute('data-countdown-bound') === 'true') return;
+    bar.setAttribute('data-countdown-bound', 'true');
+    var end = Date.parse(bar.getAttribute('data-countdown-end') || '');
+    if (!end) return;
+    var live = bar.getAttribute('data-countdown-live') || '';
+    var timer = null;
+    function showLive() {
+      bar.innerHTML = '';
+      var span = document.createElement('span');
+      span.setAttribute('data-countdown-live-text', '');
+      span.textContent = live;
+      bar.appendChild(span);
+    }
+    function setNum(sel, value) {
+      var el = bar.querySelector(sel);
+      if (el) el.textContent = value;
+    }
+    function tick() {
+      var remain = Math.max(0, Math.floor((end - Date.now()) / 1000));
+      if (remain <= 0) {
+        showLive();
+        stop();
+        return;
+      }
+      var days = Math.floor(remain / 86400);
+      var hours = Math.floor((remain % 86400) / 3600);
+      var mins = Math.floor((remain % 3600) / 60);
+      var secs = remain % 60;
+      setNum('[data-cd-d]', pad2(days));
+      setNum('[data-cd-h]', pad2(hours));
+      setNum('[data-cd-m]', pad2(mins));
+      setNum('[data-cd-s]', pad2(secs));
+    }
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+    function start() {
+      stop();
+      tick();
+      if (Date.now() < end) timer = setInterval(tick, 1000);
+    }
+    function onVis() {
+      if (document.hidden) stop();
+      else start();
+    }
+    document.addEventListener('visibilitychange', onVis);
+    start();
+  }
+  document.querySelectorAll('[data-countdown]').forEach(bindCountdown);
+  document.addEventListener('shopify:section:load', function (event) {
+    var bar = event.target && event.target.querySelector('[data-countdown]');
+    if (bar) bindCountdown(bar);
+  });
 })();

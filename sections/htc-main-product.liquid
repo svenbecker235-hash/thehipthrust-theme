@@ -153,22 +153,29 @@
       </button>
     {%- endform -%}
 
+    {%- capture htc_eu_flag -%}{% render 'htc-is-eu' %}{%- endcapture -%}
+    {%- assign htc_is_eu = false -%}
+    {%- if htc_eu_flag == 'true' -%}{%- assign htc_is_eu = true -%}{%- endif -%}
     <ul class="htc-trust" role="list">
       {%- assign trust_count = 0 -%}
       {%- for block in section.blocks -%}
         {%- if block.type == 'trust' and trust_count < 3 -%}
           {%- assign trust_count = trust_count | plus: 1 -%}
-          <li {{ block.shopify_attributes }}>
-            {%- if trust_count == 1 -%}
-              {{ 'modern.product.trust_ship' | t }}
-            {%- elsif trust_count == 2 -%}
-              {{ 'modern.product.trust_return' | t }}
-            {%- elsif trust_count == 3 -%}
-              {{ 'modern.product.trust_pay' | t }}
-            {%- else -%}
-              {{ block.settings.text | escape }}
-            {%- endif -%}
-          </li>
+          {%- assign eu_gate = false -%}
+          {%- if block.settings.eu_only or trust_count == 2 -%}{%- assign eu_gate = true -%}{%- endif -%}
+          {%- unless eu_gate and htc_is_eu == false -%}
+            <li {{ block.shopify_attributes }}>
+              {%- if trust_count == 1 -%}
+                {{ 'modern.product.trust_ship' | t }}
+              {%- elsif trust_count == 2 -%}
+                {{ 'modern.product.trust_return' | t }}
+              {%- elsif trust_count == 3 -%}
+                {{ 'modern.product.trust_pay' | t }}
+              {%- else -%}
+                {{ block.settings.text | escape }}
+              {%- endif -%}
+            </li>
+          {%- endunless -%}
         {%- endif -%}
       {%- endfor -%}
     </ul>
@@ -194,9 +201,9 @@
         </div>
       </details>
       <details>
-        <summary>{{ 'modern.product.shipping' | t }}</summary>
+        <summary>{% if htc_is_eu %}{{ 'modern.product.shipping' | t }}{% else %}{{ 'modern.product.shipping_only' | t }}{% endif %}</summary>
         <div class="rte">
-          <p>{{ 'modern.product.shipping_fallback' | t }}</p>
+          <p>{% if htc_is_eu %}{{ 'modern.product.shipping_fallback' | t }}{% else %}{{ 'modern.product.shipping_fallback_plain' | t }}{% endif %}</p>
         </div>
       </details>
     </div>
@@ -264,7 +271,8 @@
       "name": "Trust",
       "limit": 3,
       "settings": [
-        {"type": "text", "id": "text", "label": "Text", "default": "Gratisversand ab 60 € in DE"}
+        {"type": "text", "id": "text", "label": "Text", "default": "Gratisversand ab 60 € in DE"},
+        {"type": "checkbox", "id": "eu_only", "label": "Nur für EU-Länder zeigen", "default": false}
       ]
     }
   ]

@@ -121,7 +121,7 @@
       "blocks": {
         "a": { "type": "item", "settings": { "title": "Gratisversand ab 60 €", "text": "innerhalb Deutschlands" } },
         "b": { "type": "item", "settings": { "title": "4–10 Werktage", "text": "Lieferzeit in Deutschland" } },
-        "c": { "type": "item", "settings": { "title": "14 Tage Widerruf", "text": "Du trägst die Rücksendekosten." } },
+        "c": { "type": "item", "settings": { "title": "14 Tage Widerruf", "text": "Du trägst die Rücksendekosten.", "eu_only": true } },
         "d": { "type": "item", "settings": { "title": "Sicher bezahlen", "text": "Verschlüsselter Checkout" } }
       },
       "block_order": ["a", "b", "c", "d"],
