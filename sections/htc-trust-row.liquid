@@ -3,14 +3,21 @@
 {%- assign htc_country = localization.country.iso_code | upcase -%}
 {%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
 {%- assign htc_is_de = false -%}
+{%- assign htc_is_us = false -%}
 {%- if htc_country == 'DE' -%}{%- assign htc_is_de = true -%}{%- endif -%}
+{%- if htc_country == 'US' -%}{%- assign htc_is_us = true -%}{%- endif -%}
+{%- assign htc_free_ship = false -%}
+{%- if htc_is_de or htc_is_us -%}{%- assign htc_free_ship = true -%}{%- endif -%}
 {%- assign usp_visible = 0 -%}
 {%- for block in section.blocks -%}
   {%- assign hide_item = false -%}
   {%- if block.settings.eu_only or forloop.index == 3 -%}
     {%- unless htc_is_eu -%}{%- assign hide_item = true -%}{%- endunless -%}
   {%- endif -%}
-  {%- if forloop.index == 1 or forloop.index == 2 -%}
+  {%- if forloop.index == 1 -%}
+    {%- unless htc_free_ship -%}{%- assign hide_item = true -%}{%- endunless -%}
+  {%- endif -%}
+  {%- if forloop.index == 2 -%}
     {%- unless htc_is_de -%}{%- assign hide_item = true -%}{%- endunless -%}
   {%- endif -%}
   {%- unless hide_item -%}
@@ -26,15 +33,23 @@
         {%- if block.settings.eu_only or forloop.index == 3 -%}
           {%- unless htc_is_eu -%}{%- assign hide_item = true -%}{%- endunless -%}
         {%- endif -%}
-        {%- if forloop.index == 1 or forloop.index == 2 -%}
+        {%- if forloop.index == 1 -%}
+          {%- unless htc_free_ship -%}{%- assign hide_item = true -%}{%- endunless -%}
+        {%- endif -%}
+        {%- if forloop.index == 2 -%}
           {%- unless htc_is_de -%}{%- assign hide_item = true -%}{%- endunless -%}
         {%- endif -%}
         {%- unless hide_item -%}
           <li {{ block.shopify_attributes }}>
             {%- case forloop.index -%}
               {%- when 1 -%}
-                <b>{{ 'modern.home.trust_1_title' | t }}</b>
-                {{ 'modern.home.trust_1_text' | t }}
+                {%- if htc_is_us -%}
+                  <b>{{ 'modern.home.trust_1_title_us' | t }}</b>
+                  {{ 'modern.home.trust_1_text_us' | t }}
+                {%- else -%}
+                  <b>{{ 'modern.home.trust_1_title' | t }}</b>
+                  {{ 'modern.home.trust_1_text' | t }}
+                {%- endif -%}
               {%- when 2 -%}
                 <b>{{ 'modern.home.trust_2_title' | t }}</b>
                 {{ 'modern.home.trust_2_text' | t }}

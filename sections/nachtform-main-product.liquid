@@ -120,12 +120,12 @@
     assign ship_de = true
   endif
   assign ship_cost = section.settings.shipping_cost_de
-  assign ship_threshold = section.settings.free_shipping_threshold | times: 100 | round | money
+  assign ship_threshold = settings.free_shipping_threshold_de | default: section.settings.free_shipping_threshold | default: 60 | times: 100 | round | money
   assign ship_us = false
   if localization.country.iso_code == 'US'
     assign ship_us = true
     assign ship_cost = section.settings.shipping_cost_us
-    assign ship_threshold = section.settings.free_shipping_threshold_us | times: 100 | round | money_without_trailing_zeros
+    assign ship_threshold = settings.free_shipping_threshold_us | default: section.settings.free_shipping_threshold_us | default: 100 | times: 100 | round | money_without_trailing_zeros
   endif
 -%}
 {%- assign htc_eu_codes = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE' | split: ',' -%}
@@ -393,7 +393,7 @@
         </div>
         {% endunless %}
         {% if use_swatch_picker and section.settings.trio_enabled %}{% render 'htc-trio', product: product, current_variant: current_variant %}{% endif %}
-        {% if shop.shipping_policy.body != blank %}<p class="club-delivery"><a href="{{ shop.shipping_policy.url }}">{{ 'commerce.product.shipping_costs' | t }}</a>{% if ship_de %} · {{ ship_cost }} · {% if loc == 'de' %}gratis ab{% else %}free from{% endif %} {{ ship_threshold }} (DE){% elsif ship_us %} · {{ ship_cost }}{% endif %}</p>{% endif %}
+        {% if shop.shipping_policy.body != blank %}<p class="club-delivery"><a href="{{ shop.shipping_policy.url }}">{{ 'commerce.product.shipping_costs' | t }}</a>{% if ship_de %} · {{ ship_cost }} · {% if loc == 'de' %}gratis ab{% else %}free from{% endif %} {{ ship_threshold }} (DE){% elsif ship_us %} · {{ ship_cost }} · free over {{ ship_threshold }} (US){% endif %}</p>{% endif %}
         {%- if product.available -%}
           <input type="hidden" name="quantity" value="{{ current_variant.quantity_rule.min | default: 1 }}" data-nf-quantity>
         {%- endif -%}
@@ -420,7 +420,7 @@
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 8h18v12H3zM3 8l2-4h14l2 4M12 8v12"/></svg>
-            <span>{% if ship_de %}{{ 'commerce.product.shipping_de' | t: cost: ship_cost, threshold: ship_threshold }}{% else %}{{ 'commerce.product.shipping_abroad' | t }}{% endif %}</span>
+            <span>{% if ship_de %}{{ 'commerce.product.shipping_de' | t: cost: ship_cost, threshold: ship_threshold }}{% elsif ship_us %}{{ 'commerce.product.shipping_us' | t: cost: ship_cost, threshold: ship_threshold }}{% else %}{{ 'commerce.product.shipping_abroad' | t }}{% endif %}</span>
           </li>
           {%- if htc_is_eu -%}
           <li>

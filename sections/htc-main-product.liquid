@@ -158,7 +158,9 @@
     {%- assign htc_country = localization.country.iso_code | upcase -%}
     {%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
     {%- assign htc_is_de = false -%}
+    {%- assign htc_is_us = false -%}
     {%- if htc_country == 'DE' -%}{%- assign htc_is_de = true -%}{%- endif -%}
+    {%- if htc_country == 'US' -%}{%- assign htc_is_us = true -%}{%- endif -%}
     <ul class="htc-trust" role="list">
       {%- assign trust_count = 0 -%}
       {%- for block in section.blocks -%}
@@ -166,7 +168,7 @@
           {%- assign trust_count = trust_count | plus: 1 -%}
           {%- assign hide_trust = false -%}
           {%- if trust_count == 1 -%}
-            {%- unless htc_is_de -%}{%- assign hide_trust = true -%}{%- endunless -%}
+            {%- unless htc_is_de or htc_is_us -%}{%- assign hide_trust = true -%}{%- endunless -%}
           {%- endif -%}
           {%- if block.settings.eu_only or trust_count == 2 -%}
             {%- unless htc_is_eu -%}{%- assign hide_trust = true -%}{%- endunless -%}
@@ -174,7 +176,7 @@
           {%- unless hide_trust -%}
             <li {{ block.shopify_attributes }}>
               {%- if trust_count == 1 -%}
-                {{ 'modern.product.trust_ship' | t }}
+                {% if htc_is_us %}{{ 'modern.product.trust_ship_us' | t }}{% else %}{{ 'modern.product.trust_ship' | t }}{% endif %}
               {%- elsif trust_count == 2 -%}
                 {{ 'modern.product.trust_return' | t }}
               {%- elsif trust_count == 3 -%}
@@ -208,11 +210,11 @@
           {%- if section.settings.material_text != blank -%}<p>{{ 'modern.product.material_fallback' | t }}</p>{%- endif -%}
         </div>
       </details>
-      {%- if htc_is_de -%}
+      {%- if htc_is_de or htc_is_us -%}
       <details>
         <summary>{% if htc_is_eu %}{{ 'modern.product.shipping' | t }}{% else %}{{ 'modern.product.shipping_only' | t }}{% endif %}</summary>
         <div class="rte">
-          <p>{% if htc_is_eu %}{{ 'modern.product.shipping_fallback' | t }}{% else %}{{ 'modern.product.shipping_fallback_plain' | t }}{% endif %}</p>
+          <p>{% if htc_is_us %}{{ 'modern.product.shipping_fallback_us' | t }}{% elsif htc_is_eu %}{{ 'modern.product.shipping_fallback' | t }}{% else %}{{ 'modern.product.shipping_fallback_plain' | t }}{% endif %}</p>
         </div>
       </details>
       {%- endif -%}

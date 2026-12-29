@@ -12,11 +12,16 @@
 
   function money(cents) {
     var format = drawer && drawer.getAttribute('data-money-format');
+    var currency = drawer && drawer.getAttribute('data-ship-currency');
     var value = Number(cents) || 0;
     if (window.Shopify && Shopify.formatMoney && format) return Shopify.formatMoney(value, format);
     if (window.Shopify && Shopify.formatMoney) return Shopify.formatMoney(value);
     var amount = (value / 100).toFixed(2);
-    if (!format) return amount.replace('.', ',') + ' €';
+    if (!format) {
+      if (currency === 'USD') return '$' + amount;
+      if (currency === 'EUR' || !currency) return amount.replace('.', ',') + ' €';
+      return amount + ' ' + currency;
+    }
     return format
       .replace(/\{\{\s*amount_with_comma_separator\s*\}\}/, amount.replace('.', ','))
       .replace(/\{\{\s*amount_no_decimals\s*\}\}/, String(Math.round(value / 100)))
