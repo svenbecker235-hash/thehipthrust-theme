@@ -1,13 +1,20 @@
 {%- liquid
   assign brand_name = settings.brand_name | default: shop.name
-  assign announce = 'modern.announce.default' | t
-  if localization.country.iso_code == 'US' and section.settings.announcement_us != blank
+  assign htc_is_de = false
+  if localization.country.iso_code == 'DE'
+    assign htc_is_de = true
+  endif
+  assign announce = ''
+  if htc_is_de
+    assign announce = 'modern.announce.default' | t
+  elsif localization.country.iso_code == 'US' and section.settings.announcement_us != blank
     assign announce = section.settings.announcement_us
   endif
   assign countdown_on = true
   if section.settings.countdown_enabled == false
     assign countdown_on = false
   endif
+  assign countdown_live_days = section.settings.countdown_live_days | default: 7 | plus: 0
   assign countdown_end = section.settings.countdown_end | default: '2027-01-11T14:00:00+01:00'
   assign countdown_label = section.settings.countdown_label
   if countdown_label == blank
@@ -57,6 +64,18 @@
   elsif cd_remain < 0
     assign cd_remain = 0
   endif
+  assign cd_live_seconds = countdown_live_days | times: 86400
+  assign cd_live_until = cd_end_ts | plus: cd_live_seconds
+  assign countdown_show = false
+  assign countdown_live_now = false
+  if countdown_on
+    if cd_remain > 0
+      assign countdown_show = true
+    elsif countdown_live_days > 0 and cd_end_ts > 0 and cd_now_ts < cd_live_until
+      assign countdown_show = true
+      assign countdown_live_now = true
+    endif
+  endif
   assign cd_d = cd_remain | divided_by: 86400
   assign cd_h = cd_remain | modulo: 86400 | divided_by: 3600
   assign cd_m = cd_remain | modulo: 3600 | divided_by: 60
@@ -82,20 +101,22 @@
   assign cd_unit_m = 'modern.announce.unit_m' | t
   assign cd_unit_s = 'modern.announce.unit_s' | t
 -%}
-{%- if countdown_on -%}
+{%- if countdown_show -%}
   <a
     class="htc-announce htc-announce--countdown"
     href="{{ countdown_link }}"
     data-countdown
     data-countdown-end="{{ countdown_end | escape }}"
     data-countdown-live="{{ countdown_live | escape }}"
+    data-countdown-live-days="{{ countdown_live_days }}"
+    data-countdown-announce="{{ announce | escape }}"
     data-countdown-clock="{% if countdown_clock %}true{% else %}false{% endif %}"
     data-unit-d="{{ cd_unit_d | escape }}"
     data-unit-h="{{ cd_unit_h | escape }}"
     data-unit-m="{{ cd_unit_m | escape }}"
     data-unit-s="{{ cd_unit_s | escape }}"
   >
-    {%- if cd_remain == 0 -%}
+    {%- if countdown_live_now -%}
       <span data-countdown-live-text>{{ countdown_live | escape }}</span>
     {%- else -%}
       <span class="htc-announce__label">{{ countdown_label | escape }}</span>
@@ -180,6 +201,7 @@
     {"type": "text", "id": "countdown_label", "label": "Countdown Text"},
     {"type": "url", "id": "countdown_link", "label": "Countdown Link"},
     {"type": "text", "id": "countdown_live_text", "label": "Text nach dem Drop"},
+    {"type": "range", "id": "countdown_live_days", "label": "Live-Text Tage nach dem Drop", "min": 0, "max": 30, "step": 1, "default": 7},
     {"type": "link_list", "id": "menu", "label": "Hauptmenü (optional)"}
   ]
 }

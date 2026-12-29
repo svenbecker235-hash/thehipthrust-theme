@@ -2,21 +2,33 @@
 {%- assign htc_is_eu = false -%}
 {%- assign htc_country = localization.country.iso_code | upcase -%}
 {%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
+{%- assign htc_is_de = false -%}
+{%- if htc_country == 'DE' -%}{%- assign htc_is_de = true -%}{%- endif -%}
 {%- assign usp_visible = 0 -%}
 {%- for block in section.blocks -%}
-  {%- assign eu_gate = false -%}
-  {%- if block.settings.eu_only or forloop.index == 3 -%}{%- assign eu_gate = true -%}{%- endif -%}
-  {%- unless eu_gate and htc_is_eu == false -%}
+  {%- assign hide_item = false -%}
+  {%- if block.settings.eu_only or forloop.index == 3 -%}
+    {%- unless htc_is_eu -%}{%- assign hide_item = true -%}{%- endunless -%}
+  {%- endif -%}
+  {%- if forloop.index == 1 or forloop.index == 2 -%}
+    {%- unless htc_is_de -%}{%- assign hide_item = true -%}{%- endunless -%}
+  {%- endif -%}
+  {%- unless hide_item -%}
     {%- assign usp_visible = usp_visible | plus: 1 -%}
   {%- endunless -%}
 {%- endfor -%}
 <section class="htc-section" aria-label="{{ 'modern.home.trust_label' | t | escape }}">
   <div class="htc-wrap">
-    <ul class="htc-usp{% if usp_visible == 3 %} htc-usp--3{% endif %}" role="list">
+    <ul class="htc-usp{% if usp_visible == 1 %} htc-usp--1{% elsif usp_visible == 2 %} htc-usp--2{% elsif usp_visible == 3 %} htc-usp--3{% endif %}" role="list">
       {%- for block in section.blocks -%}
-        {%- assign eu_gate = false -%}
-        {%- if block.settings.eu_only or forloop.index == 3 -%}{%- assign eu_gate = true -%}{%- endif -%}
-        {%- unless eu_gate and htc_is_eu == false -%}
+        {%- assign hide_item = false -%}
+        {%- if block.settings.eu_only or forloop.index == 3 -%}
+          {%- unless htc_is_eu -%}{%- assign hide_item = true -%}{%- endunless -%}
+        {%- endif -%}
+        {%- if forloop.index == 1 or forloop.index == 2 -%}
+          {%- unless htc_is_de -%}{%- assign hide_item = true -%}{%- endunless -%}
+        {%- endif -%}
+        {%- unless hide_item -%}
           <li {{ block.shopify_attributes }}>
             {%- case forloop.index -%}
               {%- when 1 -%}

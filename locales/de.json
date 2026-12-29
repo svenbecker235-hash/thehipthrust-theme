@@ -64,6 +64,8 @@
       "title": "Warenkorb",
       "free_ship_remaining": "Noch {{ amount }} bis Gratisversand in Deutschland",
       "free_ship_reached": "Gratisversand in Deutschland freigeschaltet",
+      "free_ship_remaining_plain": "Noch {{ amount }} bis Gratisversand",
+      "free_ship_reached_plain": "Gratisversand freigeschaltet",
       "update": "Warenkorb aktualisieren",
       "free_ship_remaining_us": "Noch {{ amount }} bis Gratisversand in die USA",
       "free_ship_reached_us": "Gratisversand in die USA freigeschaltet",

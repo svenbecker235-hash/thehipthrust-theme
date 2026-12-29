@@ -64,6 +64,8 @@
       "title": "Carrello",
       "free_ship_remaining": "Mancano ancora {{ amount }} per la spedizione gratuita (Germania).",
       "free_ship_reached": "Ricevi la spedizione gratuita in Germania.",
+      "free_ship_remaining_plain": "{{ amount }} to go for free shipping",
+      "free_ship_reached_plain": "Free shipping unlocked",
       "update": "Aggiorna carrello",
       "free_ship_remaining_us": "{{ amount }} per la spedizione gratuita negli Stati Uniti",
       "free_ship_reached_us": "Spedizione gratuita negli Stati Uniti sbloccata",

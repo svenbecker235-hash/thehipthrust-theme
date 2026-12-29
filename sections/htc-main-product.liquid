@@ -157,14 +157,21 @@
     {%- assign htc_is_eu = false -%}
     {%- assign htc_country = localization.country.iso_code | upcase -%}
     {%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
+    {%- assign htc_is_de = false -%}
+    {%- if htc_country == 'DE' -%}{%- assign htc_is_de = true -%}{%- endif -%}
     <ul class="htc-trust" role="list">
       {%- assign trust_count = 0 -%}
       {%- for block in section.blocks -%}
         {%- if block.type == 'trust' and trust_count < 3 -%}
           {%- assign trust_count = trust_count | plus: 1 -%}
-          {%- assign eu_gate = false -%}
-          {%- if block.settings.eu_only or trust_count == 2 -%}{%- assign eu_gate = true -%}{%- endif -%}
-          {%- unless eu_gate and htc_is_eu == false -%}
+          {%- assign hide_trust = false -%}
+          {%- if trust_count == 1 -%}
+            {%- unless htc_is_de -%}{%- assign hide_trust = true -%}{%- endunless -%}
+          {%- endif -%}
+          {%- if block.settings.eu_only or trust_count == 2 -%}
+            {%- unless htc_is_eu -%}{%- assign hide_trust = true -%}{%- endunless -%}
+          {%- endif -%}
+          {%- unless hide_trust -%}
             <li {{ block.shopify_attributes }}>
               {%- if trust_count == 1 -%}
                 {{ 'modern.product.trust_ship' | t }}
@@ -201,12 +208,14 @@
           {%- if section.settings.material_text != blank -%}<p>{{ 'modern.product.material_fallback' | t }}</p>{%- endif -%}
         </div>
       </details>
+      {%- if htc_is_de -%}
       <details>
         <summary>{% if htc_is_eu %}{{ 'modern.product.shipping' | t }}{% else %}{{ 'modern.product.shipping_only' | t }}{% endif %}</summary>
         <div class="rte">
           <p>{% if htc_is_eu %}{{ 'modern.product.shipping_fallback' | t }}{% else %}{{ 'modern.product.shipping_fallback_plain' | t }}{% endif %}</p>
         </div>
       </details>
+      {%- endif -%}
     </div>
     {%- assign seo_desc = product.description | strip_html | truncate: 300 -%}
     {% render 'htc-product-jsonld', product: product, description: seo_desc %}

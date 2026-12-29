@@ -64,6 +64,8 @@
       "title": "Panier",
       "free_ship_remaining": "Plus que {{ amount }} avant la livraison gratuite (Allemagne).",
       "free_ship_reached": "Vous bénéficiez de la livraison gratuite en Allemagne.",
+      "free_ship_remaining_plain": "{{ amount }} to go for free shipping",
+      "free_ship_reached_plain": "Free shipping unlocked",
       "update": "Mettre à jour le panier",
       "free_ship_remaining_us": "{{ amount }} à atteindre pour bénéficier de la livraison gratuite aux États-Unis",
       "free_ship_reached_us": "Livraison gratuite aux États-Unis débloquée",

@@ -110,6 +110,8 @@
       "title": "Winkelwagen",
       "free_ship_remaining": "Nog {{ amount }} tot gratis verzending (Duitsland).",
       "free_ship_reached": "Je krijgt gratis verzending naar Duitsland.",
+      "free_ship_remaining_plain": "{{ amount }} to go for free shipping",
+      "free_ship_reached_plain": "Free shipping unlocked",
       "update": "Winkelwagen bijwerken",
       "free_ship_remaining_us": "{{ amount }} nog voor gratis verzending binnen de VS",
       "free_ship_reached_us": "Gratis verzending binnen de VS ontgrendeld",

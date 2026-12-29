@@ -364,6 +364,8 @@ body.htc-modern .htc-lookbook a.htc-btn:focus-visible {
 .htc-usp { display: grid; gap: 16px; list-style: none; margin: 0; padding: 0; }
 @media (min-width: 750px) {
   .htc-usp { grid-template-columns: repeat(4, 1fr); }
+  .htc-usp--1 { grid-template-columns: 1fr; }
+  .htc-usp--2 { grid-template-columns: repeat(2, 1fr); }
   .htc-usp--3 { grid-template-columns: repeat(3, 1fr); }
 }
 .htc-usp li { padding: 16px 0; border-top: 1px solid #111111; }
@@ -466,6 +468,7 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
   min-height: 44px; display: inline-flex; align-items: center; color: #1F3A5F; background: none; border: 0; padding: 0 4px; cursor: pointer; text-decoration: underline;
 }
 .htc-model { margin: 8px 0 0; font-size: 14px; }
+.htc-buy form [data-atc] { margin-top: 16px; }
 .htc-swatches, .htc-sizes { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; }
 .htc-swatches { flex-wrap: wrap; }
 .htc-swatches label, .htc-sizes label { position: relative; flex: 0 0 auto; }

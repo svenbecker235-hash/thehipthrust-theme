@@ -622,33 +622,54 @@
     var end = Date.parse(bar.getAttribute('data-countdown-end') || '');
     if (!end) return;
     var live = bar.getAttribute('data-countdown-live') || '';
+    var liveDays = Number(bar.getAttribute('data-countdown-live-days') || '7');
+    var announceText = bar.getAttribute('data-countdown-announce') || '';
+    var liveUntil = end + Math.max(0, liveDays) * 86400000;
     var timer = null;
     function showLive() {
+      if (bar.querySelector('[data-countdown-live-text]')) return;
       bar.innerHTML = '';
       var span = document.createElement('span');
       span.setAttribute('data-countdown-live-text', '');
       span.textContent = live;
       bar.appendChild(span);
     }
+    function showAnnounce() {
+      if (!announceText) {
+        bar.hidden = true;
+        return;
+      }
+      var wrap = document.createElement('div');
+      wrap.className = 'htc-announce';
+      var p = document.createElement('p');
+      p.textContent = announceText;
+      wrap.appendChild(p);
+      bar.replaceWith(wrap);
+    }
     function setNum(sel, value) {
       var el = bar.querySelector(sel);
       if (el) el.textContent = value;
     }
     function tick() {
-      var remain = Math.max(0, Math.floor((end - Date.now()) / 1000));
-      if (remain <= 0) {
-        showLive();
-        stop();
+      var now = Date.now();
+      var remain = Math.max(0, Math.floor((end - now) / 1000));
+      if (remain > 0) {
+        var days = Math.floor(remain / 86400);
+        var hours = Math.floor((remain % 86400) / 3600);
+        var mins = Math.floor((remain % 3600) / 60);
+        var secs = remain % 60;
+        setNum('[data-cd-d]', pad2(days));
+        setNum('[data-cd-h]', pad2(hours));
+        setNum('[data-cd-m]', pad2(mins));
+        setNum('[data-cd-s]', pad2(secs));
         return;
       }
-      var days = Math.floor(remain / 86400);
-      var hours = Math.floor((remain % 86400) / 3600);
-      var mins = Math.floor((remain % 3600) / 60);
-      var secs = remain % 60;
-      setNum('[data-cd-d]', pad2(days));
-      setNum('[data-cd-h]', pad2(hours));
-      setNum('[data-cd-m]', pad2(mins));
-      setNum('[data-cd-s]', pad2(secs));
+      if (liveDays > 0 && now < liveUntil) {
+        showLive();
+        return;
+      }
+      showAnnounce();
+      stop();
     }
     function stop() {
       if (timer) {
@@ -659,7 +680,7 @@
     function start() {
       stop();
       tick();
-      if (Date.now() < end) timer = setInterval(tick, 1000);
+      if (Date.now() < liveUntil || (liveDays <= 0 && Date.now() < end)) timer = setInterval(tick, 1000);
     }
     function onVis() {
       if (document.hidden) stop();

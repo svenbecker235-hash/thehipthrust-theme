@@ -219,6 +219,8 @@
       "title": "Carrito de compras",
       "free_ship_remaining": "Solo {{ amount }} más para el envío gratuito (Alemania).",
       "free_ship_reached": "Recibes envío gratuito a Alemania.",
+      "free_ship_remaining_plain": "{{ amount }} to go for free shipping",
+      "free_ship_reached_plain": "Free shipping unlocked",
       "update": "Actualizar carrito",
       "free_ship_remaining_us": "{{ amount }} para obtener envío gratis en EE. UU.",
       "free_ship_reached_us": "Envío gratis a EE. UU. desbloqueado",

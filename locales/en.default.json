@@ -64,6 +64,8 @@
       "title": "Cart",
       "free_ship_remaining": "{{ amount }} to go for free shipping in Germany",
       "free_ship_reached": "Free shipping in Germany unlocked",
+      "free_ship_remaining_plain": "{{ amount }} to go for free shipping",
+      "free_ship_reached_plain": "Free shipping unlocked",
       "update": "Update cart",
       "free_ship_remaining_us": "{{ amount }} to go for free US shipping",
       "free_ship_reached_us": "Free US shipping unlocked",
