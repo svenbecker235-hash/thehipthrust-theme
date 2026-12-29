@@ -31,8 +31,11 @@
       },
       "block_order": ["trust_ship", "trust_return", "trust_pay", "d1", "d2", "d3", "d4", "d5", "d6"],
       "settings": {
-        "overlay_label": "BALLOON FIT",
-        "model_line": ""
+        "overlay_label": "Oversized Fit",
+        "model_line": "",
+        "fit_size": "S",
+        "fit_size_alt": "XS",
+        "fit_position": 90
       }
     },
     "benefits": {

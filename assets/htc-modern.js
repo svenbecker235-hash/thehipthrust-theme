@@ -589,11 +589,13 @@
     var onlyColor = track.hasAttribute('data-only-color') && slides.some(function (slide) {
       return slide.getAttribute('data-media-color') === key;
     });
+    var sorted = document.createDocumentFragment();
     slides.forEach(function (slide) {
       var slideColor = slide.getAttribute('data-media-color') || '';
       slide.hidden = onlyColor && slideColor !== '' && slideColor !== key;
-      track.appendChild(slide);
+      sorted.appendChild(slide);
     });
+    track.insertBefore(sorted, track.firstChild);
     track.scrollLeft = 0;
     pinDropBadge();
     syncGallery();
