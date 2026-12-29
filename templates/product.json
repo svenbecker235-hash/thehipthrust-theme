@@ -21,7 +21,8 @@
         "trust_return": {
           "type": "trust",
           "settings": {
-            "text": "14-day returns"
+            "text": "14-day returns",
+            "eu_only": true
           }
         },
         "trust_pay": {
@@ -42,7 +43,7 @@
         "model_info": "",
         "fit_text": "<p>Vergleiche die Maße mit einem Shirt, das dir gut passt.</p>",
         "material_text": "<p>Material und Pflegehinweise stehen auf dem Etikett und in den Produktdetails.</p>",
-        "shipping_text": "<p>Versand nach Deutschland ab 3,99 €, gratis ab 60 €. 14 Tage Widerruf.</p>"
+        "shipping_text": "<p>Versand nach Deutschland ab 3,99 €, gratis ab 60 €.</p>"
       }
     },
     "recommendations": {

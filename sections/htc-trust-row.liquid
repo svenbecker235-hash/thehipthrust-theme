@@ -1,30 +1,75 @@
+{%- assign htc_eu_codes = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE' | split: ',' -%}
+{%- assign htc_is_eu = false -%}
+{%- assign htc_country = localization.country.iso_code | upcase -%}
+{%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
+{%- assign htc_is_de = false -%}
+{%- assign htc_is_us = false -%}
+{%- if htc_country == 'DE' -%}{%- assign htc_is_de = true -%}{%- endif -%}
+{%- if htc_country == 'US' -%}{%- assign htc_is_us = true -%}{%- endif -%}
+{%- assign htc_free_ship = false -%}
+{%- if htc_is_de or htc_is_us -%}{%- assign htc_free_ship = true -%}{%- endif -%}
+{%- assign usp_visible = 0 -%}
+{%- for block in section.blocks -%}
+  {%- assign hide_item = false -%}
+  {%- if block.settings.eu_only or forloop.index == 3 -%}
+    {%- unless htc_is_eu -%}{%- assign hide_item = true -%}{%- endunless -%}
+  {%- endif -%}
+  {%- if forloop.index == 1 -%}
+    {%- unless htc_free_ship -%}{%- assign hide_item = true -%}{%- endunless -%}
+  {%- endif -%}
+  {%- if forloop.index == 2 -%}
+    {%- unless htc_is_de -%}{%- assign hide_item = true -%}{%- endunless -%}
+  {%- endif -%}
+  {%- unless hide_item -%}
+    {%- assign usp_visible = usp_visible | plus: 1 -%}
+  {%- endunless -%}
+{%- endfor -%}
+{%- if usp_visible >= 2 -%}
 <section class="htc-section" aria-label="{{ 'modern.home.trust_label' | t | escape }}">
   <div class="htc-wrap">
-    <ul class="htc-usp" role="list">
+    <ul class="htc-usp{% if usp_visible == 1 %} htc-usp--1{% elsif usp_visible == 2 %} htc-usp--2{% elsif usp_visible == 3 %} htc-usp--3{% endif %}" role="list">
       {%- for block in section.blocks -%}
-        <li {{ block.shopify_attributes }}>
-          {%- case forloop.index -%}
-            {%- when 1 -%}
-              <b>{{ 'modern.home.trust_1_title' | t }}</b>
-              {{ 'modern.home.trust_1_text' | t }}
-            {%- when 2 -%}
-              <b>{{ 'modern.home.trust_2_title' | t }}</b>
-              {{ 'modern.home.trust_2_text' | t }}
-            {%- when 3 -%}
-              <b>{{ 'modern.home.trust_3_title' | t }}</b>
-              {{ 'modern.home.trust_3_text' | t }}
-            {%- when 4 -%}
-              <b>{{ 'modern.home.trust_4_title' | t }}</b>
-              {{ 'modern.home.trust_4_text' | t }}
-            {%- else -%}
-              <b>{{ block.settings.title | escape }}</b>
-              {{ block.settings.text | escape }}
-          {%- endcase -%}
-        </li>
+        {%- assign hide_item = false -%}
+        {%- if block.settings.eu_only or forloop.index == 3 -%}
+          {%- unless htc_is_eu -%}{%- assign hide_item = true -%}{%- endunless -%}
+        {%- endif -%}
+        {%- if forloop.index == 1 -%}
+          {%- unless htc_free_ship -%}{%- assign hide_item = true -%}{%- endunless -%}
+        {%- endif -%}
+        {%- if forloop.index == 2 -%}
+          {%- unless htc_is_de -%}{%- assign hide_item = true -%}{%- endunless -%}
+        {%- endif -%}
+        {%- unless hide_item -%}
+          <li {{ block.shopify_attributes }}>
+            {%- case forloop.index -%}
+              {%- when 1 -%}
+                {%- if htc_is_us -%}
+                  <b>{{ 'modern.home.trust_1_title_us' | t }}</b>
+                  {{ 'modern.home.trust_1_text_us' | t }}
+                {%- else -%}
+                  <b>{{ 'modern.home.trust_1_title' | t }}</b>
+                  {{ 'modern.home.trust_1_text' | t }}
+                {%- endif -%}
+              {%- when 2 -%}
+                <b>{{ 'modern.home.trust_2_title' | t }}</b>
+                {{ 'modern.home.trust_2_text' | t }}
+              {%- when 3 -%}
+                <b>{{ 'modern.home.trust_3_title' | t }}</b>
+                {{ 'modern.home.trust_3_text' | t }}
+              {%- when 4 -%}
+                <b>{{ 'modern.home.trust_4_title' | t }}</b>
+                {{ 'modern.home.trust_4_text' | t }}
+              {%- else -%}
+                <b>{{ block.settings.title | escape }}</b>
+                {{ block.settings.text | escape }}
+            {%- endcase -%}
+          </li>
+        {%- endunless -%}
       {%- endfor -%}
     </ul>
   </div>
 </section>
+{%- endif -%}
 {% schema %}
 {
   "name": "USP Reihe",
@@ -37,7 +82,8 @@
       "name": "Vorteil",
       "settings": [
         {"type": "text", "id": "title", "label": "Titel", "default": "Gratisversand ab 60 €"},
-        {"type": "text", "id": "text", "label": "Text", "default": "innerhalb Deutschlands"}
+        {"type": "text", "id": "text", "label": "Text", "default": "innerhalb Deutschlands"},
+        {"type": "checkbox", "id": "eu_only", "label": "Nur für EU-Länder zeigen", "default": false}
       ]
     }
   ],
@@ -46,7 +92,7 @@
     "blocks": [
       {"type": "item", "settings": {"title": "Gratisversand ab 60 €", "text": "innerhalb Deutschlands"}},
       {"type": "item", "settings": {"title": "4–10 Werktage", "text": "Lieferzeit in Deutschland"}},
-      {"type": "item", "settings": {"title": "14 Tage Widerruf", "text": "Du trägst die Rücksendekosten."}},
+      {"type": "item", "settings": {"title": "14 Tage Widerruf", "text": "Du trägst die Rücksendekosten.", "eu_only": true}},
       {"type": "item", "settings": {"title": "Sicher bezahlen", "text": "Verschlüsselter Checkout"}}
     ]
   }]

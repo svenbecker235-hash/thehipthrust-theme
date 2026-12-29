@@ -2,12 +2,29 @@
   2x2-Vorteilskacheln unter dem Warenkorb-Button, aus den „Vorteil“-Blöcken der Section.
   @param {object} blocks - section.blocks
 {%- enddoc -%}
+{%- assign htc_eu_codes = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE' | split: ',' -%}
+{%- assign htc_is_eu = false -%}
+{%- assign htc_country = localization.country.iso_code | upcase -%}
+{%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
 {%- assign has_tiles = false -%}
-{%- for b in blocks -%}{%- if b.type == 'benefit' -%}{%- assign has_tiles = true -%}{%- break -%}{%- endif -%}{%- endfor -%}
+{%- for b in blocks -%}
+  {%- if b.type == 'benefit' -%}
+    {%- assign hide_benefit = false -%}
+    {%- if htc_is_eu == false -%}
+      {%- if b.settings.eu_only or b.settings.icon == 'return' -%}{%- assign hide_benefit = true -%}{%- endif -%}
+    {%- endif -%}
+    {%- unless hide_benefit -%}{%- assign has_tiles = true -%}{%- break -%}{%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
 {%- if has_tiles -%}
   <ul class="pdp-tiles" role="list">
     {%- for b in blocks -%}
       {%- if b.type == 'benefit' -%}
+        {%- assign hide_benefit = false -%}
+        {%- if htc_is_eu == false -%}
+          {%- if b.settings.eu_only or b.settings.icon == 'return' -%}{%- assign hide_benefit = true -%}{%- endif -%}
+        {%- endif -%}
+        {%- unless hide_benefit -%}
         <li class="pdp-tile" {{ b.shopify_attributes }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
             {%- case b.settings.icon -%}
@@ -20,6 +37,7 @@
           </svg>
           <span><b>{{ b.settings.title | escape }}</b>{{ b.settings.text | escape }}</span>
         </li>
+        {%- endunless -%}
       {%- endif -%}
     {%- endfor -%}
   </ul>

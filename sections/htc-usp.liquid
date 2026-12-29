@@ -4,14 +4,33 @@
     assign us = '_us'
   endif
 -%}
+{%- assign htc_eu_codes = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE' | split: ',' -%}
+{%- assign htc_is_eu = false -%}
+{%- assign htc_country = localization.country.iso_code | upcase -%}
+{%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
+{%- assign htc_is_de = false -%}
+{%- if htc_country == 'DE' -%}{%- assign htc_is_de = true -%}{%- endif -%}
+{%- assign htc_is_us = false -%}
+{%- if htc_country == 'US' -%}{%- assign htc_is_us = true -%}{%- endif -%}
+{%- assign usp_visible = 2 -%}
+{%- if htc_is_de or htc_is_us -%}{%- assign usp_visible = usp_visible | plus: 1 -%}{%- endif -%}
+{%- if htc_is_eu -%}{%- assign usp_visible = usp_visible | plus: 1 -%}{%- endif -%}
+{%- if usp_visible >= 2 -%}
 <section class="htc-usp-wrap" aria-label="{{ 'htc.usp.label' | t }}">
-  <ul class="shell htc-usp">
-    <li><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="18" height="14" rx="3" class="f"/><path d="M21 14h6l4 5v5H21z" class="c"/><circle cx="10" cy="26" r="3" class="s"/><circle cx="26" cy="26" r="3" class="s"/></svg><span><b>{{ 'htc.usp.t1' | append: us | t }}</b>{{ 'htc.usp.d1' | append: us | t }}</span></li>
+  <ul class="shell htc-usp{% if usp_visible == 2 %} htc-usp--2{% elsif usp_visible == 3 %} htc-usp--3{% endif %}">
+    {%- if htc_is_de -%}
+    <li><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="18" height="14" rx="3" class="f"/><path d="M21 14h6l4 5v5H21z" class="c"/><circle cx="10" cy="26" r="3" class="s"/><circle cx="26" cy="26" r="3" class="s"/></svg><span><b>{{ 'htc.usp.t1' | t }}</b>{{ 'htc.usp.d1' | t }}</span></li>
+    {%- elsif htc_is_us -%}
+    <li><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="18" height="14" rx="3" class="f"/><path d="M21 14h6l4 5v5H21z" class="c"/><circle cx="10" cy="26" r="3" class="s"/><circle cx="26" cy="26" r="3" class="s"/></svg><span><b>{{ 'htc.usp.t1_us' | t }}</b>{{ 'htc.usp.d1_us' | t }}</span></li>
+    {%- endif -%}
     <li><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 30C7 23 3 18 3 12a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 6-4 11-14 18z" class="f"/></svg><span><b>{{ 'htc.usp.t2' | append: us | t }}</b>{{ 'htc.usp.d2' | append: us | t }}</span></li>
-    <li><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" class="c"/><path d="M11 17l4 4 8-9" class="l"/></svg><span><b>{{ 'htc.usp.t3' | append: us | t }}</b>{{ 'htc.usp.d3' | append: us | t }}</span></li>
+    {%- if htc_is_eu -%}
+    <li><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" class="c"/><path d="M11 17l4 4 8-9" class="l"/></svg><span><b>{{ 'htc.usp.t3' | t }}</b>{{ 'htc.usp.d3' | t }}</span></li>
+    {%- endif -%}
     <li><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="4" y="8" width="26" height="18" rx="4" class="f"/><path d="M4 14h26" class="l"/></svg><span><b>{{ 'htc.usp.t4' | t }}</b>{{ 'htc.usp.d4' | t }}</span></li>
   </ul>
 </section>
+{%- endif -%}
 {% schema %}
 {
   "name": "HTC Vorteile",

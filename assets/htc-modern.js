@@ -12,11 +12,16 @@
 
   function money(cents) {
     var format = drawer && drawer.getAttribute('data-money-format');
+    var currency = drawer && drawer.getAttribute('data-ship-currency');
     var value = Number(cents) || 0;
     if (window.Shopify && Shopify.formatMoney && format) return Shopify.formatMoney(value, format);
     if (window.Shopify && Shopify.formatMoney) return Shopify.formatMoney(value);
     var amount = (value / 100).toFixed(2);
-    if (!format) return amount.replace('.', ',') + ' €';
+    if (!format) {
+      if (currency === 'USD') return '$' + amount;
+      if (currency === 'EUR' || !currency) return amount.replace('.', ',') + ' €';
+      return amount + ' ' + currency;
+    }
     return format
       .replace(/\{\{\s*amount_with_comma_separator\s*\}\}/, amount.replace('.', ','))
       .replace(/\{\{\s*amount_no_decimals\s*\}\}/, String(Math.round(value / 100)))
@@ -91,11 +96,13 @@
   function paintTotals(total, count) {
     var sub = drawer.querySelector('[data-cart-subtotal]');
     if (sub) sub.textContent = money(total);
-    var ship = shipState(total);
-    var msg = drawer.querySelector('[data-ship-msg]');
-    var bar = drawer.querySelector('[data-ship-bar]');
-    if (msg) msg.textContent = ship.msg;
-    if (bar) bar.style.width = ship.progress + '%';
+    if (drawer.getAttribute('data-free-shipping-enabled') === 'true') {
+      var ship = shipState(total);
+      var msg = drawer.querySelector('[data-ship-msg]');
+      var bar = drawer.querySelector('[data-ship-bar]');
+      if (msg) msg.textContent = ship.msg;
+      if (bar) bar.style.width = ship.progress + '%';
+    }
     setCount(count);
   }
 
@@ -139,7 +146,7 @@
     if (emptyEl) emptyEl.hidden = !empty;
     if (filled) filled.hidden = empty;
     if (foot) foot.hidden = empty;
-    if (status) status.hidden = empty;
+    if (status) status.hidden = empty || drawer.getAttribute('data-free-shipping-enabled') !== 'true';
   }
 
   function productIdsInCart() {
@@ -243,7 +250,7 @@
     if (emptyEl) emptyEl.hidden = !empty;
     if (filled) filled.hidden = empty;
     if (foot) foot.hidden = empty;
-    if (status) status.hidden = empty;
+    if (status) status.hidden = empty || drawer.getAttribute('data-free-shipping-enabled') !== 'true';
     syncUpsell();
   }
 
@@ -612,4 +619,86 @@
   }
 
   bindDrawer();
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+  function bindCountdown(bar) {
+    if (!bar || bar.getAttribute('data-countdown-bound') === 'true') return;
+    bar.setAttribute('data-countdown-bound', 'true');
+    var end = Date.parse(bar.getAttribute('data-countdown-end') || '');
+    if (!end) return;
+    var live = bar.getAttribute('data-countdown-live') || '';
+    var liveDays = Number(bar.getAttribute('data-countdown-live-days') || '7');
+    var announceText = bar.getAttribute('data-countdown-announce') || '';
+    var liveUntil = end + Math.max(0, liveDays) * 86400000;
+    var timer = null;
+    function showLive() {
+      if (bar.querySelector('[data-countdown-live-text]')) return;
+      bar.innerHTML = '';
+      var span = document.createElement('span');
+      span.setAttribute('data-countdown-live-text', '');
+      span.textContent = live;
+      bar.appendChild(span);
+    }
+    function showAnnounce() {
+      if (!announceText) {
+        bar.hidden = true;
+        return;
+      }
+      var wrap = document.createElement('div');
+      wrap.className = 'htc-announce';
+      var p = document.createElement('p');
+      p.textContent = announceText;
+      wrap.appendChild(p);
+      bar.replaceWith(wrap);
+    }
+    function setNum(sel, value) {
+      var el = bar.querySelector(sel);
+      if (el) el.textContent = value;
+    }
+    function tick() {
+      var now = Date.now();
+      var remain = Math.max(0, Math.floor((end - now) / 1000));
+      if (remain > 0) {
+        var days = Math.floor(remain / 86400);
+        var hours = Math.floor((remain % 86400) / 3600);
+        var mins = Math.floor((remain % 3600) / 60);
+        var secs = remain % 60;
+        setNum('[data-cd-d]', pad2(days));
+        setNum('[data-cd-h]', pad2(hours));
+        setNum('[data-cd-m]', pad2(mins));
+        setNum('[data-cd-s]', pad2(secs));
+        return;
+      }
+      if (liveDays > 0 && now < liveUntil) {
+        showLive();
+        return;
+      }
+      showAnnounce();
+      stop();
+    }
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+    function start() {
+      stop();
+      tick();
+      if (Date.now() < liveUntil || (liveDays <= 0 && Date.now() < end)) timer = setInterval(tick, 1000);
+    }
+    function onVis() {
+      if (document.hidden) stop();
+      else start();
+    }
+    document.addEventListener('visibilitychange', onVis);
+    start();
+  }
+  document.querySelectorAll('[data-countdown]').forEach(bindCountdown);
+  document.addEventListener('shopify:section:load', function (event) {
+    var bar = event.target && event.target.querySelector('[data-countdown]');
+    if (bar) bindCountdown(bar);
+  });
 })();

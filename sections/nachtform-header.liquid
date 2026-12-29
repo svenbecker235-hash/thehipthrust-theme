@@ -1,11 +1,143 @@
-{% liquid
+{%- liquid
   assign brand_name = settings.brand_name | default: shop.name
-  assign announce = 'modern.announce.default' | t
-  if localization.country.iso_code == 'US' and section.settings.announcement_us != blank
-    assign announce = section.settings.announcement_us
+  assign htc_is_de = false
+  assign htc_is_us = false
+  if localization.country.iso_code == 'DE'
+    assign htc_is_de = true
+  elsif localization.country.iso_code == 'US'
+    assign htc_is_us = true
   endif
-%}
-{%- if announce != blank -%}
+  assign announce = ''
+  if htc_is_de
+    assign de_amount = settings.free_shipping_threshold_de | default: 60 | times: 100 | money_without_trailing_zeros
+    assign announce = 'modern.announce.default' | t: amount: de_amount
+  elsif htc_is_us
+    assign us_amount = settings.free_shipping_threshold_us | default: 100 | times: 100 | money_without_trailing_zeros
+    assign announce = 'modern.announce.us' | t: amount: us_amount
+  endif
+  assign countdown_on = true
+  if section.settings.countdown_enabled == false
+    assign countdown_on = false
+  endif
+  assign countdown_live_days = section.settings.countdown_live_days | default: 7 | plus: 0
+  assign countdown_end = section.settings.countdown_end | default: '2027-01-11T14:00:00+01:00'
+  assign countdown_label = section.settings.countdown_label
+  if countdown_label == blank
+    assign countdown_label = 'modern.announce.countdown_label' | t
+  endif
+  assign countdown_live = section.settings.countdown_live_text
+  if countdown_live == blank
+    assign countdown_live = 'modern.announce.countdown_live' | t
+  endif
+  assign countdown_link = section.settings.countdown_link
+  assign locale_root = routes.root_url | default: '/'
+  assign locale_root_size = locale_root | size
+  if locale_root_size > 1
+    assign locale_root_last_i = locale_root_size | minus: 1
+    assign locale_root_last = locale_root | slice: locale_root_last_i, 1
+    if locale_root_last == '/'
+      assign locale_root = locale_root | slice: 0, locale_root_last_i
+    endif
+  endif
+  if countdown_link == blank
+    assign countdown_link = routes.all_products_collection_url
+  else
+    assign countdown_first = countdown_link | slice: 0, 1
+    if countdown_first == '/'
+      assign countdown_second = countdown_link | slice: 1, 1
+      unless countdown_second == '/'
+        if locale_root != blank and locale_root != '/'
+          assign locale_prefix = locale_root | append: '/'
+          assign prefix_size = locale_prefix | size
+          assign countdown_head = countdown_link | slice: 0, prefix_size
+          unless countdown_head == locale_prefix or countdown_link == locale_root
+            assign countdown_link = locale_root | append: countdown_link
+          endunless
+        endif
+      endunless
+    endif
+  endif
+  assign countdown_clock = false
+  if request.locale.iso_code == 'de'
+    assign countdown_clock = true
+  endif
+  assign cd_end_ts = countdown_end | date: '%s' | plus: 0
+  assign cd_now_ts = 'now' | date: '%s' | plus: 0
+  assign cd_remain = cd_end_ts | minus: cd_now_ts
+  if cd_end_ts == 0
+    assign cd_remain = 1
+  elsif cd_remain < 0
+    assign cd_remain = 0
+  endif
+  assign cd_live_seconds = countdown_live_days | times: 86400
+  assign cd_live_until = cd_end_ts | plus: cd_live_seconds
+  assign countdown_show = false
+  assign countdown_live_now = false
+  if countdown_on
+    if cd_remain > 0
+      assign countdown_show = true
+    elsif countdown_live_days > 0 and cd_end_ts > 0 and cd_now_ts < cd_live_until
+      assign countdown_show = true
+      assign countdown_live_now = true
+    endif
+  endif
+  assign cd_d = cd_remain | divided_by: 86400
+  assign cd_h = cd_remain | modulo: 86400 | divided_by: 3600
+  assign cd_m = cd_remain | modulo: 3600 | divided_by: 60
+  assign cd_s = cd_remain | modulo: 60
+  assign cd_d_s = cd_d | append: ''
+  if cd_d < 10
+    assign cd_d_s = '0' | append: cd_d
+  endif
+  assign cd_h_s = cd_h | append: ''
+  if cd_h < 10
+    assign cd_h_s = '0' | append: cd_h
+  endif
+  assign cd_m_s = cd_m | append: ''
+  if cd_m < 10
+    assign cd_m_s = '0' | append: cd_m
+  endif
+  assign cd_s_s = cd_s | append: ''
+  if cd_s < 10
+    assign cd_s_s = '0' | append: cd_s
+  endif
+  assign cd_unit_d = 'modern.announce.unit_d' | t
+  assign cd_unit_h = 'modern.announce.unit_h' | t
+  assign cd_unit_m = 'modern.announce.unit_m' | t
+  assign cd_unit_s = 'modern.announce.unit_s' | t
+-%}
+{%- if countdown_show -%}
+  <a
+    class="htc-announce htc-announce--countdown"
+    href="{{ countdown_link }}"
+    data-countdown
+    data-countdown-end="{{ countdown_end | escape }}"
+    data-countdown-live="{{ countdown_live | escape }}"
+    data-countdown-live-days="{{ countdown_live_days }}"
+    data-countdown-announce="{{ announce | escape }}"
+    data-countdown-clock="{% if countdown_clock %}true{% else %}false{% endif %}"
+    data-unit-d="{{ cd_unit_d | escape }}"
+    data-unit-h="{{ cd_unit_h | escape }}"
+    data-unit-m="{{ cd_unit_m | escape }}"
+    data-unit-s="{{ cd_unit_s | escape }}"
+  >
+    {%- if countdown_live_now -%}
+      <span data-countdown-live-text>{{ countdown_live | escape }}</span>
+    {%- else -%}
+      <span class="htc-announce__label">{{ countdown_label | escape }}</span>
+      <span class="htc-announce__timer" data-countdown-timer>
+        <span class="htc-announce__n" data-cd-d>{{ cd_d_s }}</span><span class="htc-announce__u">{{ cd_unit_d }}</span>
+        {%- if countdown_clock -%}
+          <span class="htc-announce__n" data-cd-h>{{ cd_h_s }}</span><span class="htc-announce__sep">:</span><span class="htc-announce__n" data-cd-m>{{ cd_m_s }}</span><span class="htc-announce__sep">:</span><span class="htc-announce__n" data-cd-s>{{ cd_s_s }}</span>
+        {%- else -%}
+          <span class="htc-announce__n" data-cd-h>{{ cd_h_s }}</span><span class="htc-announce__u">{{ cd_unit_h }}</span>
+          <span class="htc-announce__n" data-cd-m>{{ cd_m_s }}</span><span class="htc-announce__u">{{ cd_unit_m }}</span>
+          <span class="htc-announce__n" data-cd-s>{{ cd_s_s }}</span><span class="htc-announce__u">{{ cd_unit_s }}</span>
+        {%- endif -%}
+      </span>
+    {%- endif -%}
+  </a>
+{%- elsif announce != blank -%}
   <div class="htc-announce">
     <p>{{ announce | escape }}</p>
   </div>
@@ -69,6 +201,12 @@
     {"type": "text", "id": "announcement", "label": "Ankündigungsleiste (Deutsch)", "default": "Gratisversand ab 60 € (DE)"},
     {"type": "text", "id": "announcement_en", "label": "Ankündigungsleiste (Englisch)", "default": "Free shipping from €60 (DE)"},
     {"type": "text", "id": "announcement_us", "label": "Ankündigungsleiste (USA)", "default": "Free shipping on US orders over $100"},
+    {"type": "checkbox", "id": "countdown_enabled", "label": "Countdown zur neuen Kollektion", "default": true},
+    {"type": "text", "id": "countdown_end", "label": "Countdown Ende (ISO 8601)", "default": "2027-01-11T14:00:00+01:00"},
+    {"type": "text", "id": "countdown_label", "label": "Countdown Text"},
+    {"type": "url", "id": "countdown_link", "label": "Countdown Link"},
+    {"type": "text", "id": "countdown_live_text", "label": "Text nach dem Drop"},
+    {"type": "range", "id": "countdown_live_days", "label": "Live-Text Tage nach dem Drop", "min": 0, "max": 30, "step": 1, "default": 7},
     {"type": "link_list", "id": "menu", "label": "Hauptmenü (optional)"}
   ]
 }

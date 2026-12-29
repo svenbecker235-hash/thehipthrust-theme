@@ -81,6 +81,12 @@
   assign size_order = 'XXS,XS,S,M,L,XL,2XL,XXL,3XL,XXXL,4XL,5XL' | split: ','
 
   assign country = localization.country.iso_code
+-%}
+{%- assign htc_eu_codes = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE' | split: ',' -%}
+{%- assign htc_is_eu = false -%}
+{%- assign htc_country = localization.country.iso_code | upcase -%}
+{%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
+{%- liquid
   assign ship_cost = section.settings.cost_de | money
   assign ship_from = section.settings.free_de | times: 100 | money_without_trailing_zeros
   if country == 'US'
@@ -330,11 +336,11 @@
           </details>
           {%- if sp.care != blank -%}<details><summary>{{ 'commerce.spec.care_title' | t }}</summary><div class="lpdp__body"><p>{{ sp.care | escape }}</p></div></details>{%- endif -%}
         {%- endif -%}
-        <details><summary>{{ 'commerce.product.shipping_returns' | t }}</summary>
+        <details><summary>{% if htc_is_eu %}{{ 'commerce.product.shipping_returns' | t }}{% else %}{{ 'commerce.product.shipping_only' | t }}{% endif %}</summary>
           <div class="lpdp__body">
             <p>{{ 'commerce.product.production_note' | t }}</p>
-            <p>{% if country == 'US' %}{{ 'commerce.product.returns_line_us' | t }}{% else %}{{ 'commerce.product.returns_line' | t }}{% endif %}</p>
-            <p>{%- if shop.shipping_policy.body != blank -%}<a href="{{ shop.shipping_policy.url }}">{{ shop.shipping_policy.title | escape }}</a>{%- endif -%}{%- if shop.refund_policy.body != blank %} · <a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a>{%- endif -%}</p>
+            {%- if htc_is_eu -%}<p>{{ 'commerce.product.returns_line' | t }}</p>{%- endif -%}
+            <p>{%- if shop.shipping_policy.body != blank -%}<a href="{{ shop.shipping_policy.url }}">{{ shop.shipping_policy.title | escape }}</a>{%- endif -%}{%- if htc_is_eu and shop.refund_policy.body != blank %} · <a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title | escape }}</a>{%- endif -%}</p>
           </div>
         </details>
       </div>

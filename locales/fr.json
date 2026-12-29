@@ -64,6 +64,8 @@
       "title": "Panier",
       "free_ship_remaining": "Plus que {{ amount }} avant la livraison gratuite (Allemagne).",
       "free_ship_reached": "Vous bénéficiez de la livraison gratuite en Allemagne.",
+      "free_ship_remaining_plain": "{{ amount }} to go for free shipping",
+      "free_ship_reached_plain": "Free shipping unlocked",
       "update": "Mettre à jour le panier",
       "free_ship_remaining_us": "{{ amount }} à atteindre pour bénéficier de la livraison gratuite aux États-Unis",
       "free_ship_reached_us": "Livraison gratuite aux États-Unis débloquée",
@@ -102,6 +104,8 @@
       "delivery_de": "Livraison sous environ 4 à 10 jours ouvrés.",
       "details": "Détails",
       "shipping_returns": "Expédition & retours",
+      "shipping_only": "Expédition",
+      "shipinfo_title_plain": "Expédition et production",
       "fit": "Ajustement",
       "benefits": "Vos avantages",
       "material": "Matériel",
@@ -280,7 +284,7 @@
       "d3": "Tout simplement renvoyer",
       "t4": "Paiement sécurisé",
       "d4": "Paiement sécurisé et crypté",
-      "t1_us": "Livraison gratuite dès 100 $ d'achat",
+      "t1_us": "Livraison gratuite aux États-Unis dès 100 $",
       "d1_us": "sur les commandes aux États-Unis",
       "t2_us": "7 à 12 jours ouvrables",
       "d2_us": "vers les États-Unis, prêt sous 1 à 2 jours",
@@ -414,6 +418,8 @@
     "acc2_b": "Large back print with a leopard-print heart (“THE HIP THRUST CLUB · Soft Girl. Heavy Weights. · ATHLETIC DEPT. | Heavy Lifting”) and a subtle “thehipthrustclub” logo on the front chest. Machine wash cold inside out, do not tumble dry, and do not iron directly on the print.",
     "acc3_t": "Shipping & 14-day returns",
     "acc3_b": "Delivery to the US usually takes 7–12 business days (Germany: 4–10 business days). You have a 14-day right of withdrawal from the day you receive your order.",
+    "acc3_t_ship": "Shipping",
+    "acc3_b_ship": "Delivery to the US usually takes 7–12 business days (Germany: 4–10 business days).",
     "glass_h": "A pump cover that carries as much as you do.",
     "glass_p": "Heavyweight 280 gsm combed cotton meets a boxy oversized cut that works just as well for your warm-up as for coffee after training.",
     "glass_p1": "280 gsm heavyweight",
@@ -568,7 +574,9 @@
       "fit": "Size & fit",
       "material": "Material & care",
       "shipping": "Shipping & returns",
+      "shipping_only": "Shipping",
       "shipping_fallback": "Shipping to Germany from €3.99, free from €60. 14-day returns.",
+      "shipping_fallback_plain": "Shipping to Germany from €3.99, free from €60.",
       "cross_sell": "Pair it with",
       "close_size_guide": "Close size guide",
       "size_guide_text": "Measure a shirt that fits you well, laid flat. Width and length appear in the chart once they are saved for this product.",
@@ -580,7 +588,9 @@
       "price_note": "VAT not shown (small business, § 19 UStG), plus",
       "shipping_word": "shipping",
       "option_color": "Couleur",
-      "option_size": "Taille"
+      "option_size": "Taille",
+      "trust_ship_us": "Livraison gratuite aux États-Unis dès 100 $",
+      "shipping_fallback_us": "Livraison aux États-Unis dès 4,96 $, gratuite dès 100 $."
     },
     "nav": {
       "bestsellers": "Bestsellers"
@@ -590,7 +600,14 @@
       "quick_add": "Quick add {{ title }}"
     },
     "announce": {
-      "default": "Free shipping from €60 (DE)"
+      "default": "Livraison gratuite dès {{ amount }}",
+      "countdown_label": "NEW COLLECTION DROPS IN",
+      "countdown_live": "NEW COLLECTION IS LIVE. SHOP NOW",
+      "unit_d": "D",
+      "unit_h": "H",
+      "unit_m": "M",
+      "unit_s": "S",
+      "us": "Livraison gratuite aux États-Unis dès {{ amount }}"
     },
     "home": {
       "categories": "Shop by category",
@@ -611,7 +628,14 @@
       "trust_3_title": "14-day returns",
       "trust_3_text": "You pay the return shipping.",
       "trust_4_title": "Secure checkout",
-      "trust_4_text": "Encrypted payment"
+      "trust_4_text": "Encrypted payment",
+      "drop_eyebrow": "NEW DROP",
+      "drop_heading": "HEAVYWEIGHT BALLOON HOODIE",
+      "drop_text": "400 GSM. Coupe balloon oversized. Electric Blue et Black.",
+      "drop_cta": "SHOP THE HOODIE",
+      "drop_date": "Drops 11.01. 14:00",
+      "trust_1_title_us": "Livraison gratuite aux États-Unis dès 100 $",
+      "trust_1_text_us": "sur les commandes aux États-Unis"
     }
   }
 }

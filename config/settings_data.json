@@ -11,6 +11,8 @@
     "type_body_font": "archivo_n4",
     "type_heading_font": "archivo_n8",
     "cart_free_shipping_threshold": 60,
+    "free_shipping_threshold_de": 60,
+    "free_shipping_threshold_us": 100,
     "sections": {
       "nachtform-header": {
         "type": "nachtform-header",
@@ -18,6 +20,10 @@
           "announcement": "Gratisversand ab 60 € (DE)",
           "announcement_en": "Shipping worldwide",
           "announcement_us": "Free shipping on US orders over $100",
+          "countdown_enabled": true,
+          "countdown_end": "2027-01-11T14:00:00+01:00",
+          "countdown_link": "/collections/all",
+          "countdown_live_days": 7,
           "menu": ""
         }
       },
