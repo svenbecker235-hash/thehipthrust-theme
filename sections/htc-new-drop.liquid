@@ -58,11 +58,24 @@
   if drop_cta == blank or drop_cta == 'SHOP THE HOODIE' or drop_cta == 'ZUM HOODIE'
     assign drop_cta_html = 'modern.home.drop_cta' | t
   endif
-  assign drop_date = section.settings.drop_date
-  assign drop_date_html = drop_date | escape
-  if drop_date == 'Drops 11.01. 14:00' or drop_date == 'Drop 11.01. 14:00'
-    assign drop_date_html = 'modern.home.drop_date' | t
+  assign drop_country = localization.country.iso_code | upcase
+  assign drop_lang = request.locale.iso_code | split: '-' | first | downcase
+  assign drop_date = section.settings.drop_date_intl
+  if drop_country == 'US'
+    assign drop_date = section.settings.drop_date_us
+  elsif drop_lang == 'de'
+    assign drop_date = section.settings.drop_date_de
   endif
+  if drop_date == blank
+    if drop_country == 'US'
+      assign drop_date = 'DROPS JAN 11, 8 AM ET'
+    elsif drop_lang == 'de'
+      assign drop_date = 'DROP 11.01. 14:00 UHR'
+    else
+      assign drop_date = 'DROPS 11 JAN, 14:00 CET'
+    endif
+  endif
+  assign drop_date_html = drop_date | escape
 -%}
 <section class="htc-drop" aria-labelledby="DropTitle-{{ section.id }}">
   <div class="htc-wrap htc-drop__grid">
@@ -87,6 +100,16 @@
           {%- liquid
             assign drop_image = block.settings.image
             assign drop_label = block.settings.label
+            if drop_lang == 'de'
+              if block.settings.label_de != blank
+                assign drop_label = block.settings.label_de
+              else
+                assign drop_label_key = drop_label | strip | upcase
+                if drop_label_key == 'BLACK'
+                  assign drop_label = 'SCHWARZ'
+                endif
+              endif
+            endif
             assign drop_alt = block.settings.alt
             if drop_alt == blank and drop_image != blank
               assign drop_alt = drop_image.alt
@@ -223,7 +246,9 @@
     {"type": "product", "id": "product", "label": "Product"},
     {"type": "text", "id": "cta_label", "label": "CTA label", "default": "SHOP THE HOODIE"},
     {"type": "url", "id": "fallback_link", "label": "Fallback link"},
-    {"type": "text", "id": "drop_date", "label": "Countdown date text", "default": "Drops 11.01. 14:00"}
+    {"type": "text", "id": "drop_date_de", "label": "Drop date (German)", "default": "DROP 11.01. 14:00 UHR"},
+    {"type": "text", "id": "drop_date_us", "label": "Drop date (US)", "default": "DROPS JAN 11, 8 AM ET"},
+    {"type": "text", "id": "drop_date_intl", "label": "Drop date (international)", "default": "DROPS 11 JAN, 14:00 CET"}
   ],
   "blocks": [
     {
@@ -232,7 +257,8 @@
       "settings": [
         {"type": "image_picker", "id": "image", "label": "Image"},
         {"type": "text", "id": "alt", "label": "Alt text"},
-        {"type": "text", "id": "label", "label": "Label"}
+        {"type": "text", "id": "label", "label": "Label"},
+        {"type": "text", "id": "label_de", "label": "Label (German)"}
       ]
     }
   ],

@@ -69,7 +69,9 @@
         "product": "heavyweight-400gsm-balloon-hoodie",
         "cta_label": "SHOP THE HOODIE",
         "fallback_link": "/collections/all",
-        "drop_date": "Drops 11.01. 14:00"
+        "drop_date_de": "DROP 11.01. 14:00 UHR",
+        "drop_date_us": "DROPS JAN 11, 8 AM ET",
+        "drop_date_intl": "DROPS 11 JAN, 14:00 CET"
       },
       "blocks": {
         "blue_front": {
@@ -85,7 +87,8 @@
           "settings": {
             "image": "shopify://shop_images/heavyweight-400gsm-balloon-hoodie-black-03-full-body-front.jpg",
             "alt": "HEAVYWEIGHT 400GSM Balloon Hoodie in Black, full-body front",
-            "label": "BLACK"
+            "label": "BLACK",
+            "label_de": "SCHWARZ"
           }
         },
         "blue_back": {
@@ -101,7 +104,8 @@
           "settings": {
             "image": "shopify://shop_images/heavyweight-400gsm-balloon-hoodie-black-05-full-body-back.jpg",
             "alt": "HEAVYWEIGHT 400GSM Balloon Hoodie in Black, full-body back",
-            "label": "BLACK"
+            "label": "BLACK",
+            "label_de": "SCHWARZ"
           }
         }
       },
