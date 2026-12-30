@@ -587,7 +587,7 @@
       "trust_ship_us": "Free US shipping from $100",
       "shipping_fallback_us": "Shipping to the US from $4.96, free from $100.",
       "trust_return": "14-day returns",
-      "trust_pay": "Pay securely with Shop Pay, Apple Pay and card",
+      "trust_pay": "Pay securely with PayPal, Klarna, Apple Pay, Shop Pay and card",
       "option_color": "Colour",
       "option_size": "Size",
       "fit_title": "Fit",
@@ -597,7 +597,7 @@
       "fit_verdict_oversized": "Runs noticeably large.",
       "fit_reference": "At 5′6″ (168 cm) and 132 lb (60 kg) with an athletic build, take {{ size }} for the oversized look.",
       "fit_alternative": "Prefer less room? Take {{ size }}.",
-      "fit_source": "Worked out from the garment measurements, not tried on.",
+      "fit_source": "Our recommendation is based on the exact garment measurements. Compare them in the",
       "material_fit": "Material & Fit",
       "material_care": "Material & Care",
       "care": "Care",
@@ -623,7 +623,11 @@
       "hip": "Hip",
       "inseam": "Inseam",
       "outseam": "Outseam",
-      "hem": "Hem"
+      "hem": "Hem",
+      "shipping_note": "plus shipping",
+      "size_needed": "Please select a size",
+      "trust_pay_us": "Pay securely with PayPal, Shop Pay, Apple Pay and card",
+      "fit_source_link": "size guide"
     },
     "nav": {
       "bestsellers": "Bestsellers",
@@ -647,7 +651,8 @@
       "unit_d": "D",
       "unit_h": "H",
       "unit_m": "M",
-      "unit_s": "S"
+      "unit_s": "S",
+      "countdown_preorder": "PRE-ORDER NOW · DROPS IN"
     },
     "home": {
       "categories": "Shop by category",

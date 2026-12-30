@@ -1,0 +1,17 @@
+{% doc %}
+  Small shipping note under the product price. Links to the shipping policy.
+  Hidden when the product section turns the note off.
+  @param {object} section - Product section with show_shipping_note and shipping_note
+{% enddoc %}
+{%- if section.settings.show_shipping_note != false -%}
+  {%- liquid
+    assign ship_note = section.settings.shipping_note | strip
+    if ship_note == blank
+      assign ship_note = 'modern.product.shipping_note' | t
+    endif
+    assign ship_url = shop.shipping_policy.url | default: '/policies/shipping-policy'
+  -%}
+  <p class="htc-ship-note">
+    <a href="{{ ship_url }}">{{ ship_note | escape }}</a>
+  </p>
+{%- endif -%}

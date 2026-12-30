@@ -19,7 +19,7 @@
         "trust_pay": {
           "type": "trust",
           "settings": {
-            "text": "Pay securely with Shop Pay, Apple Pay and card"
+            "text": "Pay securely with PayPal, Klarna, Apple Pay, Shop Pay and card"
           }
         },
         "d1": { "type": "detail", "settings": { "text": "400 GSM heavyweight cotton" } },

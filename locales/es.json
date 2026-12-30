@@ -585,7 +585,7 @@
       "material_fallback": "Material y cuidado: consulta la etiqueta y los detalles del producto.",
       "trust_ship": "Free shipping from €60 in Germany",
       "trust_return": "14 días para devoluciones",
-      "trust_pay": "Pago seguro con Shop Pay, Apple Pay y tarjeta",
+      "trust_pay": "Pago seguro con PayPal, Klarna, Apple Pay, Shop Pay y tarjeta",
       "option_color": "Color",
       "option_size": "Talla",
       "trust_ship_us": "Envío gratis a EE. UU. desde $100",
@@ -597,7 +597,7 @@
       "fit_verdict_oversized": "Talla bastante grande.",
       "fit_reference": "Con 1,68 m, 60 kg y complexión atlética: {{ size }} para un look oversized.",
       "fit_alternative": "Menos amplio: {{ size }}.",
-      "fit_source": "Calculado a partir de las medidas de la prenda, sin probarla.",
+      "fit_source": "Nuestra recomendación se basa en las medidas exactas de la prenda. Compáralas en la",
       "material_fit": "Material y corte",
       "material_care": "Material y cuidado",
       "care": "Cuidado",
@@ -623,7 +623,11 @@
       "hip": "Cadera",
       "inseam": "Entrepierna",
       "outseam": "Largo exterior",
-      "hem": "Bajo"
+      "hem": "Bajo",
+      "shipping_note": "más gastos de envío",
+      "size_needed": "Elige una talla",
+      "trust_pay_us": "Pago seguro con PayPal, Shop Pay, Apple Pay y tarjeta",
+      "fit_source_link": "guía de tallas"
     },
     "nav": {
       "bestsellers": "Bestsellers",
@@ -647,7 +651,8 @@
       "unit_h": "H",
       "unit_m": "M",
       "unit_s": "S",
-      "us": "Envío gratis a EE. UU. desde {{ amount }}"
+      "us": "Envío gratis a EE. UU. desde {{ amount }}",
+      "countdown_preorder": "RESERVA AHORA · DROP EN"
     },
     "home": {
       "categories": "Shop by category",

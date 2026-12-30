@@ -87,6 +87,7 @@
       {%- if current.compare_at_price > current.price -%}<s data-compare>{{ current.compare_at_price | money }}</s>{%- else -%}<s data-compare hidden></s>{%- endif -%}
       <span data-price class="{% if current.compare_at_price > current.price %}is-sale{% endif %}">{{ current.price | money }}</span>
     </p>
+    {% render 'htc-shipping-note', section: section %}
     {%- form 'product', product, id: form_id, data-product-form: '' -%}
       <input type="hidden" name="id" value="" data-variant-id>
       {%- if is_preorder -%}
@@ -108,7 +109,7 @@
               {%- assign opt_label = 'modern.product.option_size' | t -%}
             {%- endif -%}
           {%- endif -%}
-          <fieldset class="htc-opt" data-option-group data-pos="{{ opt.position }}" {% if is_size %}data-size-picker id="SizePicker-{{ section.id }}"{% endif %}>
+          <fieldset class="htc-opt" data-option-group data-pos="{{ opt.position }}" {% if is_size %}data-size-picker id="SizePicker-{{ section.id }}" data-size-needed="{{ 'modern.product.size_needed' | t | escape }}" aria-describedby="SizeError-{{ section.id }}"{% endif %}>
             <legend class="htc-opt__head">
               <span>
                 {{ opt_label | escape }}
@@ -151,9 +152,12 @@
           {%- if is_size and chart.sizes.size > 0 -%}
             {% render 'htc-fit-scale', product: product, chart: chart %}
           {%- endif -%}
+          {%- if is_size -%}
+            {% render 'htc-size-error', section_id: section.id %}
+          {%- endif -%}
         {%- endfor -%}
       {%- endunless -%}
-      <button class="htc-btn htc-btn--full" type="submit" name="add" data-atc data-choose="{{ 'commerce.product.choose_size' | t | escape }}" data-add="{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t | escape }}{% endif %}" data-sold="{{ 'commerce.product.sold_out' | t | escape }}" {% if needs_size %}aria-disabled="true"{% elsif current.available == false %}disabled{% endif %}>
+      <button class="htc-btn htc-btn--full" type="submit" name="add" data-atc data-choose="{{ 'commerce.product.choose_size' | t | escape }}" data-add="{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t | escape }}{% endif %}" data-sold="{{ 'commerce.product.sold_out' | t | escape }}" {% if current.available == false and needs_size == false %}disabled{% endif %}>
         {%- if needs_size -%}{{ 'commerce.product.choose_size' | t }}{%- elsif current.available -%}{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t }}{% endif %}{%- else -%}{{ 'commerce.product.sold_out' | t }}{%- endif -%}
       </button>
     {%- endform -%}
@@ -188,7 +192,18 @@
               {%- elsif trust_count == 2 -%}
                 {{ 'modern.product.trust_return' | t }}
               {%- elsif trust_count == 3 -%}
-                {{ 'modern.product.trust_pay' | t }}
+                {%- liquid
+                  assign pay_copy = 'modern.product.trust_pay' | t
+                  if htc_is_us
+                    assign pay_copy = 'modern.product.trust_pay_us' | t
+                    if section.settings.trust_pay_us != blank
+                      assign pay_copy = section.settings.trust_pay_us
+                    endif
+                  elsif section.settings.trust_pay != blank
+                    assign pay_copy = section.settings.trust_pay
+                  endif
+                -%}
+                {{ pay_copy | escape }}
               {%- else -%}
                 {{ block.settings.text | escape }}
               {%- endif -%}
@@ -278,7 +293,12 @@
     {"type": "text", "id": "model_info", "label": "Modelinfo"},
     {"type": "richtext", "id": "fit_text", "label": "Größe und Passform"},
     {"type": "richtext", "id": "material_text", "label": "Material und Pflege"},
-    {"type": "richtext", "id": "shipping_text", "label": "Versand und Rücksendung"}
+    {"type": "richtext", "id": "shipping_text", "label": "Versand und Rücksendung"},
+    {"type": "header", "content": "Preis und Vertrauen"},
+    {"type": "checkbox", "id": "show_shipping_note", "label": "Versandhinweis unter dem Preis zeigen", "default": true},
+    {"type": "text", "id": "shipping_note", "label": "Versandhinweis", "info": "Leer lassen für die Übersetzung (zzgl. Versand / plus shipping)."},
+    {"type": "text", "id": "trust_pay", "label": "Zahlungsarten DE/EU", "info": "Leer lassen für die Übersetzung."},
+    {"type": "text", "id": "trust_pay_us", "label": "Zahlungsarten USA", "info": "Leer lassen für die Übersetzung."}
   ],
   "blocks": [
     {

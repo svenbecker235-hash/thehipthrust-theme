@@ -586,12 +586,35 @@
     return !picker.querySelector('[data-option]:checked');
   }
 
-  function focusSize() {
+  function clearSizePrompt() {
     var picker = document.querySelector('[data-size-picker]');
-    if (!picker) return;
-    picker.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    var first = picker.querySelector('[data-option]:not(:disabled)');
-    if (first) first.focus();
+    var err = document.querySelector('[data-size-error]');
+    if (picker) picker.classList.remove('is-needed');
+    if (err) {
+      err.hidden = true;
+      err.textContent = '';
+    }
+  }
+
+  function promptSize() {
+    var picker = document.querySelector('[data-size-picker]');
+    var err = document.querySelector('[data-size-error]');
+    var message = (picker && picker.getAttribute('data-size-needed')) || '';
+    if (picker) {
+      picker.classList.add('is-needed');
+      picker.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      var first = picker.querySelector('[data-option]:not(:disabled)');
+      if (first) first.focus();
+    }
+    if (err && message) {
+      err.hidden = false;
+      err.textContent = message;
+    }
+    announce(message);
+  }
+
+  function focusSize() {
+    promptSize();
   }
 
   document.querySelectorAll('form[data-product-form]').forEach(function (form) {
@@ -694,15 +717,17 @@
         if (idInput) idInput.value = '';
         if (btn) {
           btn.textContent = btn.getAttribute('data-choose');
-          btn.setAttribute('aria-disabled', 'true');
+          btn.removeAttribute('aria-disabled');
+          btn.disabled = false;
         }
         if (stickyBtn) {
           stickyBtn.textContent = btn ? btn.getAttribute('data-choose') : stickyBtn.textContent;
-          stickyBtn.setAttribute('aria-disabled', 'true');
+          stickyBtn.removeAttribute('aria-disabled');
         }
         if (stickySize && btn) stickySize.textContent = btn.getAttribute('data-choose');
         return;
       }
+      clearSizePrompt();
       var match = variants.find(function (v) {
         return state.selected.every(function (val, i) { return v.options[i] === val; });
       });
@@ -826,11 +851,12 @@
   }
 
   var sizeGuide = document.querySelector('[data-size-guide]');
-  var sizeOpen = document.querySelector('[data-size-open]');
-  if (sizeGuide && sizeOpen) {
-    sizeOpen.addEventListener('click', function () {
-      lastFocus = sizeOpen;
-      sizeGuide.showModal();
+  if (sizeGuide) {
+    document.querySelectorAll('[data-size-open]').forEach(function (sizeOpen) {
+      sizeOpen.addEventListener('click', function () {
+        lastFocus = sizeOpen;
+        sizeGuide.showModal();
+      });
     });
     sizeGuide.querySelector('[data-size-close]').addEventListener('click', function () { sizeGuide.close(); });
     sizeGuide.addEventListener('close', function () { if (lastFocus) lastFocus.focus(); });
