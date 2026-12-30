@@ -4,8 +4,26 @@
   @param {string} description - Plain text description
 {% enddoc %}
 {%- liquid
-  assign first_option = product.options.first | downcase
-  assign last_option = product.options.last | downcase
+  assign color_i = -1
+  assign size_i = -1
+  for opt_name in product.options
+    capture opt_kind
+      render 'htc-option-kind', name: opt_name
+    endcapture
+    if opt_kind == 'color'
+      assign color_i = forloop.index0
+    elsif opt_kind == 'size'
+      assign size_i = forloop.index0
+    endif
+  endfor
+  capture preorder_blob
+    render 'htc-preorder-resolve', product: product
+  endcapture
+  assign preorder_state = preorder_blob | strip | split: '|||' | first
+  assign in_stock = 'InStock'
+  if preorder_state == '1'
+    assign in_stock = 'PreOrder'
+  endif
   assign group_id = canonical_url | split: '?' | first | append: '#product'
   assign base_url = request.origin | append: product.url | split: '?' | first
 -%}
@@ -20,8 +38,8 @@
   "url": {{ base_url | json }},
   "brand": {"@type": "Brand", "name": {{ shop.name | json }}},
   "variesBy": [
-    {% if first_option == 'color' or first_option == 'farbe' %}"https://schema.org/color",{% endif %}
-    {% if last_option == 'size' or last_option == 'größe' %}"https://schema.org/size"{% else %}"https://schema.org/name"{% endif %}
+    {% if color_i >= 0 %}"https://schema.org/color",{% endif %}
+    {% if size_i >= 0 %}"https://schema.org/size"{% else %}"https://schema.org/name"{% endif %}
   ],
   "hasVariant": [
     {%- for variant in product.variants -%}
@@ -34,14 +52,14 @@
         "url": {{ url | json }},
         {% if photo %}"image": {{ photo | image_url: width: 1600 | prepend: 'https:' | json }},{% endif %}
         {% if variant.sku != blank %}"sku": {{ variant.sku | json }},{% endif %}
-        {% if first_option == 'color' or first_option == 'farbe' %}"color": {{ variant.option1 | json }},{% endif %}
-        {% if last_option == 'size' or last_option == 'größe' %}"size": {{ variant.options.last | json }},{% endif %}
+        {% if color_i >= 0 %}"color": {{ variant.options[color_i] | json }},{% endif %}
+        {% if size_i >= 0 %}"size": {{ variant.options[size_i] | json }},{% endif %}
         "offers": {
           "@type": "Offer",
           "url": {{ url | json }},
           "priceCurrency": {{ cart.currency.iso_code | json }},
           "price": {{ variant.price | divided_by: 100.0 | json }},
-          "availability": "https://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}"
+          "availability": "https://schema.org/{% if variant.available %}{{ in_stock }}{% else %}OutOfStock{% endif %}"
         }
       }{% unless forloop.last %},{% endunless %}
     {%- endfor -%}

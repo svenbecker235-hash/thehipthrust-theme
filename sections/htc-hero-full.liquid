@@ -33,7 +33,8 @@
       {%- if img_m != blank -%}
         <source media="(max-width: 767px)" srcset="{{ img_m | image_url: width: 480 }} 480w, {{ img_m | image_url: width: 800 }} 800w, {{ img_m | image_url: width: 1080 }} 1080w" sizes="100vw" width="{{ img_m.width }}" height="{{ img_m.height }}">
       {%- else -%}
-        <source media="(max-width: 767px)" srcset="{{ 'htc-v4-08-solo-dark-hoodie-headphones.webp' | asset_url }}" width="1024" height="1536">
+        {%- assign hero_m = 'htc-v4-08-solo-dark-hoodie-headphones.webp' | asset_url -%}
+        <source media="(max-width: 767px)" srcset="{{ hero_m }}&width=540 540w, {{ hero_m }}&width=720 720w, {{ hero_m }} 1024w" sizes="100vw" width="1024" height="1536">
       {%- endif -%}
       {%- if img != blank -%}
         {%- assign hero_alt = img.alt | default: hero_alt -%}
@@ -43,7 +44,7 @@
           {{ img | image_url: width: 2000 | image_tag: widths: '1200, 1600, 2000, 2752', sizes: '100vw', loading: 'lazy', alt: hero_alt }}
         {%- endif -%}
       {%- else -%}
-        <img src="{{ 'htc-v4-06-solo-night-snowmobile.webp' | asset_url }}" alt="{{ hero_alt | escape }}" width="1672" height="941" loading="eager" fetchpriority="high" decoding="async">
+        {% render 'htc-asset-img', asset: 'htc-v4-06-solo-night-snowmobile.webp', alt: hero_alt, width: 1672, height: 941, sizes: '100vw', priority: true %}
       {%- endif -%}
     </picture>
     {%- if mp4 != blank -%}

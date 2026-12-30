@@ -12,8 +12,6 @@
     "detail": {
       "type": "htc-story-detail",
       "settings": {
-        "heading_heavy": "Heavyweight, *for real*",
-        "heading_soft": "Soft on *every rep*",
         "heavy_from": 260,
         "background": "shopify://shop_images/htc-pdp-texture-jersey.jpg"
       }
@@ -24,22 +22,7 @@
     },
     "fit": {
       "type": "htc-story-fit",
-      "settings": {
-        "kicker": "Size & fit",
-        "heading": "Find *your* fit",
-        "text": "Measured flat. Compare with a tee you already love.",
-        "verdict_oversized": "Runs deliberately wide and boxy",
-        "verdict_loose": "Relaxed cut with dropped shoulders",
-        "verdict_regular": "Classic cut, not too wide",
-        "verdict_tight": "Fits deliberately close",
-        "tip_loose": "Between sizes? Size down for a slightly cleaner fit.",
-        "tip_regular": "Between sizes? Size up if you like to layer.",
-        "tip_tight": "It is meant to fit close. Between sizes, size up.",
-        "table_title": "Size chart",
-        "label_tight": "Close",
-        "label_regular": "Regular",
-        "label_loose": "Oversized"
-      }
+      "settings": {}
     },
     "club": {
       "type": "htc-lux-split",

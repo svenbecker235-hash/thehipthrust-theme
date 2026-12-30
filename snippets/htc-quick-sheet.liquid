@@ -1,0 +1,25 @@
+{% doc %}
+  Size picker sheet for the plus button on product cards. The script fills it from the product JSON.
+{% enddoc %}
+<dialog class="htc-sheet htc-quicksheet" data-quick-sheet aria-labelledby="HtcQuickTitle" data-label-size="{{ 'commerce.size_chart.size' | t | escape }}" data-label-color="{{ 'commerce.product.color' | t | escape }}" data-label-choose="{{ 'commerce.product.choose_size' | t | escape }}" data-label-add="{{ 'commerce.product.add_to_cart' | t | escape }}" data-label-sold="{{ 'commerce.product.sold_out' | t | escape }}" data-label-error="{{ 'modern.card.quick_error' | t | escape }}">
+  <div class="htc-sheet__head">
+    <h2 class="htc-h2" id="HtcQuickTitle">{{ 'modern.card.quick_title' | t }}</h2>
+    <button type="button" class="htc-iconbtn" data-quick-close aria-label="{{ 'modern.card.quick_close' | t | escape }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="htc-quicksheet__body">
+    <div class="htc-quicksheet__row">
+      <img data-quick-image alt="" width="96" height="120" hidden>
+      <div>
+        <p class="htc-quicksheet__name" data-quick-name></p>
+        <p class="htc-price"><s data-quick-compare hidden></s><span data-quick-price></span></p>
+        <p class="htc-preorder-note" data-quick-note hidden></p>
+      </div>
+    </div>
+    <div data-quick-options></div>
+    <p class="htc-quicksheet__error" data-quick-error role="alert" hidden></p>
+    <button type="button" class="htc-btn htc-btn--full" data-quick-submit></button>
+    <a class="htc-quicksheet__link" data-quick-link href="{{ routes.all_products_collection_url }}">{{ 'modern.card.quick_details' | t }}</a>
+  </div>
+</dialog>

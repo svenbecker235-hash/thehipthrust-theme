@@ -1,0 +1,17 @@
+{% doc %}
+  Classifies a product option by its name in any shop language.
+  Outputs: color, size, or other.
+  @param {string} name
+{% enddoc %}
+{%- liquid
+  assign kind_probe = name | downcase | strip | prepend: '|' | append: '|'
+  assign kind_colors = '|color|colour|farbe|couleur|colore|kleur|'
+  assign kind_sizes = '|size|größe|groesse|taille|talla|tamaño|taglia|misura|maat|'
+  assign option_kind = 'other'
+  if kind_colors contains kind_probe
+    assign option_kind = 'color'
+  elsif kind_sizes contains kind_probe
+    assign option_kind = 'size'
+  endif
+-%}
+{{- option_kind -}}

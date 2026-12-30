@@ -549,7 +549,7 @@
     "cart": {
       "decrease": "Diminuer la quantité",
       "increase": "Augmenter la quantité",
-      "close": "Close cart",
+      "close": "Fermer le panier",
       "upsell_heading": "Pairs with",
       "upsell_add": "Add"
     },
@@ -561,8 +561,8 @@
       "max": "Max.",
       "apply": "Appliquer les filtres",
       "clear": "Effacer les filtres",
-      "sort": "Sort",
-      "filter": "Filter"
+      "sort": "Trier",
+      "filter": "Filtrer"
     },
     "product": {
       "rating": "{{ rating }} sur 5 · {{ count }} avis",
@@ -571,23 +571,23 @@
       "size_fallback": "Les mesures de ce produit arrivent bientôt.",
       "reviews_link": "Reviews",
       "reviews_empty": "No reviews yet. They will show here once they arrive.",
-      "fit": "Size & fit",
-      "material": "Material & care",
-      "shipping": "Shipping & returns",
-      "shipping_only": "Shipping",
+      "fit": "Taille & coupe",
+      "material": "Matière & entretien",
+      "shipping": "Livraison & retours",
+      "shipping_only": "Livraison",
       "shipping_fallback": "Shipping to Germany from €3.99, free from €60. 14-day returns.",
       "shipping_fallback_plain": "Shipping to Germany from €3.99, free from €60.",
-      "cross_sell": "Pair it with",
-      "close_size_guide": "Close size guide",
+      "cross_sell": "À porter avec",
+      "close_size_guide": "Fermer le guide des tailles",
       "size_guide_text": "Measure a shirt that fits you well, laid flat. Width and length appear in the chart once they are saved for this product.",
       "size_guide_text_chart": "Pose à plat un vêtement qui te va bien, mesure-le et compare les mesures avec le tableau.",
-      "fit_fallback": "Compare the measurements with a shirt that already fits you well.",
-      "material_fallback": "Material and care details are on the label and in the product details.",
+      "fit_fallback": "Compare les mesures avec un vêtement qui te va bien.",
+      "material_fallback": "Matière et entretien : voir l’étiquette et les détails du produit.",
       "trust_ship": "Free shipping from €60 in Germany",
-      "trust_return": "14-day returns",
-      "trust_pay": "Pay securely with Shop Pay, Apple Pay and card",
+      "trust_return": "Retours sous 14 jours",
+      "trust_pay": "Paiement sécurisé avec Shop Pay, Apple Pay et carte",
       "price_note": "VAT not shown (small business, § 19 UStG), plus",
-      "shipping_word": "shipping",
+      "shipping_word": "livraison",
       "option_color": "Couleur",
       "option_size": "Taille",
       "trust_ship_us": "Livraison gratuite aux États-Unis dès 100 $",
@@ -601,12 +601,12 @@
       "fit_reference": "Pour 1,68 m et 60 kg avec une silhouette sportive : {{ size }} pour un look oversize.",
       "fit_alternative": "Moins ample : {{ size }}.",
       "fit_source": "Calculé à partir des mesures du vêtement, sans essayage.",
-      "material_fit": "Material & Fit",
-      "material_care": "Material & Care",
-      "care": "Care",
-      "product_details": "Product details",
+      "material_fit": "Matière & coupe",
+      "material_care": "Matière & entretien",
+      "care": "Entretien",
+      "product_details": "Détails du produit",
       "key_benefits": "Key Benefits",
-      "complete_look": "Complete the look",
+      "complete_look": "Complète le look",
       "benefit_chest": "Chest print",
       "benefit_hem": "Ribbed hem",
       "benefit_hood": "Oversized hood",
@@ -616,14 +616,30 @@
       "drop_detail_hem": "Tapered hem",
       "drop_detail_shoulders": "Dropped shoulders",
       "drop_detail_pocket": "Kangaroo pocket",
-      "drop_detail_cotton": "100% cotton, pre-shrunk"
+      "drop_detail_cotton": "100% cotton, pre-shrunk",
+      "fit_verdict_large": "Taille un peu grand.",
+      "fit_verdict_small": "Taille petit et près du corps.",
+      "fit_reference_loose": "Pour 1,68 m et 60 kg avec une silhouette sportive : {{ size }} pour une coupe décontractée.",
+      "fit_reference_tight": "Pour 1,68 m et 60 kg avec une silhouette sportive : {{ size }} pour un look ajusté.",
+      "fit_alternative_tight": "Moins ajusté : {{ size }}.",
+      "waist": "Taille",
+      "hip": "Hanches",
+      "inseam": "Entrejambe",
+      "outseam": "Longueur extérieure"
     },
     "nav": {
-      "bestsellers": "Bestsellers"
+      "bestsellers": "Bestsellers",
+      "language": "Langue",
+      "contact": "Contact"
     },
     "card": {
       "sale": "Sale",
-      "quick_add": "Quick add {{ title }}"
+      "quick_add": "Ajouter {{ title }} rapidement",
+      "preorder": "Précommande",
+      "quick_title": "Choisis ta taille",
+      "quick_close": "Fermer le choix de taille",
+      "quick_details": "Voir le produit",
+      "quick_error": "Cela n’a pas fonctionné. Ouvre la page du produit."
     },
     "announce": {
       "default": "Livraison gratuite dès {{ amount }}",
@@ -664,10 +680,34 @@
       "trust_1_text_us": "sur les commandes aux États-Unis"
     },
     "preorder": {
-      "ship_date": "Jan 19, 2027",
-      "button": "PRE-ORDER NOW",
-      "note": "Ships from {{ date }}. Delivery 4–9 business days depending on country.",
-      "property": "Ships from {{ date }}"
+      "ship_date": "19/01/2027",
+      "button": "PRÉCOMMANDER",
+      "note": "Expédition à partir du {{ date }}. Livraison en 4 à 9 jours ouvrés selon le pays.",
+      "property": "Expédition à partir du {{ date }}",
+      "label": "Précommande"
+    },
+    "seo": {
+      "home_title": "Gymwear pour femme – pump covers oversize et baby tees",
+      "home_description": "Pump covers oversize, baby tees ajustés et hoodies épais pour les femmes qui soulèvent lourd. Coton épais et imprimés maison.",
+      "all_title": "Gymwear femme – tous les styles | The Hip Thrust Club",
+      "all_description": "Trouve ta tenue de gym, du baby tee au pump cover oversize. Compare les couleurs et les coupes et choisis ta taille dans le tableau."
+    },
+    "story": {
+      "kicker": "Taille & coupe",
+      "heading": "Trouve *ta* taille",
+      "text": "Mesuré à plat. Compare avec une pièce qui te va bien.",
+      "verdict_oversized": "Volontairement ample et droit",
+      "verdict_loose": "Coupe décontractée, épaules tombantes",
+      "verdict_regular": "Coupe classique, pas trop large",
+      "verdict_tight": "Volontairement ajusté",
+      "tip_loose": "Entre deux tailles ? Prends la plus petite pour une coupe plus nette.",
+      "tip_regular": "Entre deux tailles ? Prends la plus grande si tu aimes superposer.",
+      "tip_tight": "La coupe est volontairement ajustée. Entre deux tailles, prends la plus grande.",
+      "label_tight": "Ajusté",
+      "label_regular": "Regular",
+      "label_loose": "Oversized",
+      "detail_heavy": "Vraiment *épais*",
+      "detail_soft": "Doux à *chaque rep*"
     }
   }
 }

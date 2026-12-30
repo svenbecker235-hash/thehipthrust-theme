@@ -193,6 +193,20 @@
     </button>
   </div>
   <nav class="htc-drawer__nav" aria-label="{{ 'general.navigation.primary' | t }}">{{ htc_nav_links }}</nav>
+  <div class="htc-drawer__foot">
+    <a href="{{ routes.search_url }}">{{ 'general.search.title' | t }}</a>
+    {%- assign drawer_pages = 'faq,size-guide,about,contact' | split: ',' -%}
+    {%- for drawer_handle in drawer_pages -%}
+      {%- assign drawer_page = pages[drawer_handle] -%}
+      {%- if drawer_page != blank -%}
+        <a href="{{ drawer_page.url }}">{% if drawer_handle == 'contact' %}{{ 'modern.nav.contact' | t }}{% else %}{{ drawer_page.title | escape }}{% endif %}</a>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if localization.available_languages.size > 1 -%}
+      <p class="htc-drawer__label">{{ 'modern.nav.language' | t }}</p>
+      {% render 'nf-language-switcher' %}
+    {%- endif -%}
+  </div>
 </dialog>
 {% schema %}
 {

@@ -1,0 +1,93 @@
+{% doc %}
+  Fit scale below the size picker, worked out from the flat chest width in the size chart.
+  Reference body: 168 cm, 60 kg, athletic, bust assumed at 88 cm. Ease is the garment chest minus the bust.
+  Renders nothing when the chart has no chest width or the fit is close to true to size.
+  @param {product} product
+  @param {object} chart - Value of nachtform.size_chart
+{% enddoc %}
+{%- liquid
+  assign fit_bust = 88
+  assign fit_chest = blank
+  for row in chart.rows
+    if row.key == 'chest'
+      assign fit_chest = row.cm
+    endif
+  endfor
+  assign fit_offered = '|'
+  for fit_opt in product.options_with_values
+    capture fit_kind
+      render 'htc-option-kind', name: fit_opt.name
+    endcapture
+    if fit_kind == 'size'
+      for fit_value in fit_opt.values
+        assign fit_name = fit_value.name | default: fit_value | upcase
+        assign fit_offered = fit_offered | append: fit_name | append: '|'
+      endfor
+    endif
+  endfor
+  assign fit_verdict = ''
+  assign fit_reference = ''
+  assign fit_alternative = ''
+  assign fit_pick = ''
+  assign fit_alt = ''
+  assign fit_ease = 0
+  assign fit_smallest = 0
+  if fit_chest != blank
+    assign fit_smallest = fit_chest[0] | times: 1.0
+  endif
+  if fit_smallest > 0 and fit_smallest < 44
+    for size in chart.sizes
+      assign fit_probe = size | upcase | prepend: '|' | append: '|'
+      if fit_offered contains fit_probe
+        assign size_ease = fit_chest[forloop.index0] | times: 2.0 | minus: fit_bust
+        if fit_pick != blank and fit_alt == blank
+          assign fit_alt = size
+        elsif fit_pick == blank and size_ease >= -6
+          assign fit_pick = size
+        endif
+        if fit_ease == 0
+          assign fit_ease = size_ease
+        endif
+      endif
+    endfor
+    if fit_pick != blank
+      assign fit_verdict = 'modern.product.fit_verdict_small' | t
+      assign fit_reference = 'modern.product.fit_reference_tight' | t: size: fit_pick
+      if fit_alt != blank
+        assign fit_alternative = 'modern.product.fit_alternative_tight' | t: size: fit_alt
+      endif
+    endif
+  elsif fit_smallest > 0
+    for size in chart.sizes
+      assign fit_name = size | upcase
+      if fit_name == 'S' and fit_offered contains '|S|'
+        assign fit_pick = size
+        assign fit_ease = fit_chest[forloop.index0] | times: 2.0 | minus: fit_bust
+      elsif fit_name == 'XS' and fit_offered contains '|XS|'
+        assign fit_alt = size
+      endif
+    endfor
+    if fit_pick != blank and fit_ease >= 22
+      assign fit_verdict = 'modern.product.fit_verdict_oversized' | t
+      assign fit_reference = 'modern.product.fit_reference' | t: size: fit_pick
+    elsif fit_pick != blank and fit_ease >= 14
+      assign fit_verdict = 'modern.product.fit_verdict_large' | t
+      assign fit_reference = 'modern.product.fit_reference_loose' | t: size: fit_pick
+    endif
+    if fit_verdict != blank and fit_alt != blank
+      assign fit_alternative = 'modern.product.fit_alternative' | t: size: fit_alt
+    endif
+  endif
+  assign fit_position = fit_ease | times: 1.5 | plus: 50 | round | at_least: 15 | at_most: 92
+-%}
+{%- if fit_verdict != blank -%}
+  <div class="htc-fit">
+    <p class="htc-fit__head">{{ 'modern.product.fit_title' | t }}</p>
+    <div class="htc-fit__scale" aria-hidden="true">
+      <div class="htc-fit__track"><i style="left:{{ fit_position }}%"></i></div>
+      <div class="htc-fit__labels"><span>{{ 'modern.product.fit_small' | t }}</span><span>{{ 'modern.product.fit_true' | t }}</span><span>{{ 'modern.product.fit_large' | t }}</span></div>
+    </div>
+    <p class="htc-fit__text">{{ fit_verdict }} {{ fit_reference }}{% if fit_alternative != blank %} {{ fit_alternative }}{% endif %}</p>
+    <p class="htc-fit__source">{{ 'modern.product.fit_source' | t }}</p>
+  </div>
+{%- endif -%}

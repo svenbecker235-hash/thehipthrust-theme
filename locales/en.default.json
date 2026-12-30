@@ -616,14 +616,30 @@
       "drop_detail_hem": "Tapered hem",
       "drop_detail_shoulders": "Dropped shoulders",
       "drop_detail_pocket": "Kangaroo pocket",
-      "drop_detail_cotton": "100% cotton, pre-shrunk"
+      "drop_detail_cotton": "100% cotton, pre-shrunk",
+      "fit_verdict_large": "Runs a little large.",
+      "fit_verdict_small": "Runs small and fits close.",
+      "fit_reference_loose": "At 5′6″ (168 cm) and 132 lb (60 kg) with an athletic build, take {{ size }} for a relaxed fit.",
+      "fit_reference_tight": "At 5′6″ (168 cm) and 132 lb (60 kg) with an athletic build, take {{ size }} for the snug look.",
+      "fit_alternative_tight": "Prefer more room? Take {{ size }}.",
+      "waist": "Waist",
+      "hip": "Hip",
+      "inseam": "Inseam",
+      "outseam": "Outseam"
     },
     "nav": {
-      "bestsellers": "Bestsellers"
+      "bestsellers": "Bestsellers",
+      "language": "Language",
+      "contact": "Contact"
     },
     "card": {
       "sale": "Sale",
-      "quick_add": "Quick add {{ title }}"
+      "quick_add": "Quick add {{ title }}",
+      "preorder": "Pre-order",
+      "quick_title": "Choose your size",
+      "quick_close": "Close size selection",
+      "quick_details": "View product details",
+      "quick_error": "That did not work. Please open the product page."
     },
     "announce": {
       "default": "Free shipping from {{ amount }}",
@@ -667,7 +683,31 @@
       "ship_date": "Jan 19, 2027",
       "button": "PRE-ORDER NOW",
       "note": "Ships from {{ date }}. Delivery 4–9 business days depending on country.",
-      "property": "Ships from {{ date }}"
+      "property": "Ships from {{ date }}",
+      "label": "Pre-order"
+    },
+    "seo": {
+      "home_title": "Gymwear for Women – Oversized Pump Covers & Baby Tees",
+      "home_description": "Oversized pump covers, snug baby tees and heavy hoodies for women who lift. Heavy cotton and our own club prints.",
+      "all_title": "Women’s Gymwear – All Styles | The Hip Thrust Club",
+      "all_description": "Find your gym outfit, from baby tees and crop tops to oversized pump covers and hoodies. Compare colours and cuts and pick your size from the chart."
+    },
+    "story": {
+      "kicker": "Size & fit",
+      "heading": "Find *your* fit",
+      "text": "Measured flat. Compare with a piece you already love.",
+      "verdict_oversized": "Runs deliberately wide and boxy",
+      "verdict_loose": "Relaxed cut with dropped shoulders",
+      "verdict_regular": "Classic cut, not too wide",
+      "verdict_tight": "Fits deliberately close",
+      "tip_loose": "Between sizes? Size down for a slightly cleaner fit.",
+      "tip_regular": "Between sizes? Size up if you like to layer.",
+      "tip_tight": "It is meant to fit close. Between sizes, size up.",
+      "label_tight": "Close",
+      "label_regular": "Regular",
+      "label_loose": "Oversized",
+      "detail_heavy": "Heavyweight, *for real*",
+      "detail_soft": "Soft on *every rep*"
     }
   }
 }
