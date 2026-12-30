@@ -39,9 +39,9 @@
             {%- if block.settings.link != blank -%}</a>{%- endif -%}
           {%- elsif ugc_asset != blank -%}
             {%- if forloop.index == 1 -%}
-              <img src="{{ ugc_asset | asset_url }}" alt="{{ ugc_alt | escape }}" width="1024" height="1536" loading="lazy" decoding="async">
+              {% render 'htc-asset-img', asset: ugc_asset, alt: ugc_alt, width: 1024, height: 1536, sizes: '(max-width: 749px) 50vw, 25vw' %}
             {%- else -%}
-              <img src="{{ ugc_asset | asset_url }}" alt="{{ ugc_alt | escape }}" width="1000" height="1250" loading="lazy" decoding="async">
+              {% render 'htc-asset-img', asset: ugc_asset, alt: ugc_alt, width: 1000, height: 1250, sizes: '(max-width: 749px) 50vw, 25vw' %}
             {%- endif -%}
           {%- else -%}
             {{ 'image' | placeholder_svg_tag }}

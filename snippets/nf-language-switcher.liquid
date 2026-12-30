@@ -13,7 +13,7 @@
   endif
 -%}
 {%- if localization.available_languages.size > 1 -%}
-  <nav class="nf-lang" aria-label="{% if request.locale.iso_code == 'de' %}Sprache{% else %}Language{% endif %}">
+  <nav class="nf-lang" aria-label="{{ 'modern.nav.language' | t | escape }}">
     {%- for language in localization.available_languages -%}
       {%- liquid
         assign lang_root = language.root_url | default: '/'

@@ -15,10 +15,12 @@
   assign color_pos = 0
   assign size_pos = 0
   for opt in product.options_with_values
-    assign o_name = opt.name | downcase
-    if o_name == 'color' or o_name == 'colour' or o_name == 'farbe'
+    capture o_kind
+      render 'htc-option-kind', name: opt.name
+    endcapture
+    if o_kind == 'color'
       assign color_pos = opt.position
-    elsif o_name == 'size' or o_name == 'größe' or o_name == 'groesse'
+    elsif o_kind == 'size'
       assign size_pos = opt.position
     endif
   endfor
@@ -300,8 +302,6 @@
       </details>
       {%- endif -%}
     </div>
-    {%- assign seo_desc = product.description | strip_html | truncate: 300 -%}
-    {% render 'htc-product-jsonld', product: product, description: seo_desc %}
   </div>
 </section>
 
@@ -315,17 +315,7 @@
   <div class="htc-cart__body">
     {%- assign chart_row_count = chart.rows.size | default: 0 -%}
     {%- if chart.sizes.size > 0 and chart_row_count > 0 -%}
-      <div class="htc-sizechart">
-        <table>
-          <caption>{{ 'modern.product.size_guide' | t }}</caption>
-          <thead><tr><th>{{ 'commerce.size_chart.size' | t }}</th>{%- for size in chart.sizes -%}<th>{{ size | escape }}</th>{%- endfor -%}</tr></thead>
-          <tbody>
-            {%- for row in chart.rows -%}
-              <tr><th>{{ row.key | escape }}</th>{%- for measure in row.cm -%}<td>{{ measure | escape }}</td>{%- endfor -%}</tr>
-            {%- endfor -%}
-          </tbody>
-        </table>
-      </div>
+      {% render 'htc-size-table', product: product, chart: chart %}
     {%- endif -%}
     <div class="rte"><p>{% if has_size_chart %}{{ 'modern.product.size_guide_text_chart' | t }}{% else %}{{ 'modern.product.size_guide_text' | t }}{% endif %}</p></div>
     {%- if size_chart_media != blank -%}

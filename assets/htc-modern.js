@@ -234,7 +234,7 @@
       var propIndex = 0;
       Object.keys(item.properties).forEach(function (key) {
         if (!key || key.charAt(0) === '_' || !item.properties[key]) return;
-        if (propNodes[propIndex]) propNodes[propIndex].textContent = key + ': ' + item.properties[key];
+        if (propNodes[propIndex]) propNodes[propIndex].textContent = (key === 'Pre-order' ? drawer.getAttribute('data-label-preorder') || key : key) + ': ' + item.properties[key];
         propIndex += 1;
       });
     }
@@ -384,7 +384,7 @@
     return item;
   }
 
-  function addItems(items, trigger) {
+  function addItems(items, trigger, beforeOpen) {
     if (trigger) trigger.classList.add('is-loading');
     return fetch(root + 'cart/add.js', {
       method: 'POST',
@@ -396,6 +396,7 @@
       return fetch(root + 'cart.js').then(function (r) { return r.json(); });
     }).then(function (cart) {
       reconcile(cart);
+      if (beforeOpen) beforeOpen();
       openCart();
       return cart;
     }).finally(function () {
@@ -415,12 +416,160 @@
     if (quick) {
       e.preventDefault();
       if (quick.getAttribute('data-needs-size') === 'true') {
-        window.location.href = quick.getAttribute('data-product-url');
+        openQuick(quick);
         return;
       }
       addItems([cartItem(quick.getAttribute('data-variant-id'), quick)], quick);
     }
   });
+
+  var quickSheet = document.querySelector('[data-quick-sheet]');
+  var quickState = null;
+  var COLOR_NAMES = ['color', 'colour', 'farbe', 'couleur', 'colore', 'kleur'];
+  var SIZE_NAMES = ['size', 'größe', 'groesse', 'taille', 'talla', 'tamaño', 'taglia', 'misura', 'maat'];
+
+  function quickPart(name) {
+    return quickSheet.querySelector('[data-quick-' + name + ']');
+  }
+
+  function openQuick(trigger) {
+    var url = trigger.getAttribute('data-product-url');
+    if (!quickSheet || typeof quickSheet.showModal !== 'function') {
+      window.location.href = url;
+      return;
+    }
+    trigger.classList.add('is-loading');
+    fetch(url.split('?')[0] + '.js')
+      .then(function (r) {
+        if (!r.ok) throw r;
+        return r.json();
+      })
+      .then(function (product) {
+        fillQuick(product, trigger, url);
+        quickSheet.showModal();
+        lockScroll(true);
+      })
+      .catch(function () { window.location.href = url; })
+      .finally(function () { trigger.classList.remove('is-loading'); });
+  }
+
+  function fillQuick(product, trigger, url) {
+    var first = product.variants.find(function (v) { return v.available; }) || product.variants[0];
+    var card = trigger.closest('.htc-card');
+    var note = trigger.getAttribute('data-preorder-value');
+    var box = quickPart('options');
+    quickState = { product: product, trigger: trigger, selected: [] };
+    box.textContent = '';
+    product.options.forEach(function (option, index) {
+      var name = String(option.name).toLowerCase();
+      var isColor = COLOR_NAMES.indexOf(name) > -1;
+      var isSize = SIZE_NAMES.indexOf(name) > -1;
+      var fieldset = document.createElement('fieldset');
+      var legend = document.createElement('legend');
+      var list = document.createElement('div');
+      fieldset.className = 'htc-opt';
+      legend.textContent = isColor ? quickSheet.getAttribute('data-label-color') : (isSize ? quickSheet.getAttribute('data-label-size') : option.name);
+      list.className = isColor ? 'htc-swatches' : 'htc-sizes';
+      quickState.selected[index] = isColor ? first.options[index] : null;
+      option.values.forEach(function (value) {
+        var label = document.createElement('label');
+        var input = document.createElement('input');
+        var face = document.createElement('span');
+        input.type = 'radio';
+        input.name = 'quick-option-' + index;
+        input.value = value;
+        input.checked = quickState.selected[index] === value;
+        input.setAttribute('data-quick-option', String(index));
+        label.appendChild(input);
+        label.appendChild(face);
+        if (isColor) {
+          var hidden = document.createElement('span');
+          var swatchName = document.createElement('span');
+          var dot = card && Array.prototype.find.call(card.querySelectorAll('.htc-card__swatches i'), function (el) { return el.title === value; });
+          hidden.className = 'visually-hidden';
+          hidden.textContent = value;
+          face.appendChild(hidden);
+          if (dot) face.style.background = dot.style.background;
+          swatchName.className = 'htc-swatch-name';
+          swatchName.setAttribute('aria-hidden', 'true');
+          swatchName.textContent = value;
+          label.appendChild(swatchName);
+        } else {
+          face.textContent = value;
+        }
+        list.appendChild(label);
+      });
+      fieldset.appendChild(legend);
+      fieldset.appendChild(list);
+      box.appendChild(fieldset);
+    });
+    quickPart('name').textContent = product.title;
+    quickPart('link').href = url;
+    quickPart('note').textContent = note || '';
+    quickPart('note').hidden = !note;
+    quickPart('error').hidden = true;
+    syncQuick();
+  }
+
+  function quickMatches(variant, skipIndex) {
+    return quickState.selected.every(function (value, i) {
+      return i === skipIndex || value === null || variant.options[i] === value;
+    });
+  }
+
+  function syncQuick() {
+    var product = quickState.product;
+    var submit = quickPart('submit');
+    var complete = quickState.selected.indexOf(null) === -1;
+    var current = product.variants.find(function (v) { return quickMatches(v, -1); }) || product.variants[0];
+    var image = current.featured_image ? current.featured_image.src : product.featured_image;
+    var img = quickPart('image');
+    var compare = quickPart('compare');
+    quickSheet.querySelectorAll('[data-quick-option]').forEach(function (input) {
+      var index = Number(input.getAttribute('data-quick-option'));
+      input.disabled = !product.variants.some(function (v) {
+        return v.available && v.options[index] === input.value && quickMatches(v, index);
+      });
+    });
+    if (image) img.src = image + (image.indexOf('?') > -1 ? '&' : '?') + 'width=240';
+    img.hidden = !image;
+    quickPart('price').textContent = money(current.price);
+    compare.hidden = !(current.compare_at_price > current.price);
+    compare.textContent = compare.hidden ? '' : money(current.compare_at_price);
+    quickState.variant = complete ? current : null;
+    submit.textContent = quickSheet.getAttribute(!complete ? 'data-label-choose' : (current.available ? 'data-label-add' : 'data-label-sold'));
+    submit.disabled = complete && !current.available;
+    if (complete) submit.removeAttribute('aria-disabled');
+    else submit.setAttribute('aria-disabled', 'true');
+  }
+
+  if (quickSheet) {
+    quickSheet.addEventListener('change', function (e) {
+      if (!e.target.matches('[data-quick-option]')) return;
+      quickState.selected[Number(e.target.getAttribute('data-quick-option'))] = e.target.value;
+      quickPart('error').hidden = true;
+      syncQuick();
+    });
+    quickSheet.addEventListener('click', function (e) {
+      if (e.target === quickSheet || e.target.closest('[data-quick-close]')) quickSheet.close();
+      var submit = e.target.closest('[data-quick-submit]');
+      if (!submit) return;
+      if (!quickState.variant) {
+        var open = Array.prototype.find.call(quickSheet.querySelectorAll('[data-quick-option]:not(:disabled)'), function (input) {
+          return quickState.selected[Number(input.getAttribute('data-quick-option'))] === null;
+        });
+        if (open) open.focus();
+        return;
+      }
+      submit.classList.add('is-loading');
+      addItems([cartItem(quickState.variant.id, quickState.trigger)], submit, function () { quickSheet.close(); })
+        .catch(function (err) {
+          quickPart('error').textContent = (err && err.description) || quickSheet.getAttribute('data-label-error');
+          quickPart('error').hidden = false;
+        });
+    });
+    quickSheet.addEventListener('close', function () { lockScroll(Boolean(drawer && drawer.open)); });
+  }
 
   function sizeMissing() {
     var picker = document.querySelector('[data-size-picker]');
@@ -615,6 +764,8 @@
       var next = map[key];
       var img = node.querySelector('img');
       if (!next || !img) return;
+      var file = function (src) { return String(src || '').split('?')[0].replace(/^https?:/, ''); };
+      if (file(img.getAttribute('src')) === file(next.src)) return;
       img.src = next.src;
       if (next.srcset) img.srcset = next.srcset;
       if (next.alt) img.alt = next.alt;

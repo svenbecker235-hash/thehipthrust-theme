@@ -2,8 +2,10 @@
   assign current = product.selected_or_first_available_variant
   assign color_now = ''
   for opt in product.options_with_values
-    assign o_name = opt.name | downcase
-    if o_name == 'color' or o_name == 'colour' or o_name == 'farbe'
+    capture o_kind
+      render 'htc-option-kind', name: opt.name
+    endcapture
+    if o_kind == 'color'
       assign color_i = opt.position | minus: 1
       assign color_now = current.options[color_i]
     endif
@@ -52,15 +54,16 @@
           {%- assign map_count = 0 -%}
           {%- if slug != blank -%}
             {%- for opt in product.options_with_values -%}
-              {%- assign opt_name = opt.name | downcase -%}
-              {%- if opt_name == 'color' or opt_name == 'colour' or opt_name == 'farbe' -%}
+              {%- capture opt_kind -%}{% render 'htc-option-kind', name: opt.name %}{%- endcapture -%}
+              {%- if opt_kind == 'color' -%}
                 {%- for value in opt.values -%}
                   {%- assign value_name = value.name | default: value | downcase | strip -%}
                   {%- for media in product.media -%}
                     {%- assign alt_down = media.alt | downcase -%}
                     {%- if media.media_type == 'image' and alt_down contains value_name and alt_down contains slug -%}
                       {%- if map_count > 0 -%},{%- endif -%}
-                      {{ value_name | json }}: {"src": {{ media | image_url: width: 900 | json }}, "srcset": {{ media | image_url: width: 900 | json }}, "alt": {{ media.alt | json }}}
+                      {%- capture map_srcset -%}{{ media | image_url: width: 320 }} 320w, {{ media | image_url: width: 480 }} 480w, {{ media | image_url: width: 720 }} 720w, {{ media | image_url: width: 900 }} 900w{%- endcapture -%}
+                      {{ value_name | json }}: {"src": {{ media | image_url: width: 900 | json }}, "srcset": {{ map_srcset | json }}, "alt": {{ media.alt | json }}}
                       {%- assign map_count = map_count | plus: 1 -%}
                     {%- endif -%}
                   {%- endfor -%}

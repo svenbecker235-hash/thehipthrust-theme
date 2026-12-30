@@ -63,8 +63,10 @@
       {{ 'htc-modern.css' | asset_url | stylesheet_tag }}
     {%- endif -%}
     {%- if template.name == 'index' -%}
-      <link rel="preload" as="image" href="{{ 'htc-v4-08-solo-dark-hoodie-headphones.webp' | asset_url }}" media="(max-width: 767px)" fetchpriority="high">
-      <link rel="preload" as="image" href="{{ 'htc-v4-06-solo-night-snowmobile.webp' | asset_url }}" media="(min-width: 768px)" fetchpriority="high">
+      {%- assign hero_m = 'htc-v4-08-solo-dark-hoodie-headphones.webp' | asset_url -%}
+      {%- assign hero_d = 'htc-v4-06-solo-night-snowmobile.webp' | asset_url -%}
+      <link rel="preload" as="image" href="{{ hero_m }}" imagesrcset="{{ hero_m }}&width=540 540w, {{ hero_m }}&width=720 720w, {{ hero_m }} 1024w" imagesizes="100vw" media="(max-width: 767px)" fetchpriority="high">
+      <link rel="preload" as="image" href="{{ hero_d }}" imagesrcset="{{ hero_d }}&width=360 360w, {{ hero_d }}&width=540 540w, {{ hero_d }}&width=720 720w, {{ hero_d }}&width=1000 1000w, {{ hero_d }}&width=1400 1400w, {{ hero_d }} 1672w" imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high">
     {%- endif -%}
     {%- if template.name == 'product' and product != blank -%}
       {%- assign lcp_media = nil -%}
@@ -89,6 +91,7 @@
     </main>
     {% section 'nachtform-footer' %}
     {% section 'htc-cart-drawer' %}
+    {%- unless legacy -%}{% render 'htc-quick-sheet' %}{%- endunless -%}
     <script src="{{ 'htc-modern.js' | asset_url }}" defer></script>
   </body>
 </html>

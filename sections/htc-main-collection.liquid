@@ -10,6 +10,9 @@
     <header class="htc-collhead">
       <h1 id="CollectionTitle-{{ section.id }}">{{ heading | escape }}</h1>
       <p>{{ 'commerce.collection.count' | t: count: collection.products_count }}</p>
+      {%- if collection.description != blank and current_page == 1 -%}
+        <div class="htc-collhead__text">{{ collection.description }}</div>
+      {%- endif -%}
     </header>
 
     <form class="htc-toolbar" data-collection-filters>
@@ -58,7 +61,9 @@
           {%- for item in collection.products -%}
             {%- assign eager = false -%}
             {%- if forloop.index <= 4 -%}{%- assign eager = true -%}{%- endif -%}
-            {% render 'htc-card', card_product: item, heading_tag: 'h2', eager: eager %}
+            {%- assign priority = false -%}
+            {%- if forloop.first and current_page == 1 -%}{%- assign priority = true -%}{%- endif -%}
+            {% render 'htc-card', card_product: item, heading_tag: 'h2', eager: eager, priority: priority %}
           {%- endfor -%}
         </div>
         {%- if paginate.pages > 1 -%}

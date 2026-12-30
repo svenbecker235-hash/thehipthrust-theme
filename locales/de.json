@@ -98,7 +98,7 @@
       "sold_out": "Ausverkauft",
       "unavailable_variant": "{{ variant }} – nicht verfügbar",
       "variant": "Farbe und Größe",
-      "find_size": "Find your fit",
+      "find_size": "Größe & Passform",
       "price_note": "Kein Ausweis der Umsatzsteuer gemäß § 19 UStG, zzgl.",
       "shipping_costs": "Versandkosten",
       "delivery_de": "Voraussichtliche Lieferung: 4–10 Werktage.",
@@ -147,7 +147,7 @@
       "drop_shoulders": "Drop Shoulders"
     },
     "fit": {
-      "title": "Find your fit",
+      "title": "Größe & Passform",
       "hint_pump": "Locker geschnitten. Wähle nach den Maßen deines Lieblingsteils.",
       "hint_tee": "Kurz und körpernah. Die Länge entscheidet.",
       "hint_sweat": "Locker geschnitten. Vergleiche Brust, Länge und Ärmel.",
@@ -616,14 +616,30 @@
       "drop_detail_hem": "Taillierter Saum",
       "drop_detail_shoulders": "Überschnittene Schultern",
       "drop_detail_pocket": "Kängurutasche",
-      "drop_detail_cotton": "100 % Baumwolle, vorgewaschen"
+      "drop_detail_cotton": "100 % Baumwolle, vorgeschrumpft",
+      "fit_verdict_large": "Fällt etwas größer aus.",
+      "fit_verdict_small": "Fällt klein aus und liegt eng an.",
+      "fit_reference_loose": "Bei 1,68 m und 60 kg mit sportlicher Figur: {{ size }} für einen lockeren Sitz.",
+      "fit_reference_tight": "Bei 1,68 m und 60 kg mit sportlicher Figur: {{ size }} für den engen Look.",
+      "fit_alternative_tight": "Weniger eng: {{ size }}.",
+      "waist": "Bund",
+      "hip": "Hüfte",
+      "inseam": "Innenbein",
+      "outseam": "Außenlänge"
     },
     "nav": {
-      "bestsellers": "Bestseller"
+      "bestsellers": "Bestseller",
+      "language": "Sprache",
+      "contact": "Kontakt"
     },
     "card": {
       "sale": "Sale",
-      "quick_add": "{{ title }} schnell hinzufügen"
+      "quick_add": "{{ title }} schnell hinzufügen",
+      "preorder": "Vorbestellen",
+      "quick_title": "Größe wählen",
+      "quick_close": "Größenauswahl schließen",
+      "quick_details": "Zum Produkt",
+      "quick_error": "Das hat nicht geklappt. Bitte öffne die Produktseite."
     },
     "announce": {
       "default": "Gratisversand ab {{ amount }}",
@@ -667,7 +683,31 @@
       "ship_date": "19.01.2027",
       "button": "JETZT VORBESTELLEN",
       "note": "Versand ab {{ date }}. Lieferzeit 4–9 Werktage je nach Land.",
-      "property": "Versand ab {{ date }}"
+      "property": "Versand ab {{ date }}",
+      "label": "Vorbestellung"
+    },
+    "seo": {
+      "home_title": "Gymwear für Damen – Baby Tees und Oversized Pump Covers",
+      "home_description": "Entdecke kurze Baby Tees, lockere Pump Covers und Gymwear für Damen mit eigenen Club-Prints.",
+      "all_title": "Gymwear für Damen – alle Styles | The Hip Thrust Club",
+      "all_description": "Finde dein Gym-Outfit von Baby Tee und Crop Top bis zum Oversized Pump Cover. Vergleiche Farben und Schnitte und wähle deine Größe in der Maßtabelle."
+    },
+    "story": {
+      "kicker": "Größe & Passform",
+      "heading": "Finde deinen *perfekten Fit*",
+      "text": "Flach gemessen. Vergleiche die Maße am besten mit einem Teil, das dir gut passt.",
+      "verdict_oversized": "Fällt bewusst weit und kastig aus",
+      "verdict_loose": "Locker geschnitten mit tiefen Schultern",
+      "verdict_regular": "Klassisch geschnitten, nicht zu weit",
+      "verdict_tight": "Liegt bewusst eng an",
+      "tip_loose": "Zwischen zwei Größen? Nimm die kleinere für einen etwas kompakteren Sitz.",
+      "tip_regular": "Zwischen zwei Größen? Nimm die größere, wenn du gern eine Lage darunter trägst.",
+      "tip_tight": "Der Schnitt liegt bewusst eng an. Zwischen zwei Größen nimmst du die größere.",
+      "label_tight": "Körpernah",
+      "label_regular": "Regular",
+      "label_loose": "Oversized",
+      "detail_heavy": "Spürbar *schwer*",
+      "detail_soft": "Spürbar *weich*"
     }
   }
 }
