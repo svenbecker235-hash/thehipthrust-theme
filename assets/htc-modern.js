@@ -458,7 +458,7 @@
     var card = trigger.closest('.htc-card');
     var note = trigger.getAttribute('data-preorder-value');
     var box = quickPart('options');
-    quickState = { product: product, trigger: trigger, selected: [] };
+    quickState = { product: product, trigger: trigger, selected: [], colors: [] };
     box.textContent = '';
     product.options.forEach(function (option, index) {
       var name = String(option.name).toLowerCase();
@@ -471,6 +471,7 @@
       legend.textContent = isColor ? quickSheet.getAttribute('data-label-color') : (isSize ? quickSheet.getAttribute('data-label-size') : option.name);
       list.className = isColor ? 'htc-swatches' : 'htc-sizes';
       quickState.selected[index] = isColor ? first.options[index] : null;
+      quickState.colors[index] = isColor;
       option.values.forEach(function (value) {
         var label = document.createElement('label');
         var input = document.createElement('input');
@@ -528,7 +529,7 @@
     quickSheet.querySelectorAll('[data-quick-option]').forEach(function (input) {
       var index = Number(input.getAttribute('data-quick-option'));
       input.disabled = !product.variants.some(function (v) {
-        return v.available && v.options[index] === input.value && quickMatches(v, index);
+        return v.available && v.options[index] === input.value && (quickState.colors[index] || quickMatches(v, index));
       });
     });
     if (image) img.src = image + (image.indexOf('?') > -1 ? '&' : '?') + 'width=240';
@@ -546,7 +547,15 @@
   if (quickSheet) {
     quickSheet.addEventListener('change', function (e) {
       if (!e.target.matches('[data-quick-option]')) return;
-      quickState.selected[Number(e.target.getAttribute('data-quick-option'))] = e.target.value;
+      var changed = Number(e.target.getAttribute('data-quick-option'));
+      quickState.selected[changed] = e.target.value;
+      var fits = quickState.product.variants.some(function (v) { return v.available && quickMatches(v, -1); });
+      if (quickState.colors[changed] && !fits) {
+        quickState.selected = quickState.selected.map(function (value, i) { return quickState.colors[i] ? value : null; });
+        quickSheet.querySelectorAll('[data-quick-option]').forEach(function (input) {
+          if (!quickState.colors[Number(input.getAttribute('data-quick-option'))]) input.checked = false;
+        });
+      }
       quickPart('error').hidden = true;
       syncQuick();
     });

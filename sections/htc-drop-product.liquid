@@ -18,6 +18,7 @@
     capture o_kind
       render 'htc-option-kind', name: opt.name
     endcapture
+    assign o_kind = o_kind | strip
     if o_kind == 'color'
       assign color_pos = opt.position
     elsif o_kind == 'size'

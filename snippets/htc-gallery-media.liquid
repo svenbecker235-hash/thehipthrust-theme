@@ -45,6 +45,7 @@
             capture opt_kind
               render 'htc-option-kind', name: opt.name
             endcapture
+            assign opt_kind = opt_kind | strip
             if opt_kind == 'color'
               for value in opt.values
                 assign value_name = value.name | default: value | downcase | strip

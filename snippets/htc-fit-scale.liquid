@@ -18,6 +18,7 @@
     capture fit_kind
       render 'htc-option-kind', name: fit_opt.name
     endcapture
+    assign fit_kind = fit_kind | strip
     if fit_kind == 'size'
       for fit_value in fit_opt.values
         assign fit_name = fit_value.name | default: fit_value | upcase

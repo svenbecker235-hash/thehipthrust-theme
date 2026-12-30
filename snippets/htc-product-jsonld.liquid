@@ -10,6 +10,7 @@
     capture opt_kind
       render 'htc-option-kind', name: opt_name
     endcapture
+    assign opt_kind = opt_kind | strip
     if opt_kind == 'color'
       assign color_i = forloop.index0
     elsif opt_kind == 'size'
