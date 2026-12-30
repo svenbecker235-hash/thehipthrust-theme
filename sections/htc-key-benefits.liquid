@@ -28,6 +28,8 @@
             assign benefit_caption = 'modern.product.benefit_chest' | t
           elsif benefit_caption == 'Ribbed hem' or benefit_caption == 'Rippbund am Saum'
             assign benefit_caption = 'modern.product.benefit_hem' | t
+          elsif benefit_caption == 'Oversized hood' or benefit_caption == 'Oversized Kapuze'
+            assign benefit_caption = 'modern.product.benefit_hood' | t
           elsif benefit_caption == 'Kangaroo pocket' or benefit_caption == 'Kängurutasche'
             assign benefit_caption = 'modern.product.benefit_pocket' | t
           endif
