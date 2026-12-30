@@ -89,6 +89,6 @@
       <div class="htc-fit__labels"><span>{{ 'modern.product.fit_small' | t }}</span><span>{{ 'modern.product.fit_true' | t }}</span><span>{{ 'modern.product.fit_large' | t }}</span></div>
     </div>
     <p class="htc-fit__text">{{ fit_verdict }} {{ fit_reference }}{% if fit_alternative != blank %} {{ fit_alternative }}{% endif %}</p>
-    <p class="htc-fit__source">{{ 'modern.product.fit_source' | t }}</p>
+    {% render 'htc-fit-source' %}
   </div>
 {%- endif -%}

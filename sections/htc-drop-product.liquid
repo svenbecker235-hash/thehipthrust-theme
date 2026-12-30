@@ -110,6 +110,7 @@
       {%- if current.compare_at_price > current.price -%}<s data-compare>{{ current.compare_at_price | money }}</s>{%- else -%}<s data-compare hidden></s>{%- endif -%}
       <span data-price class="{% if current.compare_at_price > current.price %}is-sale{% endif %}">{{ current.price | money }}</span>
     </p>
+    {% render 'htc-shipping-note', section: section %}
     {%- form 'product', product, id: form_id, data-product-form: '' -%}
       <input type="hidden" name="id" value="" data-variant-id>
       {%- if is_preorder -%}
@@ -131,7 +132,7 @@
               {%- assign opt_label = 'modern.product.option_size' | t -%}
             {%- endif -%}
           {%- endif -%}
-          <fieldset class="htc-opt" data-option-group data-pos="{{ opt.position }}" {% if is_size %}data-size-picker id="SizePicker-{{ section.id }}"{% endif %}>
+          <fieldset class="htc-opt" data-option-group data-pos="{{ opt.position }}" {% if is_size %}data-size-picker id="SizePicker-{{ section.id }}" data-size-needed="{{ 'modern.product.size_needed' | t | escape }}" aria-describedby="SizeError-{{ section.id }}"{% endif %}>
             <legend class="htc-opt__head">
               <span>
                 {{ opt_label | escape }}
@@ -176,12 +177,15 @@
                 <div class="htc-fit__labels"><span>{{ 'modern.product.fit_small' | t }}</span><span>{{ 'modern.product.fit_true' | t }}</span><span>{{ 'modern.product.fit_large' | t }}</span></div>
               </div>
               <p class="htc-fit__text">{{ 'modern.product.fit_verdict_oversized' | t }} {{ 'modern.product.fit_reference' | t: size: fit_size }}{% if fit_size_alt != blank %} {{ 'modern.product.fit_alternative' | t: size: fit_size_alt }}{% endif %}</p>
-              <p class="htc-fit__source">{{ 'modern.product.fit_source' | t }}</p>
+              {% render 'htc-fit-source' %}
             </div>
+          {%- endif -%}
+          {%- if is_size -%}
+            {% render 'htc-size-error', section_id: section.id %}
           {%- endif -%}
         {%- endfor -%}
       {%- endunless -%}
-      <button class="htc-btn htc-btn--full" type="submit" name="add" data-atc data-choose="{{ 'commerce.product.choose_size' | t | escape }}" data-add="{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t | escape }}{% endif %}" data-sold="{{ 'commerce.product.sold_out' | t | escape }}" {% if needs_size %}aria-disabled="true"{% elsif current.available == false %}disabled{% endif %}>
+      <button class="htc-btn htc-btn--full" type="submit" name="add" data-atc data-choose="{{ 'commerce.product.choose_size' | t | escape }}" data-add="{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t | escape }}{% endif %}" data-sold="{{ 'commerce.product.sold_out' | t | escape }}" {% if current.available == false and needs_size == false %}disabled{% endif %}>
         {%- if needs_size -%}{{ 'commerce.product.choose_size' | t }}{%- elsif current.available -%}{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t }}{% endif %}{%- else -%}{{ 'commerce.product.sold_out' | t }}{%- endif -%}
       </button>
     {%- endform -%}
@@ -216,7 +220,18 @@
               {%- elsif trust_count == 2 -%}
                 {{ 'modern.product.trust_return' | t }}
               {%- elsif trust_count == 3 -%}
-                {{ 'modern.product.trust_pay' | t }}
+                {%- liquid
+                  assign pay_copy = 'modern.product.trust_pay' | t
+                  if htc_is_us
+                    assign pay_copy = 'modern.product.trust_pay_us' | t
+                    if section.settings.trust_pay_us != blank
+                      assign pay_copy = section.settings.trust_pay_us
+                    endif
+                  elsif section.settings.trust_pay != blank
+                    assign pay_copy = section.settings.trust_pay
+                  endif
+                -%}
+                {{ pay_copy | escape }}
               {%- else -%}
                 {{ block.settings.text | escape }}
               {%- endif -%}
@@ -341,7 +356,12 @@
     {"type": "header", "content": "Fit"},
     {"type": "text", "id": "fit_size", "label": "Recommended size at 168 cm / 60 kg", "info": "Work it out from the garment measurements. Leave empty to hide the fit block. The fit text describes an oversized garment."},
     {"type": "text", "id": "fit_size_alt", "label": "Size for a less roomy fit"},
-    {"type": "range", "id": "fit_position", "label": "Marker position", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 90}
+    {"type": "range", "id": "fit_position", "label": "Marker position", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 90},
+    {"type": "header", "content": "Price and trust"},
+    {"type": "checkbox", "id": "show_shipping_note", "label": "Show shipping note under the price", "default": true},
+    {"type": "text", "id": "shipping_note", "label": "Shipping note", "info": "Leave empty to use the translation (zzgl. Versand / plus shipping)."},
+    {"type": "text", "id": "trust_pay", "label": "Payment methods DE/EU", "info": "Leave empty to use the translation."},
+    {"type": "text", "id": "trust_pay_us", "label": "Payment methods US", "info": "Leave empty to use the translation."}
   ],
   "blocks": [
     {

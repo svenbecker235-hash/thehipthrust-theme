@@ -587,7 +587,7 @@
       "trust_ship_us": "Gratisversand in die USA ab $100",
       "shipping_fallback_us": "Versand in die USA ab 4,96 $, gratis ab 100 $.",
       "trust_return": "14 Tage Widerruf",
-      "trust_pay": "Sicher bezahlen mit Shop Pay, Apple Pay und Karte",
+      "trust_pay": "Sicher bezahlen mit PayPal, Klarna, Apple Pay, Shop Pay und Karte",
       "option_color": "Farbe",
       "option_size": "Größe",
       "fit_title": "Passform",
@@ -597,7 +597,7 @@
       "fit_verdict_oversized": "Fällt deutlich größer aus.",
       "fit_reference": "Bei 1,68 m und 60 kg mit sportlicher Figur: {{ size }} für den Oversized-Look.",
       "fit_alternative": "Weniger weit: {{ size }}.",
-      "fit_source": "Aus den Produktmaßen berechnet, nicht anprobiert.",
+      "fit_source": "Unsere Empfehlung basiert auf den genauen Maßen des Teils. Vergleich sie gern in der",
       "material_fit": "Material & Passform",
       "material_care": "Material & Pflege",
       "care": "Pflege",
@@ -623,7 +623,11 @@
       "hip": "Hüfte",
       "inseam": "Innenbein",
       "outseam": "Außenlänge",
-      "hem": "Saum"
+      "hem": "Saum",
+      "shipping_note": "zzgl. Versand",
+      "size_needed": "Bitte wähle eine Größe",
+      "trust_pay_us": "Sicher bezahlen mit PayPal, Shop Pay, Apple Pay und Karte",
+      "fit_source_link": "Größentabelle"
     },
     "nav": {
       "bestsellers": "Bestseller",
@@ -647,7 +651,8 @@
       "unit_d": "T",
       "unit_h": "STD",
       "unit_m": "MIN",
-      "unit_s": "S"
+      "unit_s": "S",
+      "countdown_preorder": "JETZT VORBESTELLEN · DROP IN"
     },
     "home": {
       "categories": "Nach Kategorie shoppen",

@@ -585,7 +585,7 @@
       "material_fallback": "Materiale e cura: vedi l’etichetta e i dettagli del prodotto.",
       "trust_ship": "Free shipping from €60 in Germany",
       "trust_return": "Reso entro 14 giorni",
-      "trust_pay": "Pagamento sicuro con Shop Pay, Apple Pay e carta",
+      "trust_pay": "Pagamento sicuro con PayPal, Klarna, Apple Pay, Shop Pay e carta",
       "option_color": "Colore",
       "option_size": "Taglia",
       "trust_ship_us": "Spedizione gratuita negli USA da 100 $",
@@ -597,7 +597,7 @@
       "fit_verdict_oversized": "Veste decisamente grande.",
       "fit_reference": "Con 1,68 m, 60 kg e corporatura atletica: {{ size }} per un look oversize.",
       "fit_alternative": "Meno ampia: {{ size }}.",
-      "fit_source": "Calcolato dalle misure del capo, senza prova.",
+      "fit_source": "Il nostro consiglio si basa sulle misure esatte del capo. Confrontale nella",
       "material_fit": "Materiale e vestibilità",
       "material_care": "Materiale e cura",
       "care": "Cura",
@@ -623,7 +623,11 @@
       "hip": "Fianchi",
       "inseam": "Interno gamba",
       "outseam": "Lunghezza esterna",
-      "hem": "Orlo"
+      "hem": "Orlo",
+      "shipping_note": "più spedizione",
+      "size_needed": "Scegli una taglia",
+      "trust_pay_us": "Pagamento sicuro con PayPal, Shop Pay, Apple Pay e carta",
+      "fit_source_link": "guida alle taglie"
     },
     "nav": {
       "bestsellers": "Bestsellers",
@@ -647,7 +651,8 @@
       "unit_h": "H",
       "unit_m": "M",
       "unit_s": "S",
-      "us": "Spedizione gratuita negli USA da {{ amount }}"
+      "us": "Spedizione gratuita negli USA da {{ amount }}",
+      "countdown_preorder": "PREORDINA ORA · DROP TRA"
     },
     "home": {
       "categories": "Shop by category",
