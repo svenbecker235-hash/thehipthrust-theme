@@ -53,6 +53,12 @@
         {%- capture benefit_media_map -%}
           {
           {%- assign map_count = 0 -%}
+          {%- if block.settings.image != blank -%}
+            {%- assign fallback_alt = block.settings.image.alt | default: benefit_caption -%}
+            {%- capture map_srcset -%}{{ block.settings.image | image_url: width: 320 }} 320w, {{ block.settings.image | image_url: width: 480 }} 480w, {{ block.settings.image | image_url: width: 720 }} 720w, {{ block.settings.image | image_url: width: 900 }} 900w{%- endcapture -%}
+            "": {"src": {{ block.settings.image | image_url: width: 900 | json }}, "srcset": {{ map_srcset | json }}, "alt": {{ fallback_alt | json }}}
+            {%- assign map_count = 1 -%}
+          {%- endif -%}
           {%- if slug != blank -%}
             {%- for opt in product.options_with_values -%}
               {%- capture opt_kind -%}{% render 'htc-option-kind', name: opt.name %}{%- endcapture -%}{%- assign opt_kind = opt_kind | strip -%}
@@ -81,6 +87,7 @@
             {%- else -%}
               {{ 'image' | placeholder_svg_tag }}
             {%- endif -%}
+            <template>{{ 'image' | placeholder_svg_tag }}</template>
           </div>
           {%- if benefit_caption != blank -%}
             <p class="htc-benefits__caption">{{ benefit_caption | escape }}</p>

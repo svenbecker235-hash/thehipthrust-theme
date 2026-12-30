@@ -1,6 +1,7 @@
 {% doc %}
   Renders product gallery slides. Selected colour images come first.
-  Hides size-chart images. Hides POD mockups when lifestyle photos exist.
+  Hides size-chart images. Hides POD mockups when lifestyle photos exist, but keeps
+  the mockups of a colour that has no photo of its own while other colours do.
   @param {product} product
   @param {string} color_now
   @param {boolean} [only_color] - Hides photos of other colours; the script swaps them on colour change
@@ -10,51 +11,63 @@
   assign gallery_count = 0
   assign match_count = 0
   assign photo_count = 0
+  assign photo_colors = '|'
+  assign kind_list = ''
+  assign color_list = ''
   for media in product.media
+    assign media_kind = 'other'
+    assign media_color = ''
     if media.media_type == 'image'
       capture media_kind
         render 'htc-media-kind', alt: media.alt
       endcapture
       assign media_kind = media_kind | strip
+      assign alt_down = media.alt | downcase
+      for opt in product.options_with_values
+        capture opt_kind
+          render 'htc-option-kind', name: opt.name
+        endcapture
+        assign opt_kind = opt_kind | strip
+        if opt_kind == 'color'
+          for value in opt.values
+            assign value_name = value.name | default: value | downcase | strip
+            if value_name != blank and alt_down contains value_name
+              assign media_color = value_name
+            endif
+          endfor
+        endif
+      endfor
       if media_kind == 'photo'
         assign photo_count = photo_count | plus: 1
+        if media_color != blank
+          assign photo_colors = photo_colors | append: media_color | append: '|'
+        endif
       endif
     endif
+    assign kind_list = kind_list | append: media_kind | append: '|'
+    assign color_list = color_list | append: media_color | append: '|'
   endfor
+  assign kind_list = kind_list | split: '|'
+  assign color_list = color_list | split: '|'
 -%}
 {%- if product.media.size > 0 -%}
   {%- for pass in (1..2) -%}
     {%- for media in product.media -%}
       {%- if media.media_type == 'image' -%}
         {%- liquid
-          capture media_kind
-            render 'htc-media-kind', alt: media.alt
-          endcapture
-          assign media_kind = media_kind | strip
+          assign media_kind = kind_list[forloop.index0]
+          assign media_color = color_list[forloop.index0]
+          assign hide_slide = false
           assign skip_media = false
           if media_kind == 'chart'
             assign skip_media = true
           endif
           if photo_count > 0 and media_kind == 'pod'
-            assign skip_media = true
-          endif
-          assign media_color = ''
-          assign hide_slide = false
-          assign alt_down = media.alt | downcase
-          for opt in product.options_with_values
-            capture opt_kind
-              render 'htc-option-kind', name: opt.name
-            endcapture
-            assign opt_kind = opt_kind | strip
-            if opt_kind == 'color'
-              for value in opt.values
-                assign value_name = value.name | default: value | downcase | strip
-                if value_name != blank and alt_down contains value_name
-                  assign media_color = value_name
-                endif
-              endfor
+            assign color_probe = media_color | prepend: '|' | append: '|'
+            if media_color == blank or photo_colors == '|' or photo_colors contains color_probe
+              assign skip_media = true
             endif
-          endfor
+          endif
           if only_color and match_count > 0 and media_color != blank and media_color != color_key
             assign hide_slide = true
           endif
