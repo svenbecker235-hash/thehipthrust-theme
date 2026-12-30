@@ -5,6 +5,7 @@
     capture o_kind
       render 'htc-option-kind', name: opt.name
     endcapture
+    assign o_kind = o_kind | strip
     if o_kind == 'color'
       assign color_i = opt.position | minus: 1
       assign color_now = current.options[color_i]
@@ -54,7 +55,7 @@
           {%- assign map_count = 0 -%}
           {%- if slug != blank -%}
             {%- for opt in product.options_with_values -%}
-              {%- capture opt_kind -%}{% render 'htc-option-kind', name: opt.name %}{%- endcapture -%}
+              {%- capture opt_kind -%}{% render 'htc-option-kind', name: opt.name %}{%- endcapture -%}{%- assign opt_kind = opt_kind | strip -%}
               {%- if opt_kind == 'color' -%}
                 {%- for value in opt.values -%}
                   {%- assign value_name = value.name | default: value | downcase | strip -%}

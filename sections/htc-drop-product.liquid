@@ -18,6 +18,7 @@
     capture o_kind
       render 'htc-option-kind', name: opt.name
     endcapture
+    assign o_kind = o_kind | strip
     if o_kind == 'color'
       assign color_pos = opt.position
     elsif o_kind == 'size'
@@ -109,15 +110,6 @@
       {%- if current.compare_at_price > current.price -%}<s data-compare>{{ current.compare_at_price | money }}</s>{%- else -%}<s data-compare hidden></s>{%- endif -%}
       <span data-price class="{% if current.compare_at_price > current.price %}is-sale{% endif %}">{{ current.price | money }}</span>
     </p>
-    <p class="htc-tax">
-      {{ 'modern.product.plus' | t }}
-      {%- if shop.shipping_policy.url != blank -%}
-        <a href="{{ shop.shipping_policy.url }}">{{ 'modern.product.shipping_word' | t }}</a>
-      {%- else -%}
-        {{ 'modern.product.shipping_word' | t }}
-      {%- endif -%}
-    </p>
-
     {%- form 'product', product, id: form_id, data-product-form: '' -%}
       <input type="hidden" name="id" value="" data-variant-id>
       {%- if is_preorder -%}
@@ -220,7 +212,7 @@
           {%- unless hide_trust -%}
             <li {{ block.shopify_attributes }}>
               {%- if trust_count == 1 -%}
-                {% if htc_is_us %}{{ 'modern.product.trust_ship_us' | t }}{% else %}{{ 'modern.product.trust_ship' | t }}{% endif %}
+                {% if shop.shipping_policy.url != blank %}<a href="{{ shop.shipping_policy.url }}">{% if htc_is_us %}{{ 'modern.product.trust_ship_us' | t }}{% else %}{{ 'modern.product.trust_ship' | t }}{% endif %}</a>{% else %}{% if htc_is_us %}{{ 'modern.product.trust_ship_us' | t }}{% else %}{{ 'modern.product.trust_ship' | t }}{% endif %}{% endif %}
               {%- elsif trust_count == 2 -%}
                 {{ 'modern.product.trust_return' | t }}
               {%- elsif trust_count == 3 -%}

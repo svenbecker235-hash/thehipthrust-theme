@@ -15,6 +15,7 @@
     capture table_kind
       render 'htc-option-kind', name: table_opt.name
     endcapture
+    assign table_kind = table_kind | strip
     if table_kind == 'size'
       for table_value in table_opt.values
         assign table_name = table_value.name | default: table_value | upcase

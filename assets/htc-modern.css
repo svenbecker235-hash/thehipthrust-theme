@@ -605,6 +605,7 @@ body.htc-modern:not(.htc-legacy) .lux-split__text { margin: 12px 0 24px; }
 .htc-sizes input:disabled + span { text-decoration: line-through; opacity: .55; cursor: not-allowed; }
 .htc-colorname { font-weight: 400; }
 .htc-trust { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.htc-trust a { color: inherit; text-underline-offset: 3px; }
 .htc-acc details { border-top: 1px solid #111111; }
 .htc-acc summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
 .htc-sticky-atc {
@@ -662,8 +663,6 @@ body.htc-modern .htc-remove:hover, body.htc-modern .htc-remove:focus-visible { t
 .htc-upsell { display: grid; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #E5E5E5; }
 .htc-upsell__row { display: grid; grid-template-columns: 80px 1fr; gap: 10px; }
 .htc-upsell img { width: 80px; height: 100px; object-fit: cover; }
-.htc-tax { margin: 0; font-size: 14px; }
-.htc-tax a { color: #1F3A5F; }
 .htc-pagecart { padding: 32px 0 64px; }
 
 .htc-footer { background: #111111; color: #FFFFFF; padding: 48px 16px 32px; }
