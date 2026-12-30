@@ -622,7 +622,8 @@
       "waist": "Bund",
       "hip": "Hüfte",
       "inseam": "Innenbein",
-      "outseam": "Außenlänge"
+      "outseam": "Außenlänge",
+      "hem": "Saum"
     },
     "nav": {
       "bestsellers": "Bestseller",
@@ -680,6 +681,7 @@
       "ship_date": "19.01.2027",
       "button": "JETZT VORBESTELLEN",
       "note": "Versand ab {{ date }}. Lieferzeit 4–9 Werktage je nach Land.",
+      "note_de": "Versand ab {{ date }}. Lieferzeit in Deutschland {{ days }} Werktage.",
       "property": "Versand ab {{ date }}",
       "label": "Vorbestellung"
     },

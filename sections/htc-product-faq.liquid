@@ -12,6 +12,8 @@
 {%- assign htc_is_eu = false -%}
 {%- assign htc_country = localization.country.iso_code | upcase -%}
 {%- if htc_eu_codes contains htc_country -%}{%- assign htc_is_eu = true -%}{%- endif -%}
+{%- capture faq_preorder -%}{% render 'htc-preorder-resolve', product: product %}{%- endcapture -%}
+{%- assign faq_preorder = faq_preorder | strip | split: '|||' -%}
 {% liquid
   assign key = request.locale.iso_code
   assign data = product.metafields.nachtform.specs.value
@@ -52,7 +54,7 @@
     </details>
     <details>
       <summary>{% if de %}Wann kommt meine Bestellung an?{% else %}When will my order arrive?{% endif %}</summary>
-      <p>{% if localization.country.iso_code == 'DE' %}{{ 'commerce.product.delivery_de' | t }}{% elsif us %}{{ 'commerce.product.delivery_us' | t }}{% else %}{{ 'commerce.product.delivery_abroad' | t }}{% endif %} {{ 'commerce.product.production_note' | t }}</p>
+      <p>{% if faq_preorder[0] == '1' %}{{ faq_preorder[3] | escape }}{% elsif localization.country.iso_code == 'DE' %}{{ 'commerce.product.delivery_de' | t }}{% elsif us %}{{ 'commerce.product.delivery_us' | t }}{% else %}{{ 'commerce.product.delivery_abroad' | t }}{% endif %}{% unless faq_preorder[0] == '1' %} {{ 'commerce.product.production_note' | t }}{% endunless %}</p>
     </details>
     {%- if shrink contains 'vorgeschrumpft' -%}
     <details>

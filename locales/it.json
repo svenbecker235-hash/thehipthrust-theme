@@ -622,7 +622,8 @@
       "waist": "Vita",
       "hip": "Fianchi",
       "inseam": "Interno gamba",
-      "outseam": "Lunghezza esterna"
+      "outseam": "Lunghezza esterna",
+      "hem": "Orlo"
     },
     "nav": {
       "bestsellers": "Bestsellers",
@@ -680,6 +681,7 @@
       "ship_date": "19/01/2027",
       "button": "PREORDINA ORA",
       "note": "Spedizione dal {{ date }}. Consegna in 4–9 giorni lavorativi a seconda del paese.",
+      "note_de": "Spedizione dal {{ date }}. Consegna in Germania in {{ days }} giorni lavorativi.",
       "property": "Spedizione dal {{ date }}",
       "label": "Preordine"
     },
