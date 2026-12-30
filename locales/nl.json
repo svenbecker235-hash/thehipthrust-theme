@@ -622,7 +622,8 @@
       "waist": "Taille",
       "hip": "Heup",
       "inseam": "Binnenbeen",
-      "outseam": "Buitenlengte"
+      "outseam": "Buitenlengte",
+      "hem": "Zoom"
     },
     "nav": {
       "bestsellers": "Bestsellers",
@@ -680,6 +681,7 @@
       "ship_date": "19-01-2027",
       "button": "NU PRE-ORDEREN",
       "note": "Verzending vanaf {{ date }}. Levering in 4–9 werkdagen, afhankelijk van het land.",
+      "note_de": "Verzending vanaf {{ date }}. Levering in Duitsland in {{ days }} werkdagen.",
       "property": "Verzending vanaf {{ date }}",
       "label": "Pre-order"
     },

@@ -622,7 +622,8 @@
       "waist": "Waist",
       "hip": "Hip",
       "inseam": "Inseam",
-      "outseam": "Outseam"
+      "outseam": "Outseam",
+      "hem": "Hem"
     },
     "nav": {
       "bestsellers": "Bestsellers",
@@ -680,6 +681,7 @@
       "ship_date": "Jan 19, 2027",
       "button": "PRE-ORDER NOW",
       "note": "Ships from {{ date }}. Delivery 4–9 business days depending on country.",
+      "note_de": "Ships from {{ date }}. Delivery within Germany {{ days }} business days.",
       "property": "Ships from {{ date }}",
       "label": "Pre-order"
     },

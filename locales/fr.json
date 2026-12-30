@@ -622,7 +622,8 @@
       "waist": "Taille",
       "hip": "Hanches",
       "inseam": "Entrejambe",
-      "outseam": "Longueur extérieure"
+      "outseam": "Longueur extérieure",
+      "hem": "Ourlet"
     },
     "nav": {
       "bestsellers": "Bestsellers",
@@ -680,6 +681,7 @@
       "ship_date": "19/01/2027",
       "button": "PRÉCOMMANDER",
       "note": "Expédition à partir du {{ date }}. Livraison en 4 à 9 jours ouvrés selon le pays.",
+      "note_de": "Expédition à partir du {{ date }}. Livraison en Allemagne en {{ days }} jours ouvrés.",
       "property": "Expédition à partir du {{ date }}",
       "label": "Précommande"
     },

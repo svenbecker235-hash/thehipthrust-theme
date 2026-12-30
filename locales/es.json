@@ -622,7 +622,8 @@
       "waist": "Cintura",
       "hip": "Cadera",
       "inseam": "Entrepierna",
-      "outseam": "Largo exterior"
+      "outseam": "Largo exterior",
+      "hem": "Bajo"
     },
     "nav": {
       "bestsellers": "Bestsellers",
@@ -680,6 +681,7 @@
       "ship_date": "19/01/2027",
       "button": "RESERVAR AHORA",
       "note": "Envío a partir del {{ date }}. Entrega en 4–9 días laborables según el país.",
+      "note_de": "Envío a partir del {{ date }}. Entrega en Alemania en {{ days }} días laborables.",
       "property": "Envío a partir del {{ date }}",
       "label": "Preventa"
     },

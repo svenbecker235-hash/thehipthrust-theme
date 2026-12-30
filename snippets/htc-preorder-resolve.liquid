@@ -2,6 +2,8 @@
   Resolves pre-order copy for the current locale.
   A product is on pre-order when preorder_enabled is on and the product is in
   preorder_products or its handle is listed in preorder_handles.
+  The metafield htc.delivery_days_de (for example "1–3") replaces the general delivery time.
+  It covers Germany only, so other countries see just the shipping date.
   Outputs: on|||date|||label|||note|||property
   @param {product} product
 {% enddoc %}
@@ -39,5 +41,13 @@
     assign preorder_note = 'modern.preorder.note' | t: date: preorder_date
   endif
   assign preorder_property = 'modern.preorder.property' | t: date: preorder_date
+  assign preorder_days_de = product.metafields.htc.delivery_days_de.value
+  if preorder_days_de != blank
+    if localization.country.iso_code == 'DE'
+      assign preorder_note = 'modern.preorder.note_de' | t: date: preorder_date, days: preorder_days_de
+    else
+      assign preorder_note = preorder_property | append: '.'
+    endif
+  endif
 -%}
 {%- if preorder_on -%}1{%- else -%}0{%- endif -%}|||{{ preorder_date }}|||{{ preorder_label }}|||{{ preorder_note }}|||{{ preorder_property }}

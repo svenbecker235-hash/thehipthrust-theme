@@ -501,7 +501,7 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 .htc-price .is-sale { color: #C8102E; }
 .htc-rating { margin: 0; font-size: 14px; }
 .htc-rating a { color: #1F3A5F; }
-.htc-opt { border: 0; padding: 0; margin: 0; }
+.htc-opt { min-width: 0; border: 0; padding: 0; margin: 0; }
 .htc-opt legend, .htc-opt__head {
   font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 12px;
 }
@@ -511,6 +511,7 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 .htc-model { margin: 8px 0 0; font-size: 14px; }
 .htc-buy form [data-atc] { margin-top: 16px; }
 .htc-swatches, .htc-sizes { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; }
+.htc-opt .htc-sizes { flex-wrap: wrap; overflow: visible; }
 .htc-swatches { flex-wrap: wrap; overflow: visible; }
 .htc-swatches label, .htc-sizes label { position: relative; flex: 0 0 auto; }
 .htc-swatches input, .htc-sizes input { position: absolute; opacity: 0; }
