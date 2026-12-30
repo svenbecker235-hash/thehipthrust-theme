@@ -658,6 +658,25 @@
       return { selected: selected, complete: complete };
     }
 
+    // Sizes follow the chosen colour. Returns true when a sold-out size was cleared.
+    function syncSizes(state) {
+      if (!sizePicker || !variants.length) return false;
+      var sizeIndex = Array.prototype.indexOf.call(productRoot.querySelectorAll('[data-option-group]'), sizePicker);
+      var cleared = false;
+      sizePicker.querySelectorAll('[data-option]').forEach(function (input) {
+        input.disabled = !variants.some(function (v) {
+          return v.available && v.options.every(function (val, i) {
+            return i === sizeIndex ? val === input.value : !state.selected[i] || state.selected[i] === val;
+          });
+        });
+        if (input.disabled && input.checked) {
+          input.checked = false;
+          cleared = true;
+        }
+      });
+      return cleared;
+    }
+
     function syncVariant() {
       var state = selectedOptions();
       var btn = document.querySelector('[data-atc]');
@@ -670,6 +689,7 @@
         reorderGallery(colorCheckedEarly.value);
         syncBenefits(colorCheckedEarly.value);
       }
+      if (syncSizes(state)) state = selectedOptions();
       if (!state.complete) {
         if (idInput) idInput.value = '';
         if (btn) {
