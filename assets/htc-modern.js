@@ -790,9 +790,24 @@
     root.querySelectorAll('[data-benefit-media]').forEach(function (node) {
       var map = {};
       try { map = JSON.parse(node.getAttribute('data-benefit-media') || '{}'); } catch (err) { map = {}; }
-      var next = map[key];
+      // The empty key holds the image picked in the theme editor.
+      var next = map[key] || map[''];
       var img = node.querySelector('img');
-      if (!next || !img) return;
+      if (!next) {
+        var empty = node.querySelector('template');
+        if (img && empty) img.replaceWith(empty.content.cloneNode(true));
+        return;
+      }
+      if (!img) {
+        img = document.createElement('img');
+        img.width = 900;
+        img.height = 900;
+        img.loading = 'lazy';
+        img.sizes = '(max-width: 749px) 78vw, 30vw';
+        var placeholder = node.querySelector('svg');
+        if (placeholder) placeholder.replaceWith(img);
+        else node.appendChild(img);
+      }
       var file = function (src) { return String(src || '').split('?')[0].replace(/^https?:/, ''); };
       if (file(img.getAttribute('src')) === file(next.src)) return;
       img.src = next.src;
