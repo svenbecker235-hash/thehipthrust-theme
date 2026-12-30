@@ -39,7 +39,7 @@
   </div>
   <div class="htc-wrap">
     <p class="htc-footer__ai">{{ 'htc.lux.ai_footer' | t }}</p>
-    <p>© {{ 'now' | date: '%Y' }} {{ brand_name | escape }}{% unless request.page_type == 'product' %} · {{ 'commerce.cart.tax_note' | t }}{% endunless %}</p>
+    <p>© {{ 'now' | date: '%Y' }} {{ brand_name | escape }} · {{ 'commerce.cart.tax_note' | t }}</p>
   </div>
 </footer>
 {% schema %}
