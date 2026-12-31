@@ -204,6 +204,8 @@
                   endif
                 -%}
                 {{ pay_copy | escape }}
+                {%- comment -%} Wording from UWG Anhang Nr. 23e / Directive (EU) 2023/2225 Art. 8, shown wherever Klarna is named. {%- endcomment -%}
+                {%- unless htc_is_us -%}<br><strong>{{ 'modern.product.credit_warning' | t }}</strong>{%- endunless -%}
               {%- else -%}
                 {{ block.settings.text | escape }}
               {%- endif -%}
