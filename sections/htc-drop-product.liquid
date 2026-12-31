@@ -163,7 +163,7 @@
                   <input type="radio" name="option-{{ section.id }}-{{ opt.position }}" value="{{ v_name | escape }}" data-option
                     {% if is_color and color_now == v_name %}checked{% endif %}
                     {% if is_size and value_available == false %}disabled{% endif %}>
-                  <span {% if is_color %}style="background:{% render 'htc-color-hex', name: v_name %}"{% endif %}>{% unless is_color %}{{ v_name | escape }}{% else %}<span class="visually-hidden">{{ v_name | escape }}</span>{% endunless %}</span>
+                  <span {% if is_color %}style="background:{% render 'htc-color-hex', name: v_name, type: product.type %}"{% endif %}>{% unless is_color %}{{ v_name | escape }}{% else %}<span class="visually-hidden">{{ v_name | escape }}</span>{% endunless %}</span>
                   {%- if is_color -%}<span class="htc-swatch-name">{{ v_name | escape }}</span>{%- endif -%}
                 </label>
               {%- endfor -%}
