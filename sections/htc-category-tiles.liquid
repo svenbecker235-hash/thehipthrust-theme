@@ -46,9 +46,9 @@
             {{ tile_img | image_url: width: 900 | image_tag: widths: '320, 480, 720, 900', sizes: '(max-width: 749px) 50vw, 25vw', alt: tile_picker_alt, loading: 'lazy', decoding: 'async' }}
           {%- elsif tile_asset != blank -%}
             {%- if tile_asset == 'htc-v4-07-solo-rack-soft-girl.webp' -%}
-              <img src="{{ tile_asset | asset_url }}" alt="{{ tile_alt | escape }}" width="1122" height="1402" loading="lazy" decoding="async">
+              {% render 'htc-asset-img', asset: tile_asset, alt: tile_alt, width: 1122, height: 1402, sizes: '(max-width: 749px) 50vw, 25vw' %}
             {%- else -%}
-              <img src="{{ tile_asset | asset_url }}" alt="{{ tile_alt | escape }}" width="1000" height="1250" loading="lazy" decoding="async">
+              {% render 'htc-asset-img', asset: tile_asset, alt: tile_alt, width: 1000, height: 1250, sizes: '(max-width: 749px) 50vw, 25vw' %}
             {%- endif -%}
           {%- else -%}
             {{ 'collection-1' | placeholder_svg_tag }}

@@ -22,7 +22,13 @@
   assign countdown_live_days = section.settings.countdown_live_days | default: 7 | plus: 0
   assign countdown_end = section.settings.countdown_end | default: '2027-01-11T14:00:00+01:00'
   assign countdown_label = section.settings.countdown_label
-  if countdown_label == blank
+  if settings.preorder_enabled
+    assign countdown_preorder_label = section.settings.countdown_preorder_label
+    if countdown_preorder_label == blank
+      assign countdown_preorder_label = 'modern.announce.countdown_preorder' | t
+    endif
+    assign countdown_label = countdown_preorder_label
+  elsif countdown_label == blank
     assign countdown_label = 'modern.announce.countdown_label' | t
   endif
   assign countdown_live = section.settings.countdown_live_text
@@ -30,6 +36,16 @@
     assign countdown_live = 'modern.announce.countdown_live' | t
   endif
   assign countdown_link = section.settings.countdown_link
+  if settings.preorder_enabled
+    if countdown_link == blank or countdown_link == '/collections/all'
+      assign countdown_product = all_products['heavyweight-400gsm-balloon-hoodie']
+      if countdown_product != blank
+        assign countdown_link = countdown_product.url
+      else
+        assign countdown_link = '/products/heavyweight-400gsm-balloon-hoodie'
+      endif
+    endif
+  endif
   assign locale_root = routes.root_url | default: '/'
   assign locale_root_size = locale_root | size
   if locale_root_size > 1
@@ -40,7 +56,16 @@
     endif
   endif
   if countdown_link == blank
-    assign countdown_link = routes.all_products_collection_url
+    if settings.preorder_enabled
+      assign countdown_product = all_products['heavyweight-400gsm-balloon-hoodie']
+      if countdown_product != blank
+        assign countdown_link = countdown_product.url
+      else
+        assign countdown_link = '/products/heavyweight-400gsm-balloon-hoodie'
+      endif
+    else
+      assign countdown_link = routes.all_products_collection_url
+    endif
   else
     assign countdown_first = countdown_link | slice: 0, 1
     if countdown_first == '/'
@@ -193,6 +218,20 @@
     </button>
   </div>
   <nav class="htc-drawer__nav" aria-label="{{ 'general.navigation.primary' | t }}">{{ htc_nav_links }}</nav>
+  <div class="htc-drawer__foot">
+    <a href="{{ routes.search_url }}">{{ 'general.search.title' | t }}</a>
+    {%- assign drawer_pages = 'faq,size-guide,about,contact' | split: ',' -%}
+    {%- for drawer_handle in drawer_pages -%}
+      {%- assign drawer_page = pages[drawer_handle] -%}
+      {%- if drawer_page != blank -%}
+        <a href="{{ drawer_page.url }}">{% if drawer_handle == 'contact' %}{{ 'modern.nav.contact' | t }}{% else %}{{ drawer_page.title | escape }}{% endif %}</a>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if localization.available_languages.size > 1 -%}
+      <p class="htc-drawer__label">{{ 'modern.nav.language' | t }}</p>
+      {% render 'nf-language-switcher' %}
+    {%- endif -%}
+  </div>
 </dialog>
 {% schema %}
 {
@@ -204,6 +243,7 @@
     {"type": "checkbox", "id": "countdown_enabled", "label": "Countdown zur neuen Kollektion", "default": true},
     {"type": "text", "id": "countdown_end", "label": "Countdown Ende (ISO 8601)", "default": "2027-01-11T14:00:00+01:00"},
     {"type": "text", "id": "countdown_label", "label": "Countdown Text"},
+    {"type": "text", "id": "countdown_preorder_label", "label": "Countdown Text bei Vorbestellung", "info": "Wird während des Countdowns gezeigt, solange Pre-order aktiv ist. Leer = Übersetzung."},
     {"type": "url", "id": "countdown_link", "label": "Countdown Link"},
     {"type": "text", "id": "countdown_live_text", "label": "Text nach dem Drop"},
     {"type": "range", "id": "countdown_live_days", "label": "Live-Text Tage nach dem Drop", "min": 0, "max": 30, "step": 1, "default": 7},

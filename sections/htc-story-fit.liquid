@@ -1,4 +1,18 @@
 {%- liquid
+  assign text_verdict_oversized = 'modern.story.verdict_oversized' | t
+  assign text_verdict_loose = 'modern.story.verdict_loose' | t
+  assign text_verdict_regular = 'modern.story.verdict_regular' | t
+  assign text_verdict_tight = 'modern.story.verdict_tight' | t
+  assign text_tip_loose = 'modern.story.tip_loose' | t
+  assign text_tip_regular = 'modern.story.tip_regular' | t
+  assign text_tip_tight = 'modern.story.tip_tight' | t
+  assign text_kicker = 'modern.story.kicker' | t
+  assign text_heading = 'modern.story.heading' | t
+  assign text_text = 'modern.story.text' | t
+  assign text_label_tight = 'modern.story.label_tight' | t
+  assign text_label_regular = 'modern.story.label_regular' | t
+  assign text_label_loose = 'modern.story.label_loose' | t
+  assign text_table_title = 'modern.product.size_guide' | t
   assign story = product.metafields.htc.story.value
   if request.locale.iso_code != 'de'
     assign story = product.metafields.htc.story_en.value
@@ -17,20 +31,20 @@
   assign cut_lc = cut | downcase
   if cut_lc contains 'snug' or cut_lc contains 'eng anliegend'
     assign position = 18
-    assign verdict = section.settings.verdict_tight
-    assign tip = section.settings.tip_tight
+    assign verdict = section.settings.verdict_tight | default: text_verdict_tight
+    assign tip = section.settings.tip_tight | default: text_tip_tight
   elsif cut_lc contains 'regular'
     assign position = 50
-    assign verdict = section.settings.verdict_regular
-    assign tip = section.settings.tip_regular
+    assign verdict = section.settings.verdict_regular | default: text_verdict_regular
+    assign tip = section.settings.tip_regular | default: text_tip_regular
   elsif cut_lc contains 'loose'
     assign position = 72
-    assign verdict = section.settings.verdict_loose
-    assign tip = section.settings.tip_loose
+    assign verdict = section.settings.verdict_loose | default: text_verdict_loose
+    assign tip = section.settings.tip_loose | default: text_tip_loose
   else
     assign position = 84
-    assign verdict = section.settings.verdict_oversized
-    assign tip = section.settings.tip_loose
+    assign verdict = section.settings.verdict_oversized | default: text_verdict_oversized
+    assign tip = section.settings.tip_loose | default: text_tip_loose
   endif
   if f.position != blank
     assign position = f.position
@@ -57,9 +71,9 @@
     </div>
     <div class="htc-story-fit__copy">
       <header data-htc-reveal>
-        {%- if section.settings.kicker != blank -%}<p class="htc-story__kicker">{{ section.settings.kicker | escape }}</p>{%- endif -%}
-        <h2 class="htc-story__title" id="StoryFit-{{ section.id }}">{% render 'htc-story-accent', text: section.settings.heading %}</h2>
-        {%- if f.text != blank -%}<p class="htc-story__lead">{{ f.text | escape }}</p>{%- else -%}<p class="htc-story__lead">{{ section.settings.text | escape }}</p>{%- endif -%}
+        <p class="htc-story__kicker">{{ section.settings.kicker | default: text_kicker | escape }}</p>
+        <h2 class="htc-story__title" id="StoryFit-{{ section.id }}">{%- assign story_heading = section.settings.heading | default: text_heading -%}{% render 'htc-story-accent', text: story_heading %}</h2>
+        {%- if f.text != blank -%}<p class="htc-story__lead">{{ f.text | escape }}</p>{%- else -%}<p class="htc-story__lead">{{ section.settings.text | default: text_text | escape }}</p>{%- endif -%}
       </header>
       {%- if verdict != blank -%}
         <div class="htc-story-fit__verdict" data-htc-reveal style="--pos: {{ position }}%">
@@ -69,18 +83,30 @@
             <span class="htc-story-fit__track"></span>
             <span class="htc-story-fit__dot"></span>
           </div>
-          <div class="htc-story-fit__labels" aria-hidden="true"><span>{{ section.settings.label_tight | escape }}</span><span>{{ section.settings.label_regular | escape }}</span><span>{{ section.settings.label_loose | escape }}</span></div>
+          <div class="htc-story-fit__labels" aria-hidden="true"><span>{{ section.settings.label_tight | default: text_label_tight | escape }}</span><span>{{ section.settings.label_regular | default: text_label_regular | escape }}</span><span>{{ section.settings.label_loose | default: text_label_loose | escape }}</span></div>
         </div>
       {%- endif -%}
       <div class="htc-story-fit__table" data-htc-reveal>
-        <div class="htc-story-fit__tablehead"><h3>{{ section.settings.table_title | escape }}</h3><span>{% if us_in %}in{% else %}cm{% endif %}</span></div>
+        <div class="htc-story-fit__tablehead"><h3>{{ section.settings.table_title | default: text_table_title | escape }}</h3><span>{% if us_in %}in{% else %}cm{% endif %}</span></div>
         <div class="htc-story-fit__scroll">
           <table>
             <thead>
               <tr>
-                <th scope="col">{% if de %}Größe{% else %}Size{% endif %}</th>
+                <th scope="col">{{ 'commerce.size_chart.size' | t }}</th>
                 {%- for row in chart.rows -%}
-                  <th scope="col">{% if de %}{% case row.key %}{% when 'length' %}Länge{% when 'chest' %}Brust{% when 'shoulder' %}Schulter{% when 'sleeve' %}Ärmel{% when 'waist' %}Bund{% when 'hip' %}Hüfte{% when 'inseam' %}Innenbein{% else %}{{ row.key | escape }}{% endcase %}{% else %}{{ row.key | replace: "_", " " | capitalize }}{% endif %}</th>
+                  <th scope="col">
+                    {%- case row.key -%}
+                      {%- when 'length' -%}{{ 'commerce.size_chart.length' | t }}
+                      {%- when 'chest' -%}{{ 'commerce.size_chart.chest' | t }}
+                      {%- when 'shoulder' -%}{{ 'commerce.size_chart.shoulder' | t }}
+                      {%- when 'sleeve' -%}{{ 'commerce.size_chart.sleeve' | t }}
+                      {%- when 'waist' -%}{{ 'modern.product.waist' | t }}
+                      {%- when 'hip' -%}{{ 'modern.product.hip' | t }}
+                      {%- when 'inseam' -%}{{ 'modern.product.inseam' | t }}
+                      {%- when 'outseam' -%}{{ 'modern.product.outseam' | t }}
+                      {%- else -%}{{ row.key | replace: '_', ' ' | capitalize | escape }}
+                    {%- endcase -%}
+                  </th>
                 {%- endfor -%}
               </tr>
             </thead>
@@ -113,21 +139,21 @@
   "tag": "div",
   "class": "htc-story-host",
   "settings": [
-    {"type": "paragraph", "content": "Die Tabelle kommt aus dem Metafeld „Größentabelle“, das Foto aus „Produktseite: Story“. Die Einschätzung richtet sich nach dem Schnitt in den Produktspezifikationen."},
-    {"type": "text", "id": "kicker", "label": "Kleine Überschrift", "default": "Größe & Passform"},
-    {"type": "text", "id": "heading", "label": "Überschrift", "default": "Finde deinen *perfekten Fit*"},
-    {"type": "text", "id": "text", "label": "Einleitung, falls das Produkt keine hat", "default": "Flach gemessen. Vergleiche die Maße am besten mit einem Teil, das dir gut passt."},
-    {"type": "text", "id": "verdict_oversized", "label": "Einschätzung: Oversized", "default": "Fällt bewusst weit und kastig aus"},
-    {"type": "text", "id": "verdict_loose", "label": "Einschätzung: Loose Fit", "default": "Locker geschnitten mit tiefen Schultern"},
-    {"type": "text", "id": "verdict_regular", "label": "Einschätzung: Regular Fit", "default": "Klassisch geschnitten, nicht zu weit"},
-    {"type": "text", "id": "verdict_tight", "label": "Einschätzung: körpernah", "default": "Liegt bewusst eng an"},
-    {"type": "text", "id": "tip_loose", "label": "Tipp für weite Schnitte", "default": "Zwischen zwei Größen? Nimm die kleinere für einen etwas kompakteren Sitz."},
-    {"type": "text", "id": "tip_regular", "label": "Tipp für Regular Fit", "default": "Zwischen zwei Größen? Nimm die größere, wenn du gern eine Lage darunter trägst."},
-    {"type": "text", "id": "tip_tight", "label": "Tipp für körpernahe Schnitte", "default": "Der Schnitt liegt bewusst eng an. Zwischen zwei Größen nimmst du die größere."},
-    {"type": "text", "id": "table_title", "label": "Titel der Tabelle", "default": "Größentabelle"},
-    {"type": "text", "id": "label_tight", "label": "Skala links", "default": "Körpernah"},
-    {"type": "text", "id": "label_regular", "label": "Skala Mitte", "default": "Regular"},
-    {"type": "text", "id": "label_loose", "label": "Skala rechts", "default": "Oversized"}
+    {"type": "paragraph", "content": "Die Tabelle kommt aus dem Metafeld „Größentabelle“, das Foto aus „Produktseite: Story“. Die Einschätzung richtet sich nach dem Schnitt in den Produktspezifikationen. Leere Felder zeigen den übersetzten Standardtext."},
+    {"type": "text", "id": "kicker", "label": "Kleine Überschrift"},
+    {"type": "text", "id": "heading", "label": "Überschrift"},
+    {"type": "text", "id": "text", "label": "Einleitung, falls das Produkt keine hat"},
+    {"type": "text", "id": "verdict_oversized", "label": "Einschätzung: Oversized"},
+    {"type": "text", "id": "verdict_loose", "label": "Einschätzung: Loose Fit"},
+    {"type": "text", "id": "verdict_regular", "label": "Einschätzung: Regular Fit"},
+    {"type": "text", "id": "verdict_tight", "label": "Einschätzung: körpernah"},
+    {"type": "text", "id": "tip_loose", "label": "Tipp für weite Schnitte"},
+    {"type": "text", "id": "tip_regular", "label": "Tipp für Regular Fit"},
+    {"type": "text", "id": "tip_tight", "label": "Tipp für körpernahe Schnitte"},
+    {"type": "text", "id": "table_title", "label": "Titel der Tabelle"},
+    {"type": "text", "id": "label_tight", "label": "Skala links"},
+    {"type": "text", "id": "label_regular", "label": "Skala Mitte"},
+    {"type": "text", "id": "label_loose", "label": "Skala rechts"}
   ],
   "enabled_on": {"groups": ["custom.story"]}
 }

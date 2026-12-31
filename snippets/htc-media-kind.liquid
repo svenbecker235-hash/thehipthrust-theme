@@ -1,0 +1,23 @@
+{% doc %}
+  Classifies a product media alt.
+  Outputs: chart, pod, or photo.
+  Size charts start with size- or mention Größentabelle / size chart.
+  POD mockups start with a numeric segment followed by a hyphen, such as 877299-YIS.
+  @param {string} alt
+{% enddoc %}
+{%- liquid
+  assign media_alt = alt | default: '' | strip
+  assign alt_down = media_alt | downcase
+  assign alt_prefix = media_alt | slice: 0, 5 | downcase
+  assign media_kind = 'photo'
+  if alt_prefix == 'size-' or alt_down contains 'größentabelle' or alt_down contains 'groessentabelle' or alt_down contains 'size chart'
+    assign media_kind = 'chart'
+  else
+    assign alt_head = media_alt | split: '-' | first | strip
+    assign alt_digits = alt_head | replace: '0', '' | replace: '1', '' | replace: '2', '' | replace: '3', '' | replace: '4', '' | replace: '5', '' | replace: '6', '' | replace: '7', '' | replace: '8', '' | replace: '9', ''
+    if media_alt contains '-' and alt_head != blank and alt_digits == blank
+      assign media_kind = 'pod'
+    endif
+  endif
+-%}
+{{- media_kind -}}

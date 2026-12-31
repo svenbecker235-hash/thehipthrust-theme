@@ -1,0 +1,53 @@
+{% doc %}
+  Resolves pre-order copy for the current locale.
+  A product is on pre-order when preorder_enabled is on and the product is in
+  preorder_products or its handle is listed in preorder_handles.
+  The metafield htc.delivery_days_de (for example "1–3") replaces the general delivery time.
+  It covers Germany only, so other countries see just the shipping date.
+  Outputs: on|||date|||label|||note|||property
+  @param {product} product
+{% enddoc %}
+{%- liquid
+  assign preorder_on = false
+  if settings.preorder_enabled and product != blank
+    for preorder_product in settings.preorder_products
+      if preorder_product.id == product.id or preorder_product.handle == product.handle
+        assign preorder_on = true
+      endif
+    endfor
+    assign preorder_handles = settings.preorder_handles
+    if preorder_handles == blank
+      assign preorder_handles = 'heavyweight-400gsm-balloon-hoodie'
+    endif
+    assign handle_list = preorder_handles | split: ','
+    assign product_handle = product.handle | downcase | strip
+    for handle_item in handle_list
+      assign handle_trim = handle_item | strip | downcase
+      if handle_trim != blank and handle_trim == product_handle
+        assign preorder_on = true
+      endif
+    endfor
+  endif
+  assign preorder_date = settings.preorder_ship_date
+  if preorder_date == blank or preorder_date == '19.01.2027' or preorder_date == 'Jan 19, 2027'
+    assign preorder_date = 'modern.preorder.ship_date' | t
+  endif
+  assign preorder_label = settings.preorder_button_label
+  if preorder_label == blank or preorder_label == 'PRE-ORDER NOW' or preorder_label == 'JETZT VORBESTELLEN'
+    assign preorder_label = 'modern.preorder.button' | t
+  endif
+  assign preorder_note = settings.preorder_note
+  if preorder_note == blank or preorder_note == 'Ships from Jan 19, 2027. Delivery 4–9 business days depending on country.' or preorder_note == 'Versand ab 19.01.2027. Lieferzeit 4–9 Werktage je nach Land.'
+    assign preorder_note = 'modern.preorder.note' | t: date: preorder_date
+  endif
+  assign preorder_property = 'modern.preorder.property' | t: date: preorder_date
+  assign preorder_days_de = product.metafields.htc.delivery_days_de.value
+  if preorder_days_de != blank
+    if localization.country.iso_code == 'DE'
+      assign preorder_note = 'modern.preorder.note_de' | t: date: preorder_date, days: preorder_days_de
+    else
+      assign preorder_note = preorder_property | append: '.'
+    endif
+  endif
+-%}
+{%- if preorder_on -%}1{%- else -%}0{%- endif -%}|||{{ preorder_date }}|||{{ preorder_label }}|||{{ preorder_note }}|||{{ preorder_property }}

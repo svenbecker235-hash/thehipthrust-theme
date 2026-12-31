@@ -44,7 +44,7 @@
       }
     {% endstyle %}
     <style>
-      .htc-announce{background:#111;color:#fff;text-align:center;font-size:12px;height:36px;display:flex;align-items:center;justify-content:center;margin:0;text-decoration:none;white-space:nowrap}
+      .htc-announce{background:#111;color:#fff;text-align:center;font-size:12px;height:36px;min-height:36px;max-height:36px;display:flex;align-items:center;justify-content:center;margin:0;padding:0 8px;text-decoration:none;white-space:nowrap;overflow:hidden}
       .htc-announce[hidden]{display:none!important;height:0!important;min-height:0!important;max-height:0!important;padding:0!important;margin:0!important;overflow:hidden;border:0}
       .htc-header{background:#fff;border-bottom:1px solid #111}
       .htc-header__bar{display:flex;align-items:center;min-height:64px;height:64px;padding:0 16px}
@@ -63,8 +63,10 @@
       {{ 'htc-modern.css' | asset_url | stylesheet_tag }}
     {%- endif -%}
     {%- if template.name == 'index' -%}
-      <link rel="preload" as="image" href="{{ 'htc-v4-08-solo-dark-hoodie-headphones.webp' | asset_url }}" media="(max-width: 767px)" fetchpriority="high">
-      <link rel="preload" as="image" href="{{ 'htc-v4-06-solo-night-snowmobile.webp' | asset_url }}" media="(min-width: 768px)" fetchpriority="high">
+      {%- assign hero_m = 'htc-v4-08-solo-dark-hoodie-headphones.webp' | asset_url -%}
+      {%- assign hero_d = 'htc-v4-06-solo-night-snowmobile.webp' | asset_url -%}
+      <link rel="preload" as="image" href="{{ hero_m }}" imagesrcset="{{ hero_m }}&width=540 540w, {{ hero_m }}&width=720 720w, {{ hero_m }} 1024w" imagesizes="100vw" media="(max-width: 767px)" fetchpriority="high">
+      <link rel="preload" as="image" href="{{ hero_d }}" imagesrcset="{{ hero_d }}&width=360 360w, {{ hero_d }}&width=540 540w, {{ hero_d }}&width=720 720w, {{ hero_d }}&width=1000 1000w, {{ hero_d }}&width=1400 1400w, {{ hero_d }} 1672w" imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high">
     {%- endif -%}
     {%- if template.name == 'product' and product != blank -%}
       {%- assign lcp_media = nil -%}
@@ -85,10 +87,11 @@
     {% section 'nachtform-header' %}
     <main id="main-content" tabindex="-1">
       {{ content_for_layout }}
-      {%- if template.name == 'product' -%}{% sections 'htc-product-story' %}{%- endif -%}
+      {%- if template.name == 'product' and template.suffix != 'drop' -%}{% sections 'htc-product-story' %}{%- endif -%}
     </main>
     {% section 'nachtform-footer' %}
     {% section 'htc-cart-drawer' %}
+    {%- unless legacy -%}{% render 'htc-quick-sheet' %}{%- endunless -%}
     <script src="{{ 'htc-modern.js' | asset_url }}" defer></script>
   </body>
 </html>

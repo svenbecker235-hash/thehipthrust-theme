@@ -1,0 +1,11 @@
+{% doc %}
+  Visible cart line properties.
+  @param {line_item} item
+{% enddoc %}
+{%- for property in item.properties -%}
+  {%- assign property_first = property.first -%}
+  {%- assign property_prefix = property_first | slice: 0, 1 -%}
+  {%- if property.last != blank and property_prefix != '_' -%}
+    <p class="htc-line__prop">{% if property.first == 'Pre-order' %}{{ 'modern.preorder.label' | t }}{% else %}{{ property.first | escape }}{% endif %}: {{ property.last | escape }}</p>
+  {%- endif -%}
+{%- endfor -%}

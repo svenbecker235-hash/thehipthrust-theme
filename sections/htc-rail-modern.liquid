@@ -24,9 +24,7 @@
   </div>
   <div class="htc-rail" data-rail tabindex="0" aria-labelledby="RailTitle-{{ section.id }}" style="padding-inline: var(--gutter);">
     {%- for item in source.products limit: section.settings.limit -%}
-      {%- assign eager = false -%}
-      {%- if forloop.index <= 2 -%}{%- assign eager = true -%}{%- endif -%}
-      {% render 'htc-card', card_product: item, heading_tag: 'h3', eager: eager %}
+      {% render 'htc-card', card_product: item, heading_tag: 'h3' %}
     {%- endfor -%}
   </div>
 </section>

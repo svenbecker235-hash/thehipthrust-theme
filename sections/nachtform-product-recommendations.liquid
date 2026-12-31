@@ -13,12 +13,39 @@
         assign rec_heading = section.settings.heading
         if rec_heading == blank or rec_heading == 'Kombiniere dazu' or rec_heading == 'Pair it with'
           assign rec_heading = 'modern.product.cross_sell' | t
+        elsif rec_heading == 'Complete the look' or rec_heading == 'Kombiniere den Look'
+          assign rec_heading = 'modern.product.complete_look' | t
         endif
       -%}
       <h2 class="nf-recs__title" id="RecsTitle-{{ section.id }}">{{ rec_heading | escape }}</h2>
       <div class="nf-recs__grid">
-        {%- for item in source.products limit: 12 -%}
-          {%- if item.id == product.id or shown >= max_items -%}{%- continue -%}{%- endif -%}
+        {%- liquid
+          assign seen = '|' | append: product.id | append: '|'
+          assign skip_handles = 'neu,pump-covers,crop-tops,hoodies-sweater,longsleeves,all,frontpage' | split: ','
+        -%}
+        {%- if product != blank and section.settings.collection == blank -%}
+          {%- for shared in product.collections -%}
+            {%- if skip_handles contains shared.handle or shown >= max_items -%}{%- continue -%}{%- endif -%}
+            {%- for item in shared.products limit: 24 -%}
+              {%- assign item_probe = '|' | append: item.id | append: '|' -%}
+              {%- if shown >= max_items or seen contains item_probe or item.type == product.type or item.available == false -%}{%- continue -%}{%- endif -%}
+              {%- assign seen = seen | append: item.id | append: '|' -%}
+              {%- assign shown = shown | plus: 1 -%}
+              {% render 'htc-card', card_product: item, heading_tag: 'h3' %}
+            {%- endfor -%}
+          {%- endfor -%}
+          {%- for item in source.products limit: 50 -%}
+            {%- assign item_probe = '|' | append: item.id | append: '|' -%}
+            {%- if shown >= max_items or seen contains item_probe or item.type == product.type or item.available == false -%}{%- continue -%}{%- endif -%}
+            {%- assign seen = seen | append: item.id | append: '|' -%}
+            {%- assign shown = shown | plus: 1 -%}
+            {% render 'htc-card', card_product: item, heading_tag: 'h3' %}
+          {%- endfor -%}
+        {%- endif -%}
+        {%- for item in source.products limit: 50 -%}
+          {%- assign item_probe = '|' | append: item.id | append: '|' -%}
+          {%- if shown >= max_items or seen contains item_probe -%}{%- continue -%}{%- endif -%}
+          {%- assign seen = seen | append: item.id | append: '|' -%}
           {%- assign shown = shown | plus: 1 -%}
           {% render 'htc-card', card_product: item, heading_tag: 'h3' %}
         {%- endfor -%}
@@ -32,7 +59,7 @@
   "name": "Produktempfehlungen",
   "settings": [
     {"type": "text", "id": "heading", "label": "Überschrift", "default": "Kombiniere dazu"},
-    {"type": "collection", "id": "collection", "label": "Kollektion", "info": "Leer lassen für alle Produkte."},
+    {"type": "collection", "id": "collection", "label": "Kollektion", "info": "Leer lassen für passende Produkte aus derselben Kollektion."},
     {"type": "range", "id": "limit", "label": "Anzahl Produkte", "min": 2, "max": 4, "step": 1, "default": 4}
   ],
   "presets": [{"name": "Produktempfehlungen"}]

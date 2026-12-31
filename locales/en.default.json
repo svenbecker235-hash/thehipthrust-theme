@@ -580,24 +580,69 @@
       "cross_sell": "Pair it with",
       "close_size_guide": "Close size guide",
       "size_guide_text": "Measure a shirt that fits you well, laid flat. Width and length appear in the chart once they are saved for this product.",
+      "size_guide_text_chart": "Lay a garment that fits you well flat, measure it and compare it with the chart.",
       "fit_fallback": "Compare the measurements with a shirt that already fits you well.",
       "material_fallback": "Material and care details are on the label and in the product details.",
       "trust_ship": "Free shipping from €60 in Germany",
       "trust_ship_us": "Free US shipping from $100",
       "shipping_fallback_us": "Shipping to the US from $4.96, free from $100.",
       "trust_return": "14-day returns",
-      "trust_pay": "Pay securely with Shop Pay, Apple Pay and card",
-      "price_note": "VAT not shown (small business, § 19 UStG), plus",
-      "shipping_word": "shipping",
+      "trust_pay": "Pay securely with PayPal, Klarna, Apple Pay, Shop Pay and card",
       "option_color": "Colour",
-      "option_size": "Size"
+      "option_size": "Size",
+      "fit_title": "Fit",
+      "fit_small": "Smaller",
+      "fit_true": "True to size",
+      "fit_large": "Larger",
+      "fit_verdict_oversized": "Runs noticeably large.",
+      "fit_reference": "At 5′6″ (168 cm) and 132 lb (60 kg) with an athletic build, take {{ size }} for the oversized look.",
+      "fit_alternative": "Prefer less room? Take {{ size }}.",
+      "fit_source": "Our recommendation is based on the exact garment measurements. Compare them in the",
+      "material_fit": "Material & Fit",
+      "material_care": "Material & Care",
+      "care": "Care",
+      "product_details": "Product details",
+      "key_benefits": "Key Benefits",
+      "complete_look": "Complete the look",
+      "benefit_chest": "Chest print",
+      "benefit_hem": "Ribbed hem",
+      "benefit_hood": "Oversized hood",
+      "benefit_pocket": "Kangaroo pocket",
+      "drop_detail_gsm": "400 GSM heavyweight cotton",
+      "drop_detail_sleeves": "Balloon sleeves",
+      "drop_detail_hem": "Tapered hem",
+      "drop_detail_shoulders": "Dropped shoulders",
+      "drop_detail_pocket": "Kangaroo pocket",
+      "drop_detail_cotton": "100% cotton, pre-shrunk",
+      "fit_verdict_large": "Runs a little large.",
+      "fit_verdict_small": "Runs small and fits close.",
+      "fit_reference_loose": "At 5′6″ (168 cm) and 132 lb (60 kg) with an athletic build, take {{ size }} for a relaxed fit.",
+      "fit_reference_tight": "At 5′6″ (168 cm) and 132 lb (60 kg) with an athletic build, take {{ size }} for the snug look.",
+      "fit_alternative_tight": "Prefer more room? Take {{ size }}.",
+      "waist": "Waist",
+      "hip": "Hip",
+      "inseam": "Inseam",
+      "outseam": "Outseam",
+      "hem": "Hem",
+      "shipping_note": "plus shipping",
+      "size_needed": "Please select a size",
+      "trust_pay_us": "Pay securely with PayPal, Shop Pay, Apple Pay and card",
+      "credit_warning": "Caution! Borrowing money costs money",
+      "fit_source_link": "size guide"
     },
     "nav": {
-      "bestsellers": "Bestsellers"
+      "bestsellers": "Bestsellers",
+      "language": "Language",
+      "contact": "Contact"
     },
     "card": {
       "sale": "Sale",
-      "quick_add": "Quick add {{ title }}"
+      "quick_add": "Quick add {{ title }}",
+      "preorder": "Pre-order",
+      "quick_title": "Choose your size",
+      "quick_close": "Close size selection",
+      "quick_details": "View product details",
+      "quick_error": "That did not work. Please open the product page."
     },
     "announce": {
       "default": "Free shipping from {{ amount }}",
@@ -607,7 +652,8 @@
       "unit_d": "D",
       "unit_h": "H",
       "unit_m": "M",
-      "unit_s": "S"
+      "unit_s": "S",
+      "countdown_preorder": "PRE-ORDER NOW · DROPS IN"
     },
     "home": {
       "categories": "Shop by category",
@@ -636,6 +682,37 @@
       "drop_text": "400 GSM. Oversized balloon fit. Electric Blue & Black.",
       "drop_cta": "SHOP THE HOODIE",
       "drop_date": "Drops 11.01. 14:00"
+    },
+    "preorder": {
+      "ship_date": "Jan 19, 2027",
+      "button": "PRE-ORDER NOW",
+      "note": "Ships from {{ date }}. Delivery 4–9 business days depending on country.",
+      "note_de": "Ships from {{ date }}. Delivery within Germany {{ days }} business days.",
+      "property": "Ships from {{ date }}",
+      "label": "Pre-order"
+    },
+    "seo": {
+      "home_title": "Gymwear for Women – Oversized Pump Covers & Baby Tees",
+      "home_description": "Oversized pump covers, snug baby tees and heavy hoodies for women who lift. Heavy cotton and our own club prints.",
+      "all_title": "Women’s Gymwear – All Styles | The Hip Thrust Club",
+      "all_description": "Find your gym outfit, from baby tees and crop tops to oversized pump covers and hoodies. Compare colours and cuts and pick your size from the chart."
+    },
+    "story": {
+      "kicker": "Size & fit",
+      "heading": "Find *your* fit",
+      "text": "Measured flat. Compare with a piece you already love.",
+      "verdict_oversized": "Runs deliberately wide and boxy",
+      "verdict_loose": "Relaxed cut with dropped shoulders",
+      "verdict_regular": "Classic cut, not too wide",
+      "verdict_tight": "Fits deliberately close",
+      "tip_loose": "Between sizes? Size down for a slightly cleaner fit.",
+      "tip_regular": "Between sizes? Size up if you like to layer.",
+      "tip_tight": "It is meant to fit close. Between sizes, size up.",
+      "label_tight": "Close",
+      "label_regular": "Regular",
+      "label_loose": "Oversized",
+      "detail_heavy": "Heavyweight, *for real*",
+      "detail_soft": "Soft on *every rep*"
     }
   }
 }

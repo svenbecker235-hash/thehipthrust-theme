@@ -13,6 +13,12 @@
     "cart_free_shipping_threshold": 60,
     "free_shipping_threshold_de": 60,
     "free_shipping_threshold_us": 100,
+    "preorder_enabled": true,
+    "preorder_products": ["heavyweight-400gsm-balloon-hoodie", "here-comes-leg-day-pump-cover"],
+    "preorder_handles": "heavyweight-400gsm-balloon-hoodie, here-comes-leg-day-pump-cover",
+    "preorder_ship_date": "19.01.2027",
+    "preorder_button_label": "PRE-ORDER NOW",
+    "preorder_note": "Ships from Jan 19, 2027. Delivery 4–9 business days depending on country.",
     "sections": {
       "nachtform-header": {
         "type": "nachtform-header",
@@ -22,7 +28,7 @@
           "announcement_us": "Free shipping on US orders over $100",
           "countdown_enabled": true,
           "countdown_end": "2027-01-11T14:00:00+01:00",
-          "countdown_link": "/collections/all",
+          "countdown_link": "/products/heavyweight-400gsm-balloon-hoodie",
           "countdown_live_days": 7,
           "menu": ""
         }

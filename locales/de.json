@@ -98,7 +98,7 @@
       "sold_out": "Ausverkauft",
       "unavailable_variant": "{{ variant }} – nicht verfügbar",
       "variant": "Farbe und Größe",
-      "find_size": "Find your fit",
+      "find_size": "Größe & Passform",
       "price_note": "Kein Ausweis der Umsatzsteuer gemäß § 19 UStG, zzgl.",
       "shipping_costs": "Versandkosten",
       "delivery_de": "Voraussichtliche Lieferung: 4–10 Werktage.",
@@ -147,7 +147,7 @@
       "drop_shoulders": "Drop Shoulders"
     },
     "fit": {
-      "title": "Find your fit",
+      "title": "Größe & Passform",
       "hint_pump": "Locker geschnitten. Wähle nach den Maßen deines Lieblingsteils.",
       "hint_tee": "Kurz und körpernah. Die Länge entscheidet.",
       "hint_sweat": "Locker geschnitten. Vergleiche Brust, Länge und Ärmel.",
@@ -580,24 +580,69 @@
       "cross_sell": "Kombiniere dazu",
       "close_size_guide": "Größentabelle schließen",
       "size_guide_text": "Miss ein gut sitzendes Shirt flach. Weite und Länge stehen in der Tabelle, sobald sie für dieses Produkt hinterlegt ist.",
+      "size_guide_text_chart": "Miss ein gut sitzendes Kleidungsstück flach ausgelegt und vergleiche die Maße mit der Tabelle.",
       "fit_fallback": "Vergleiche die Maße mit einem Shirt, das dir gut passt.",
       "material_fallback": "Material und Pflegehinweise stehen auf dem Etikett und in den Produktdetails.",
       "trust_ship": "Gratisversand ab 60 € in Deutschland",
       "trust_ship_us": "Gratisversand in die USA ab $100",
       "shipping_fallback_us": "Versand in die USA ab 4,96 $, gratis ab 100 $.",
       "trust_return": "14 Tage Widerruf",
-      "trust_pay": "Sicher bezahlen mit Shop Pay, Apple Pay und Karte",
-      "price_note": "Keine Ausweisung der MwSt. (§ 19 UStG), zzgl.",
-      "shipping_word": "Versand",
+      "trust_pay": "Sicher bezahlen mit PayPal, Klarna, Apple Pay, Shop Pay und Karte",
       "option_color": "Farbe",
-      "option_size": "Größe"
+      "option_size": "Größe",
+      "fit_title": "Passform",
+      "fit_small": "Klein",
+      "fit_true": "Normal",
+      "fit_large": "Groß",
+      "fit_verdict_oversized": "Fällt deutlich größer aus.",
+      "fit_reference": "Bei 1,68 m und 60 kg mit sportlicher Figur: {{ size }} für den Oversized-Look.",
+      "fit_alternative": "Weniger weit: {{ size }}.",
+      "fit_source": "Unsere Empfehlung basiert auf den genauen Maßen des Teils. Vergleich sie gern in der",
+      "material_fit": "Material & Passform",
+      "material_care": "Material & Pflege",
+      "care": "Pflege",
+      "product_details": "Produktdetails",
+      "key_benefits": "Vorteile",
+      "complete_look": "Kombiniere den Look",
+      "benefit_chest": "Brustprint",
+      "benefit_hem": "Rippbund am Saum",
+      "benefit_hood": "Oversized Kapuze",
+      "benefit_pocket": "Kängurutasche",
+      "drop_detail_gsm": "400 GSM schwere Baumwolle",
+      "drop_detail_sleeves": "Ballonärmel",
+      "drop_detail_hem": "Taillierter Saum",
+      "drop_detail_shoulders": "Überschnittene Schultern",
+      "drop_detail_pocket": "Kängurutasche",
+      "drop_detail_cotton": "100 % Baumwolle, vorgeschrumpft",
+      "fit_verdict_large": "Fällt etwas größer aus.",
+      "fit_verdict_small": "Fällt klein aus und liegt eng an.",
+      "fit_reference_loose": "Bei 1,68 m und 60 kg mit sportlicher Figur: {{ size }} für einen lockeren Sitz.",
+      "fit_reference_tight": "Bei 1,68 m und 60 kg mit sportlicher Figur: {{ size }} für den engen Look.",
+      "fit_alternative_tight": "Weniger eng: {{ size }}.",
+      "waist": "Bund",
+      "hip": "Hüfte",
+      "inseam": "Innenbein",
+      "outseam": "Außenlänge",
+      "hem": "Saum",
+      "shipping_note": "zzgl. Versand",
+      "size_needed": "Bitte wähle eine Größe",
+      "trust_pay_us": "Sicher bezahlen mit PayPal, Shop Pay, Apple Pay und Karte",
+      "credit_warning": "Achtung! Kreditaufnahme kostet Geld",
+      "fit_source_link": "Größentabelle"
     },
     "nav": {
-      "bestsellers": "Bestseller"
+      "bestsellers": "Bestseller",
+      "language": "Sprache",
+      "contact": "Kontakt"
     },
     "card": {
       "sale": "Sale",
-      "quick_add": "{{ title }} schnell hinzufügen"
+      "quick_add": "{{ title }} schnell hinzufügen",
+      "preorder": "Vorbestellen",
+      "quick_title": "Größe wählen",
+      "quick_close": "Größenauswahl schließen",
+      "quick_details": "Zum Produkt",
+      "quick_error": "Das hat nicht geklappt. Bitte öffne die Produktseite."
     },
     "announce": {
       "default": "Gratisversand ab {{ amount }}",
@@ -607,7 +652,8 @@
       "unit_d": "T",
       "unit_h": "STD",
       "unit_m": "MIN",
-      "unit_s": "S"
+      "unit_s": "S",
+      "countdown_preorder": "JETZT VORBESTELLEN · DROP IN"
     },
     "home": {
       "categories": "Nach Kategorie shoppen",
@@ -636,6 +682,37 @@
       "drop_text": "400 GSM. Oversized Balloon Fit. Electric Blue & Schwarz.",
       "drop_cta": "ZUM HOODIE",
       "drop_date": "Drop 11.01. 14:00"
+    },
+    "preorder": {
+      "ship_date": "19.01.2027",
+      "button": "JETZT VORBESTELLEN",
+      "note": "Versand ab {{ date }}. Lieferzeit 4–9 Werktage je nach Land.",
+      "note_de": "Versand ab {{ date }}. Lieferzeit in Deutschland {{ days }} Werktage.",
+      "property": "Versand ab {{ date }}",
+      "label": "Vorbestellung"
+    },
+    "seo": {
+      "home_title": "Gymwear für Damen – Baby Tees und Oversized Pump Covers",
+      "home_description": "Entdecke kurze Baby Tees, lockere Pump Covers und Gymwear für Damen mit eigenen Club-Prints.",
+      "all_title": "Gymwear für Damen – alle Styles | The Hip Thrust Club",
+      "all_description": "Finde dein Gym-Outfit von Baby Tee und Crop Top bis zum Oversized Pump Cover. Vergleiche Farben und Schnitte und wähle deine Größe in der Maßtabelle."
+    },
+    "story": {
+      "kicker": "Größe & Passform",
+      "heading": "Finde deinen *perfekten Fit*",
+      "text": "Flach gemessen. Vergleiche die Maße am besten mit einem Teil, das dir gut passt.",
+      "verdict_oversized": "Fällt bewusst weit und kastig aus",
+      "verdict_loose": "Locker geschnitten mit tiefen Schultern",
+      "verdict_regular": "Klassisch geschnitten, nicht zu weit",
+      "verdict_tight": "Liegt bewusst eng an",
+      "tip_loose": "Zwischen zwei Größen? Nimm die kleinere für einen etwas kompakteren Sitz.",
+      "tip_regular": "Zwischen zwei Größen? Nimm die größere, wenn du gern eine Lage darunter trägst.",
+      "tip_tight": "Der Schnitt liegt bewusst eng an. Zwischen zwei Größen nimmst du die größere.",
+      "label_tight": "Körpernah",
+      "label_regular": "Regular",
+      "label_loose": "Oversized",
+      "detail_heavy": "Spürbar *schwer*",
+      "detail_soft": "Spürbar *weich*"
     }
   }
 }

@@ -96,7 +96,7 @@ body.htc-modern .htc-btn--full { width: 100%; }
 body.htc-modern .htc-btn[disabled] { opacity: 1; cursor: not-allowed; background: #FFFFFF; color: #111111; border: 2px solid #111111; }
 body.htc-modern .htc-btn[aria-disabled="true"],
 body.htc-modern button.htc-btn[aria-disabled="true"] {
-  opacity: 1; cursor: pointer; background: #FFFFFF; color: #111111; border: 2px solid #111111;
+  opacity: 1; cursor: pointer; background: #111111; color: #FFFFFF; border: 1px solid #111111;
 }
 
 body.htc-modern .htc-announce {
@@ -189,6 +189,7 @@ body.htc-modern .htc-iconbtn {
 }
 .htc-drawer { margin: 0 auto 0 0; }
 .htc-sheet { margin: 0 0 0 auto; }
+@media (min-width: 750px) { [data-size-guide].htc-sheet { width: 704px; max-width: 100%; } }
 .htc-drawer::backdrop, .htc-sheet::backdrop { background: rgba(17,17,17,.45); }
 [data-cart-drawer].htc-sheet {
   transform: translate3d(100%, 0, 0);
@@ -212,6 +213,21 @@ body.htc-modern .htc-iconbtn {
 }
 .htc-drawer__nav { display: flex; flex-direction: column; padding: 8px; }
 .htc-drawer__nav a { padding: 14px 12px; text-decoration: none; font-weight: 700; min-height: 48px; text-transform: uppercase; }
+.htc-drawer { overflow-y: auto; }
+.htc-drawer__foot { display: flex; flex-direction: column; margin: 0 8px; padding: 8px 0 24px; border-top: 1px solid #111111; }
+.htc-drawer__foot > a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; }
+.htc-drawer__label { margin: 16px 12px 0; font-size: 12px; }
+.htc-quicksheet__body { display: grid; gap: 16px; padding: 16px; overflow-y: auto; max-height: calc(100% - 77px); }
+.htc-quicksheet__row { display: flex; gap: 12px; }
+.htc-quicksheet__row img { width: 96px; height: 120px; object-fit: cover; }
+.htc-quicksheet__row img[hidden] { display: none; }
+.htc-quicksheet__name { margin: 0 0 4px; font-weight: 700; }
+.htc-quicksheet .htc-preorder-note { margin-top: 8px; }
+.htc-quicksheet .htc-opt + .htc-opt { margin-top: 16px; }
+.htc-quicksheet .htc-sizes { flex-wrap: wrap; overflow: visible; }
+.htc-quicksheet__error { margin: 0; color: #C8102E; font-size: 14px; }
+.htc-quicksheet__link { display: inline-flex; align-items: center; min-height: 44px; color: #1F3A5F; }
+@media (max-width: 749px) { .htc-quicksheet.htc-sheet { width: 100%; height: fit-content; max-height: 88%; margin: auto 0 0; } }
 
 .htc-hero { position: relative; height: 70vh; min-height: 70vh; color: #FFFFFF; background: #111111; }
 .htc-hero__media, .htc-hero__media img, .htc-hero__media video, .htc-hero__media svg {
@@ -292,7 +308,16 @@ body.htc-modern .htc-quick {
   position: absolute; right: 8px; bottom: 8px; width: 44px; height: 44px;
   border: 1px solid #111111; background: #FFFFFF; color: #111111; font-size: 22px; line-height: 1;
 }
-@media (min-width: 990px) { .htc-quick { display: none; } }
+@media (min-width: 990px) and (hover: hover) and (pointer: fine) {
+  body.htc-modern .htc-quick { opacity: 0; }
+  body.htc-modern .htc-card:hover .htc-quick, body.htc-modern .htc-quick:focus-visible { opacity: 1; }
+}
+@media (hover: none) {
+  .htc-grid .htc-card__media { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .htc-grid .htc-card__media::-webkit-scrollbar { display: none; }
+  .htc-grid .htc-card__media img { flex: 0 0 100%; scroll-snap-align: start; }
+  .htc-grid .htc-card__media img + img { position: static; opacity: 1; }
+}
 .htc-card__swatches { display: flex; gap: 6px; flex-wrap: wrap; }
 .htc-card__swatches i {
   width: 16px; height: 16px; border: 1px solid #D4D4D4; display: block;
@@ -388,6 +413,8 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 
 .htc-collection { padding: 24px 0 48px; }
 .htc-collhead { padding: 8px 0 16px; }
+.htc-collhead__text { max-width: 42rem; margin-top: 8px; font-size: 14px; line-height: 1.5; }
+.htc-collhead__text p { margin: 0 0 8px; }
 .htc-toolbar {
   display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; justify-content: space-between;
   margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid #111111; position: relative;
@@ -441,6 +468,8 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
   .htc-sort { width: auto; min-width: 180px; max-width: 260px; padding: 0 12px; font-size: 16px; }
 }
 .htc-sizechart { overflow-x: auto; max-width: 100%; }
+.htc-sizechart-img { overflow-x: auto; max-width: 100%; margin-top: 16px; }
+.htc-sizechart-img img { display: block; width: 100%; min-width: 640px; max-width: none; height: auto; }
 .htc-sizechart th, .htc-sizechart td { padding: 8px 12px; white-space: nowrap; }
 .htc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 8px; }
 @media (min-width: 990px) { .htc-grid { grid-template-columns: repeat(4, 1fr); gap: 24px 10px; } }
@@ -457,6 +486,7 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 .htc-gallery__slide img, .htc-gallery__slide svg, .htc-gallery__track img, .htc-gallery__track svg {
   width: 100%; height: 100%; object-fit: cover; display: block; background: #FFFFFF;
 }
+.htc-gallery__slide[hidden] { display: none; }
 .htc-gallery__meta {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 8px var(--gutter) 0; font-size: 12px;
@@ -469,9 +499,13 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 .htc-price { font-size: 16px; font-weight: 700; margin: 0; }
 .htc-price s { font-weight: 400; margin-right: 8px; }
 .htc-price .is-sale { color: #C8102E; }
+.htc-ship-note { margin: -4px 0 0; font-size: 12px; line-height: 1.4; }
+.htc-ship-note a { color: #1F3A5F; text-underline-offset: 3px; }
+.htc-size-error { margin: 8px 0 0; color: #C8102E; font-size: 14px; line-height: 1.4; }
+.htc-opt.is-needed { outline: 2px solid #1F3A5F; outline-offset: 4px; }
 .htc-rating { margin: 0; font-size: 14px; }
 .htc-rating a { color: #1F3A5F; }
-.htc-opt { border: 0; padding: 0; margin: 0; }
+.htc-opt { min-width: 0; border: 0; padding: 0; margin: 0; }
 .htc-opt legend, .htc-opt__head {
   font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 12px;
 }
@@ -481,7 +515,8 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 .htc-model { margin: 8px 0 0; font-size: 14px; }
 .htc-buy form [data-atc] { margin-top: 16px; }
 .htc-swatches, .htc-sizes { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; }
-.htc-swatches { flex-wrap: wrap; }
+.htc-opt .htc-sizes { flex-wrap: wrap; overflow: visible; }
+.htc-swatches { flex-wrap: wrap; overflow: visible; }
 .htc-swatches label, .htc-sizes label { position: relative; flex: 0 0 auto; }
 .htc-swatches input, .htc-sizes input { position: absolute; opacity: 0; }
 .htc-swatches span, .htc-sizes span {
@@ -489,7 +524,86 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
   min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid #111111; cursor: pointer; background: #FFFFFF; color: #111111;
 }
 .htc-swatches span {
-  width: 44px; height: 44px; padding: 0; border: 1px solid #111111;
+  width: 36px; height: 36px; min-width: 36px; min-height: 36px; margin: 4px; padding: 0; border: 1px solid #111111; border-radius: 50%;
+}
+.htc-swatches label { display: grid; justify-items: center; gap: 4px; min-width: 44px; min-height: 44px; }
+.htc-swatches .htc-swatch-name {
+  width: auto; height: auto; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0;
+  font-size: 12px; line-height: 1.3; background: transparent;
+}
+.htc-fit { margin-top: 16px; font-size: 14px; line-height: 1.4; }
+.htc-fit p { margin: 0; }
+.htc-fit .htc-fit__head { font-size: 16px; font-weight: 700; }
+.htc-fit__scale { margin: 12px 0; }
+.htc-fit__track { position: relative; height: 2px; margin: 6px 0 10px; background: #111111; }
+.htc-fit__track i { position: absolute; top: 50%; width: 6px; height: 14px; background: #111111; transform: translate(-50%, -50%); }
+.htc-fit__labels { display: grid; grid-template-columns: repeat(3, 1fr); font-size: 12px; }
+.htc-fit__labels span:nth-child(2) { text-align: center; }
+.htc-fit__labels span:last-child { text-align: right; }
+.htc-fit .htc-fit__source { margin-top: 4px; font-size: 12px; }
+.htc-fit__guide {
+  display: inline; padding: 0; border: 0; background: none; color: #1F3A5F;
+  font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.htc-preorder-note { margin: 0; font-size: 14px; line-height: 1.4; }
+.htc-line__prop { margin: 4px 0 0; font-size: 12px; }
+.htc-drop-pdp .htc-gallery { position: relative; }
+.htc-drop-pdp .htc-gallery__slide { position: relative; }
+.htc-drop-pdp__badge {
+  position: absolute; left: 16px; bottom: 16px; z-index: 2;
+  margin: 0; padding: 8px 14px; border-radius: 999px; background: #FFFFFF; color: #111111;
+  font-size: 13px; line-height: 1.2; font-weight: 700;
+}
+.htc-drop-pdp__model { margin: 8px var(--gutter) 0; font-size: 14px; }
+.htc-drop-details ul { margin: 0 0 12px; padding-left: 18px; }
+.htc-drop-details li { margin: 0 0 4px; }
+.htc-drop-pdp .htc-swatch-name { display: none; }
+.htc-drop-pdp .htc-trust li { position: relative; padding-left: 24px; }
+.htc-drop-pdp .htc-trust li::before {
+  content: ""; position: absolute; left: 4px; top: .3em; width: 6px; height: 11px;
+  border: solid #111111; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.htc-pdp .htc-acc > details:last-child { border-bottom: 1px solid #111111; }
+.htc-pdp .htc-acc summary { justify-content: space-between; min-height: 52px; list-style: none; }
+.htc-pdp .htc-acc summary::-webkit-details-marker { display: none; }
+.htc-pdp .htc-acc summary::after { content: "+"; font-size: 22px; font-weight: 400; line-height: 1; }
+.htc-pdp .htc-acc details[open] summary::after { content: "\2212"; }
+.htc-pdp .htc-acc .rte { padding-bottom: 16px; font-size: 14px; }
+.htc-benefits { padding: 48px 0; }
+.htc-benefits .htc-h2 { margin-bottom: 16px; }
+.htc-benefits__grid {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 80%;
+  gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory;
+  list-style: none; margin: 0; padding: 0 0 8px;
+}
+.htc-benefits__grid > li { scroll-snap-align: start; min-width: 0; }
+.htc-benefits__media { aspect-ratio: 1 / 1; overflow: hidden; background: #FFFFFF; }
+.htc-benefits__media img, .htc-benefits__media svg { width: 100%; height: 100%; object-fit: cover; }
+.htc-benefits__grid > li { position: relative; }
+.htc-benefits__caption {
+  position: absolute; left: 0; bottom: 0; max-width: 90%; margin: 0; padding: 12px 16px 0 0;
+  background: #FFFFFF; font-size: 14px; font-weight: 700;
+}
+body.htc-modern:not(.htc-legacy) .lux-split {
+  display: grid; gap: 24px; width: min(100% - (var(--gutter) * 2), var(--max)); margin: 0 auto; padding: 24px 0 48px;
+}
+body.htc-modern:not(.htc-legacy) .lux-split__img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+body.htc-modern:not(.htc-legacy) .lux-split__copy .lux-title { margin: 0; }
+body.htc-modern:not(.htc-legacy) .lux-split__text { margin: 12px 0 24px; }
+@media (min-width: 990px) {
+  body.htc-modern:not(.htc-legacy) .lux-split { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  body.htc-modern:not(.htc-legacy) .lux-split--right .lux-split__media { order: 2; }
+}
+.htc-drop-notes { padding: 0 0 48px; }
+.htc-drop-notes__item { display: grid; gap: 12px; margin-bottom: 32px; }
+.htc-drop-notes__item p { margin: 0; font-size: 16px; }
+@media (min-width: 990px) {
+  .htc-drop-pdp__badge { top: auto; bottom: 16px; }
+  .htc-drop-pdp__model { margin-left: 0; }
+  .htc-drop-pdp .htc-gallery__track { grid-template-columns: repeat(6, 1fr); }
+  .htc-drop-pdp .htc-gallery__slide { grid-column: span 2; }
+  .htc-drop-pdp .htc-gallery__slide:nth-child(-n+2) { grid-column: span 3; }
+  .htc-benefits__grid { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: unset; overflow: visible; scroll-snap-type: none; gap: 16px; }
 }
 .htc-sizes input:checked + span { background: #111111; color: #FFFFFF; border-color: #1F3A5F; }
 .htc-swatches input:checked + span {
@@ -500,6 +614,7 @@ body.htc-modern .htc-news .htc-btn { background: #FFFFFF; color: #111111; border
 .htc-sizes input:disabled + span { text-decoration: line-through; opacity: .55; cursor: not-allowed; }
 .htc-colorname { font-weight: 400; }
 .htc-trust { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.htc-trust a { color: inherit; text-underline-offset: 3px; }
 .htc-acc details { border-top: 1px solid #111111; }
 .htc-acc summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
 .htc-sticky-atc {
@@ -557,8 +672,6 @@ body.htc-modern .htc-remove:hover, body.htc-modern .htc-remove:focus-visible { t
 .htc-upsell { display: grid; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #E5E5E5; }
 .htc-upsell__row { display: grid; grid-template-columns: 80px 1fr; gap: 10px; }
 .htc-upsell img { width: 80px; height: 100px; object-fit: cover; }
-.htc-tax { margin: 0; font-size: 14px; }
-.htc-tax a { color: #1F3A5F; }
 .htc-pagecart { padding: 32px 0 64px; }
 
 .htc-footer { background: #111111; color: #FFFFFF; padding: 48px 16px 32px; }
@@ -602,3 +715,6 @@ body.htc-modern .button, body.htc-modern .button--primary {
 .nf-lang { display: none; }
 @media (min-width: 1024px) { .nf-lang { display: flex; gap: 8px; font-size: 12px; } }
 .nf-lang a { text-decoration: none; }
+.htc-drawer .nf-lang { display: flex; flex-wrap: wrap; gap: 0; font-size: 14px; }
+.htc-drawer .nf-lang a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.htc-drawer .nf-lang a[aria-current] { font-weight: 700; text-decoration: underline; }

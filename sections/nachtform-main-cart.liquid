@@ -65,7 +65,7 @@
                 {%- for property in item.properties -%}
                   {%- assign first_character = property.first | slice: 0 -%}
                   {%- if property.last != blank and first_character != '_' -%}
-                    <p class="muted">{{ property.first | escape }}
+                    <p class="muted">{% if property.first == 'Pre-order' %}{{ 'modern.preorder.label' | t }}{% else %}{{ property.first | escape }}{% endif %}
                       {%- if property.last contains '/uploads/' %}
                         <a href="{{ property.last | escape }}">{{ property.last | split: '/' | last | escape }}</a>
                       {%- else %}
@@ -128,7 +128,6 @@
           <p class="muted">{% if fs_suffix == '_us' %}{{ 'commerce.product.delivery_us' | t }}{% else %}{{ 'commerce.product.delivery_de' | t }}{% endif %}</p>
         {%- endif -%}
         <p class="muted">
-          {{ 'commerce.cart.tax_note' | t }}
           {{ 'commerce.cart.checkout_note' | t }}
         </p>
         {%- if shop.shipping_policy.body != blank -%}

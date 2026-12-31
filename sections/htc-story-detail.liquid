@@ -19,9 +19,11 @@
     assign bg = section.settings.background
   endif
   assign specs = product.metafields.nachtform.specs.value.de
-  assign heading = section.settings.heading_soft
+  assign text_soft = 'modern.story.detail_soft' | t
+  assign text_heavy = 'modern.story.detail_heavy' | t
+  assign heading = section.settings.heading_soft | default: text_soft
   if specs.gsm >= section.settings.heavy_from
-    assign heading = section.settings.heading_heavy
+    assign heading = section.settings.heading_heavy | default: text_heavy
   endif
 -%}
 {%- if product and d.spots.size > 0 -%}
@@ -57,8 +59,8 @@
   "class": "htc-story-host",
   "settings": [
     {"type": "paragraph", "content": "Produktbild, Hintergrund und die vier Hinweise kommen aus dem Metafeld „Produktseite: Story“."},
-    {"type": "text", "id": "heading_heavy", "label": "Überschrift für schwere Stoffe", "default": "Spürbar *schwer*"},
-    {"type": "text", "id": "heading_soft", "label": "Überschrift für leichtere Stoffe", "default": "Spürbar *weich*"},
+    {"type": "text", "id": "heading_heavy", "label": "Überschrift für schwere Stoffe"},
+    {"type": "text", "id": "heading_soft", "label": "Überschrift für leichtere Stoffe"},
     {"type": "range", "id": "heavy_from", "label": "Schwer ab", "min": 150, "max": 450, "step": 10, "unit": "g", "default": 260},
     {"type": "image_picker", "id": "background", "label": "Hintergrund, wenn das Produkt keinen eigenen hat"}
   ],

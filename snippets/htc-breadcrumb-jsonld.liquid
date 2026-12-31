@@ -1,0 +1,36 @@
+{% doc %}
+  BreadcrumbList for product and collection pages.
+  @param {product} [product]
+  @param {collection} [collection]
+{% enddoc %}
+{%- liquid
+  assign crumb_collection = nil
+  if product != blank
+    assign crumb_handles = 'pump-covers,crop-tops,hoodies-sweater,longsleeves,joggers' | split: ','
+    for crumb_item in product.collections
+      if crumb_collection == nil and crumb_handles contains crumb_item.handle
+        assign crumb_collection = crumb_item
+      endif
+    endfor
+  else
+    assign crumb_collection = collection
+  endif
+  assign crumb_position = 1
+-%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": {{ shop.name | json }}, "item": {{ request.origin | append: routes.root_url | json }}}
+    {%- if crumb_collection != blank -%}
+      {%- assign crumb_position = crumb_position | plus: 1 -%}
+      ,{"@type": "ListItem", "position": {{ crumb_position }}, "name": {{ crumb_collection.title | json }}, "item": {{ request.origin | append: crumb_collection.url | json }}}
+    {%- endif -%}
+    {%- if product != blank -%}
+      {%- assign crumb_position = crumb_position | plus: 1 -%}
+      ,{"@type": "ListItem", "position": {{ crumb_position }}, "name": {{ product.title | json }}, "item": {{ request.origin | append: product.url | split: '?' | first | json }}}
+    {%- endif -%}
+  ]
+}
+</script>

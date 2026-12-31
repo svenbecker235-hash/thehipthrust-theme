@@ -1,0 +1,120 @@
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  assign color_now = ''
+  for opt in product.options_with_values
+    capture o_kind
+      render 'htc-option-kind', name: opt.name
+    endcapture
+    assign o_kind = o_kind | strip
+    if o_kind == 'color'
+      assign color_i = opt.position | minus: 1
+      assign color_now = current.options[color_i]
+    endif
+  endfor
+  assign color_key = color_now | downcase | strip
+  assign benefits_heading = section.settings.heading
+  if benefits_heading == blank or benefits_heading == 'Key Benefits' or benefits_heading == 'Vorteile'
+    assign benefits_heading = 'modern.product.key_benefits' | t
+  endif
+-%}
+<section class="htc-benefits" aria-labelledby="BenefitsTitle-{{ section.id }}" data-benefits data-color="{{ color_key | escape }}">
+  <div class="htc-wrap">
+    {%- if benefits_heading != blank -%}
+      <h2 class="htc-h2" id="BenefitsTitle-{{ section.id }}">{{ benefits_heading | escape }}</h2>
+    {%- endif -%}
+    <ul class="htc-benefits__grid" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign benefit_image = block.settings.image
+          assign benefit_caption = block.settings.caption
+          if benefit_caption == 'Chest print' or benefit_caption == 'Brustprint'
+            assign benefit_caption = 'modern.product.benefit_chest' | t
+          elsif benefit_caption == 'Ribbed hem' or benefit_caption == 'Rippbund am Saum'
+            assign benefit_caption = 'modern.product.benefit_hem' | t
+          elsif benefit_caption == 'Oversized hood' or benefit_caption == 'Oversized Kapuze'
+            assign benefit_caption = 'modern.product.benefit_hood' | t
+          elsif benefit_caption == 'Kangaroo pocket' or benefit_caption == 'Kängurutasche'
+            assign benefit_caption = 'modern.product.benefit_pocket' | t
+          endif
+          assign slug = block.settings.media_slug | strip
+          if slug != blank and color_key != blank
+            for media in product.media
+              assign alt_down = media.alt | downcase
+              if media.media_type == 'image' and alt_down contains color_key and alt_down contains slug
+                assign benefit_image = media
+              endif
+            endfor
+          endif
+          assign benefit_alt = benefit_caption
+          if benefit_image != blank and benefit_image.alt != blank
+            assign benefit_alt = benefit_image.alt
+          endif
+        -%}
+        {%- capture benefit_media_map -%}
+          {
+          {%- assign map_count = 0 -%}
+          {%- if block.settings.image != blank -%}
+            {%- assign fallback_alt = block.settings.image.alt | default: benefit_caption -%}
+            {%- capture map_srcset -%}{{ block.settings.image | image_url: width: 320 }} 320w, {{ block.settings.image | image_url: width: 480 }} 480w, {{ block.settings.image | image_url: width: 720 }} 720w, {{ block.settings.image | image_url: width: 900 }} 900w{%- endcapture -%}
+            "": {"src": {{ block.settings.image | image_url: width: 900 | json }}, "srcset": {{ map_srcset | json }}, "alt": {{ fallback_alt | json }}}
+            {%- assign map_count = 1 -%}
+          {%- endif -%}
+          {%- if slug != blank -%}
+            {%- for opt in product.options_with_values -%}
+              {%- capture opt_kind -%}{% render 'htc-option-kind', name: opt.name %}{%- endcapture -%}{%- assign opt_kind = opt_kind | strip -%}
+              {%- if opt_kind == 'color' -%}
+                {%- for value in opt.values -%}
+                  {%- assign value_name = value.name | default: value | downcase | strip -%}
+                  {%- for media in product.media -%}
+                    {%- assign alt_down = media.alt | downcase -%}
+                    {%- if media.media_type == 'image' and alt_down contains value_name and alt_down contains slug -%}
+                      {%- if map_count > 0 -%},{%- endif -%}
+                      {%- capture map_srcset -%}{{ media | image_url: width: 320 }} 320w, {{ media | image_url: width: 480 }} 480w, {{ media | image_url: width: 720 }} 720w, {{ media | image_url: width: 900 }} 900w{%- endcapture -%}
+                      {{ value_name | json }}: {"src": {{ media | image_url: width: 900 | json }}, "srcset": {{ map_srcset | json }}, "alt": {{ media.alt | json }}}
+                      {%- assign map_count = map_count | plus: 1 -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endfor -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          }
+        {%- endcapture -%}
+        <li {{ block.shopify_attributes }}>
+          <div class="htc-benefits__media" data-benefit-media="{{ benefit_media_map | strip | escape }}">
+            {%- if benefit_image != blank -%}
+              {{ benefit_image | image_url: width: 900 | image_tag: widths: '320, 480, 720, 900', sizes: '(max-width: 749px) 78vw, 30vw', alt: benefit_alt, loading: 'lazy', width: 900, height: 900 }}
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag }}
+            {%- endif -%}
+            <template>{{ 'image' | placeholder_svg_tag }}</template>
+          </div>
+          {%- if benefit_caption != blank -%}
+            <p class="htc-benefits__caption">{{ benefit_caption | escape }}</p>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Key Benefits",
+  "settings": [
+    {"type": "text", "id": "heading", "label": "Heading", "default": "Key Benefits"}
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "limit": 3,
+      "settings": [
+        {"type": "image_picker", "id": "image", "label": "Image"},
+        {"type": "text", "id": "caption", "label": "Caption"},
+        {"type": "text", "id": "media_slug", "label": "Alt slug for colour swap", "info": "Example: chest print detail"}
+      ]
+    }
+  ],
+  "presets": [{"name": "Key Benefits"}]
+}
+{% endschema %}

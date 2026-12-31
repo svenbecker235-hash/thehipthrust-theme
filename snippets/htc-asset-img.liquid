@@ -1,0 +1,14 @@
+{% doc %}
+  Responsive image from a theme asset. The CDN resizes assets with the width parameter.
+  @param {string} asset - File name in assets
+  @param {string} alt
+  @param {number} width - Width of the original file
+  @param {number} height - Height of the original file
+  @param {string} sizes
+  @param {boolean} [priority] - Loads the image first
+{% enddoc %}
+{%- liquid
+  assign asset_src = asset | asset_url
+  assign asset_widths = '360,540,720,1000,1400' | split: ','
+-%}
+<img src="{{ asset_src }}" srcset="{% for w in asset_widths %}{% assign w_n = w | plus: 0 %}{% if w_n < width %}{{ asset_src }}&width={{ w }} {{ w }}w, {% endif %}{% endfor %}{{ asset_src }} {{ width }}w" sizes="{{ sizes }}" alt="{{ alt | escape }}" width="{{ width }}" height="{{ height }}" {% if priority %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">

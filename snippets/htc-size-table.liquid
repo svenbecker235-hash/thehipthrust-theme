@@ -1,0 +1,79 @@
+{% doc %}
+  Size table from the size chart metafield. Inches for US visitors, centimetres for everyone else.
+  Lists only the sizes the product is sold in. Lists all sizes when none match.
+  @param {product} product
+  @param {object} chart - Value of nachtform.size_chart or nachtform.jogger_chart
+{% enddoc %}
+{%- liquid
+  assign table_us = false
+  if localization.country.iso_code == 'US'
+    assign table_us = true
+  endif
+  assign table_sep = 'commerce.size_chart.decimal_separator' | t
+  assign table_offered = '|'
+  for table_opt in product.options_with_values
+    capture table_kind
+      render 'htc-option-kind', name: table_opt.name
+    endcapture
+    assign table_kind = table_kind | strip
+    if table_kind == 'size'
+      for table_value in table_opt.values
+        assign table_name = table_value.name | default: table_value | upcase
+        assign table_offered = table_offered | append: table_name | append: '|'
+      endfor
+    endif
+  endfor
+  assign table_hits = 0
+  for size in chart.sizes
+    assign table_probe = size | upcase | prepend: '|' | append: '|'
+    if table_offered contains table_probe
+      assign table_hits = table_hits | plus: 1
+    endif
+  endfor
+-%}
+<div class="htc-sizechart" tabindex="0" role="region" aria-label="{{ 'modern.product.size_guide' | t | escape }}">
+  <table>
+    <caption>{{ 'modern.product.size_guide' | t }} ({% if table_us %}in{% else %}cm{% endif %})</caption>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'commerce.size_chart.size' | t }}</th>
+        {%- for row in chart.rows -%}
+          <th scope="col">
+            {%- case row.key -%}
+              {%- when 'length' -%}{{ 'commerce.size_chart.length' | t }}
+              {%- when 'chest' -%}{{ 'commerce.size_chart.chest' | t }}
+              {%- when 'shoulder' -%}{{ 'commerce.size_chart.shoulder' | t }}
+              {%- when 'sleeve' -%}{{ 'commerce.size_chart.sleeve' | t }}
+              {%- when 'waist' -%}{{ 'modern.product.waist' | t }}
+              {%- when 'hip' -%}{{ 'modern.product.hip' | t }}
+              {%- when 'inseam' -%}{{ 'modern.product.inseam' | t }}
+              {%- when 'outseam' -%}{{ 'modern.product.outseam' | t }}
+              {%- when 'hem' -%}{{ 'modern.product.hem' | t }}
+              {%- else -%}{{ row.key | replace: '_', ' ' | capitalize | escape }}
+            {%- endcase -%}
+          </th>
+        {%- endfor -%}
+      </tr>
+    </thead>
+    <tbody>
+      {%- for size in chart.sizes -%}
+        {%- assign table_i = forloop.index0 -%}
+        {%- assign table_probe = size | upcase | prepend: '|' | append: '|' -%}
+        {%- assign table_show = true -%}
+        {%- if table_hits > 0 -%}
+          {%- unless table_offered contains table_probe -%}{%- assign table_show = false -%}{%- endunless -%}
+        {%- endif -%}
+        {%- if table_show -%}
+          <tr>
+            <th scope="row">{{ size | escape }}</th>
+            {%- for row in chart.rows -%}
+              {%- assign table_measure = row.cm[table_i] -%}
+              {%- if table_us -%}{%- assign table_measure = table_measure | times: 1.0 | divided_by: 2.54 | round: 1 -%}{%- endif -%}
+              <td>{{ table_measure | replace: '.', table_sep }}</td>
+            {%- endfor -%}
+          </tr>
+        {%- endif -%}
+      {%- endfor -%}
+    </tbody>
+  </table>
+</div>

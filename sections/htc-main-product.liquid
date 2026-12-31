@@ -24,10 +24,13 @@
   assign color_pos = 0
   assign size_pos = 0
   for opt in product.options_with_values
-    assign o_name = opt.name | downcase
-    if o_name == 'color' or o_name == 'colour' or o_name == 'farbe'
+    capture o_kind
+      render 'htc-option-kind', name: opt.name
+    endcapture
+    assign o_kind = o_kind | strip
+    if o_kind == 'color'
       assign color_pos = opt.position
-    elsif o_name == 'size' or o_name == 'größe' or o_name == 'groesse'
+    elsif o_kind == 'size'
       assign size_pos = opt.position
     endif
   endfor
@@ -41,31 +44,35 @@
     assign needs_size = true
   endif
 -%}
+{%- capture preorder_blob -%}{% render 'htc-preorder-resolve', product: product %}{%- endcapture -%}
+{%- assign preorder_parts = preorder_blob | strip | split: '|||' -%}
+{%- assign is_preorder = false -%}
+{%- if preorder_parts[0] == '1' -%}{%- assign is_preorder = true -%}{%- endif -%}
+{%- assign preorder_date = preorder_parts[1] -%}
+{%- assign preorder_label = preorder_parts[2] -%}
+{%- assign preorder_note = preorder_parts[3] -%}
+{%- assign preorder_property = preorder_parts[4] -%}
+{%- assign size_chart_media = blank -%}
+{%- for media in product.media -%}
+  {%- if media.media_type == 'image' and size_chart_media == blank -%}
+    {%- capture media_kind -%}{% render 'htc-media-kind', alt: media.alt %}{%- endcapture -%}
+    {%- assign media_kind = media_kind | strip -%}
+    {%- if media_kind == 'chart' -%}
+      {%- assign size_chart_media = media -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign preorder_date_html = preorder_date | escape -%}
+{%- assign preorder_date_strong = '<strong>' | append: preorder_date_html | append: '</strong>' -%}
+{%- assign preorder_note_html = preorder_note | escape | replace: preorder_date_html, preorder_date_strong -%}
 <section class="htc-pdp" data-product-root aria-labelledby="ProductTitle-{{ section.id }}">
   <div class="htc-gallery" data-gallery>
     <div class="htc-gallery__track" data-gallery-track tabindex="0" aria-label="{{ 'commerce.product.gallery' | t | escape }}">
-      {%- assign slide_i = 0 -%}
-      {%- if product.media.size > 0 -%}
-        {%- for media in product.media -%}
-          {%- if media.media_type == 'image' -%}
-            {%- assign slide_i = slide_i | plus: 1 -%}
-            <div class="htc-gallery__slide">
-              {%- assign slide_alt = media.alt | default: product.title -%}
-              {%- if slide_i == 1 -%}
-                {{ media | image_url: width: 1200 | image_tag: widths: '380, 480, 600, 800, 1200', sizes: '(max-width: 767px) 100vw, 50vw', alt: slide_alt, loading: 'eager', fetchpriority: 'high' }}
-              {%- else -%}
-                {{ media | image_url: width: 1200 | image_tag: widths: '380, 480, 600, 800, 1200', sizes: '(max-width: 767px) 100vw, 50vw', alt: slide_alt, loading: 'lazy' }}
-              {%- endif -%}
-            </div>
-          {%- endif -%}
-        {%- endfor -%}
-      {%- else -%}
-        <div class="htc-gallery__slide">{{ 'product-1' | placeholder_svg_tag }}</div>
-      {%- endif -%}
+      {% render 'htc-gallery-media', product: product, color_now: color_now %}
     </div>
     <div class="htc-gallery__meta">
       <div class="htc-gallery__progress" aria-hidden="true"><i data-gallery-progress></i></div>
-      <span class="htc-gallery__count" data-gallery-count>1 / {{ slide_i | default: 1 }}</span>
+      <span class="htc-gallery__count" data-gallery-count>1 / 1</span>
     </div>
   </div>
 
@@ -80,17 +87,12 @@
       {%- if current.compare_at_price > current.price -%}<s data-compare>{{ current.compare_at_price | money }}</s>{%- else -%}<s data-compare hidden></s>{%- endif -%}
       <span data-price class="{% if current.compare_at_price > current.price %}is-sale{% endif %}">{{ current.price | money }}</span>
     </p>
-    <p class="htc-tax">
-      {{ 'modern.product.price_note' | t }}
-      {%- if shop.shipping_policy.url != blank -%}
-        <a href="{{ shop.shipping_policy.url }}">{{ 'modern.product.shipping_word' | t }}</a>
-      {%- else -%}
-        {{ 'modern.product.shipping_word' | t }}
-      {%- endif -%}
-    </p>
-
+    {% render 'htc-shipping-note', section: section %}
     {%- form 'product', product, id: form_id, data-product-form: '' -%}
       <input type="hidden" name="id" value="" data-variant-id>
+      {%- if is_preorder -%}
+        <input type="hidden" name="properties[Pre-order]" value="{{ preorder_property | escape }}" data-preorder-property>
+      {%- endif -%}
       {%- unless product.has_only_default_variant -%}
         {%- for opt in product.options_with_values -%}
           {%- assign opt_i = opt.position | minus: 1 -%}
@@ -107,7 +109,7 @@
               {%- assign opt_label = 'modern.product.option_size' | t -%}
             {%- endif -%}
           {%- endif -%}
-          <fieldset class="htc-opt" data-option-group data-pos="{{ opt.position }}" {% if is_size %}data-size-picker id="SizePicker-{{ section.id }}"{% endif %}>
+          <fieldset class="htc-opt" data-option-group data-pos="{{ opt.position }}" {% if is_size %}data-size-picker id="SizePicker-{{ section.id }}" data-size-needed="{{ 'modern.product.size_needed' | t | escape }}" aria-describedby="SizeError-{{ section.id }}"{% endif %}>
             <legend class="htc-opt__head">
               <span>
                 {{ opt_label | escape }}
@@ -138,7 +140,8 @@
                   <input type="radio" name="option-{{ section.id }}-{{ opt.position }}" value="{{ v_name | escape }}" data-option
                     {% if is_color and color_now == v_name %}checked{% endif %}
                     {% if is_size and value_available == false %}disabled{% endif %}>
-                  <span {% if is_color %}style="background:{% render 'htc-color-hex', name: v_name %}"{% endif %}>{% unless is_color %}{{ v_name | escape }}{% else %}<span class="visually-hidden">{{ v_name | escape }}</span>{% endunless %}</span>
+                  <span {% if is_color %}style="background:{% render 'htc-color-hex', name: v_name, type: product.type %}"{% endif %}>{% unless is_color %}{{ v_name | escape }}{% else %}<span class="visually-hidden">{{ v_name | escape }}</span>{% endunless %}</span>
+                  {%- if is_color -%}<span class="htc-swatch-name">{{ v_name | escape }}</span>{%- endif -%}
                 </label>
               {%- endfor -%}
             </div>
@@ -146,12 +149,21 @@
               <p class="htc-model">{{ model_info | escape }}</p>
             {%- endif -%}
           </fieldset>
+          {%- if is_size and chart.sizes.size > 0 -%}
+            {% render 'htc-fit-scale', product: product, chart: chart %}
+          {%- endif -%}
+          {%- if is_size -%}
+            {% render 'htc-size-error', section_id: section.id %}
+          {%- endif -%}
         {%- endfor -%}
       {%- endunless -%}
-      <button class="htc-btn htc-btn--full" type="submit" name="add" data-atc data-choose="{{ 'commerce.product.choose_size' | t | escape }}" data-add="{{ 'commerce.product.add_to_cart' | t | escape }}" data-sold="{{ 'commerce.product.sold_out' | t | escape }}" {% if needs_size %}aria-disabled="true"{% elsif current.available == false %}disabled{% endif %}>
-        {%- if needs_size -%}{{ 'commerce.product.choose_size' | t }}{%- elsif current.available -%}{{ 'commerce.product.add_to_cart' | t }}{%- else -%}{{ 'commerce.product.sold_out' | t }}{%- endif -%}
+      <button class="htc-btn htc-btn--full" type="submit" name="add" data-atc data-choose="{{ 'commerce.product.choose_size' | t | escape }}" data-add="{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t | escape }}{% endif %}" data-sold="{{ 'commerce.product.sold_out' | t | escape }}" {% if current.available == false and needs_size == false %}disabled{% endif %}>
+        {%- if needs_size -%}{{ 'commerce.product.choose_size' | t }}{%- elsif current.available -%}{% if is_preorder %}{{ preorder_label | escape }}{% else %}{{ 'commerce.product.add_to_cart' | t }}{% endif %}{%- else -%}{{ 'commerce.product.sold_out' | t }}{%- endif -%}
       </button>
     {%- endform -%}
+    {%- if is_preorder and preorder_note != blank -%}
+      <p class="htc-preorder-note">{{ preorder_note_html }}</p>
+    {%- endif -%}
 
     {%- assign htc_eu_codes = 'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE' | split: ',' -%}
     {%- assign htc_is_eu = false -%}
@@ -176,11 +188,24 @@
           {%- unless hide_trust -%}
             <li {{ block.shopify_attributes }}>
               {%- if trust_count == 1 -%}
-                {% if htc_is_us %}{{ 'modern.product.trust_ship_us' | t }}{% else %}{{ 'modern.product.trust_ship' | t }}{% endif %}
+                {% if shop.shipping_policy.url != blank %}<a href="{{ shop.shipping_policy.url }}">{% if htc_is_us %}{{ 'modern.product.trust_ship_us' | t }}{% else %}{{ 'modern.product.trust_ship' | t }}{% endif %}</a>{% else %}{% if htc_is_us %}{{ 'modern.product.trust_ship_us' | t }}{% else %}{{ 'modern.product.trust_ship' | t }}{% endif %}{% endif %}
               {%- elsif trust_count == 2 -%}
                 {{ 'modern.product.trust_return' | t }}
               {%- elsif trust_count == 3 -%}
-                {{ 'modern.product.trust_pay' | t }}
+                {%- liquid
+                  assign pay_copy = 'modern.product.trust_pay' | t
+                  if htc_is_us
+                    assign pay_copy = 'modern.product.trust_pay_us' | t
+                    if section.settings.trust_pay_us != blank
+                      assign pay_copy = section.settings.trust_pay_us
+                    endif
+                  elsif section.settings.trust_pay != blank
+                    assign pay_copy = section.settings.trust_pay
+                  endif
+                -%}
+                {{ pay_copy | escape }}
+                {%- comment -%} Wording from UWG Anhang Nr. 23e / Directive (EU) 2023/2225 Art. 8, shown wherever Klarna is named. {%- endcomment -%}
+                {%- unless htc_is_us -%}<br><strong>{{ 'modern.product.credit_warning' | t }}</strong>{%- endunless -%}
               {%- else -%}
                 {{ block.settings.text | escape }}
               {%- endif -%}
@@ -219,8 +244,6 @@
       </details>
       {%- endif -%}
     </div>
-    {%- assign seo_desc = product.description | strip_html | truncate: 300 -%}
-    {% render 'htc-product-jsonld', product: product, description: seo_desc %}
   </div>
 </section>
 
@@ -234,22 +257,19 @@
   <div class="htc-cart__body">
     {%- assign chart_row_count = chart.rows.size | default: 0 -%}
     {%- if chart.sizes.size > 0 and chart_row_count > 0 -%}
-      <div class="htc-sizechart">
-        <table>
-          <caption>{{ 'modern.product.size_guide' | t }}</caption>
-          <thead><tr><th>{{ 'commerce.size_chart.size' | t }}</th>{%- for size in chart.sizes -%}<th>{{ size | escape }}</th>{%- endfor -%}</tr></thead>
-          <tbody>
-            {%- for row in chart.rows -%}
-              <tr><th>{{ row.key | escape }}</th>{%- for measure in row.cm -%}<td>{{ measure | escape }}</td>{%- endfor -%}</tr>
-            {%- endfor -%}
-          </tbody>
-        </table>
-      </div>
+      {% render 'htc-size-table', product: product, chart: chart %}
     {%- elsif section.settings.size_guide_page != blank -%}
       <div class="rte">{{ section.settings.size_guide_page.content }}</div>
     {%- else -%}
       <div class="rte"><p>{{ 'modern.product.size_guide_text' | t }}</p></div>
-      <p>{{ 'modern.product.size_fallback' | t }}</p>
+      {%- if size_chart_media != blank -%}
+        {%- assign chart_alt = size_chart_media.alt | default: product.title -%}
+        <div class="htc-sizechart-img" tabindex="0" role="region" aria-label="{{ 'modern.product.size_guide' | t | escape }}">
+          {{ size_chart_media | image_url: width: 1200 | image_tag: widths: '480, 750, 1000, 1200', sizes: '640px', alt: chart_alt, loading: 'lazy' }}
+        </div>
+      {%- else -%}
+        <p>{{ 'modern.product.size_fallback' | t }}</p>
+      {%- endif -%}
     {%- endif -%}
   </div>
 </dialog>
@@ -275,7 +295,12 @@
     {"type": "text", "id": "model_info", "label": "Modelinfo"},
     {"type": "richtext", "id": "fit_text", "label": "Größe und Passform"},
     {"type": "richtext", "id": "material_text", "label": "Material und Pflege"},
-    {"type": "richtext", "id": "shipping_text", "label": "Versand und Rücksendung"}
+    {"type": "richtext", "id": "shipping_text", "label": "Versand und Rücksendung"},
+    {"type": "header", "content": "Preis und Vertrauen"},
+    {"type": "checkbox", "id": "show_shipping_note", "label": "Versandhinweis unter dem Preis zeigen", "default": true},
+    {"type": "text", "id": "shipping_note", "label": "Versandhinweis", "info": "Leer lassen für die Übersetzung (zzgl. Versand / plus shipping)."},
+    {"type": "text", "id": "trust_pay", "label": "Zahlungsarten DE/EU", "info": "Leer lassen für die Übersetzung."},
+    {"type": "text", "id": "trust_pay_us", "label": "Zahlungsarten USA", "info": "Leer lassen für die Übersetzung."}
   ],
   "blocks": [
     {
