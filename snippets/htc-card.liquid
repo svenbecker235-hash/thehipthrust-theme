@@ -69,7 +69,7 @@
       <div class="htc-card__swatches" aria-label="{{ 'commerce.product.color' | t }}">
         {%- for value in card_product.options_with_values[color_i].values -%}
           {%- assign v_name = value.name | default: value -%}
-          <i style="background:{% render 'htc-color-hex', name: v_name %}" title="{{ v_name | escape }}"></i>
+          <i style="background:{% render 'htc-color-hex', name: v_name, type: card_product.type %}" title="{{ v_name | escape }}"></i>
         {%- endfor -%}
       </div>
     {%- endif -%}

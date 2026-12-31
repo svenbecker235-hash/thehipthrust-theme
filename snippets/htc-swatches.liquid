@@ -25,7 +25,7 @@
         {%- liquid
           assign sw_name = value.name | default: value
           capture sw_hex
-            render 'htc-color-hex', name: sw_name
+            render 'htc-color-hex', name: sw_name, type: card_product.type
           endcapture
           if value.swatch.color != blank
             assign sw_hex = value.swatch.color
